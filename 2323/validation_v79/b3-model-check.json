@@ -1,0 +1,10 @@
+{
+  "target": "Ascend910B3 simulator",
+  "physical_B3_tested": false,
+  "byte_exact_cases": 3,
+  "cases": [
+    "re_rank12",
+    "mat_20x64_dt4_off0",
+    "perm_7x20x64_dt0_off0"
+  ]
+}

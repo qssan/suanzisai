@@ -39,8 +39,13 @@ void Run(const std::vector<uint8_t>& input, const Plan& plan,
 {
     ASSERT_EQ(input.size(), golden.size());
     uint32_t blocks = 1;
-    if constexpr (key == CTD_SMALL) {
+    if constexpr (key == CTD_SMALL || key == CTD_SMALL_GATHER) {
         ASSERT_EQ(input.size(), plan.total);
+    } else if constexpr (key == CTD_FLAT) {
+        ASSERT_EQ(input.size(), plan.totalBytes);
+    } else if constexpr (key == CTD_GRID) {
+        ASSERT_EQ(input.size(), plan.plan.totalBytes);
+        blocks = plan.plan.blockCount;
     } else {
         ASSERT_EQ(input.size(), plan.totalBytes);
         blocks = plan.blockCount;
@@ -59,7 +64,7 @@ void Run(const std::vector<uint8_t>& input, const Plan& plan,
     EXPECT_TRUE(std::all_of(y.ptr + 32 + golden.size(), y.ptr + 64 + golden.size(), guard));
 }
 
-TEST(ConfusionTransposeDKernel, PublicFloat32BothKernels)
+TEST(ConfusionTransposeDKernel, PublicFloat32AllIsolatedPaths)
 {
     ASSERT_NE(std::getenv("SAMPLE_DIR"), nullptr);
     const std::string root = std::getenv("SAMPLE_DIR");
@@ -69,6 +74,8 @@ TEST(ConfusionTransposeDKernel, PublicFloat32BothKernels)
     std::vector<uint8_t> actual;
     Run<CTD_SPANS>(x, plan, golden, actual);
     Run<CTD_STRIDED>(x, plan, golden, actual);
+    const CTDFlat flat{480, 4, 3, 120, {60, -220, 160}, {1.0f/5, 1.0f/15, 1.0f/60}};
+    Run<CTD_FLAT>(x, flat, golden, actual);
     const CTDSmall small{480, 768, 20, 0, 80, 32, 2, 3, 4, 2};
     Run<CTD_SMALL>(x, small, golden, actual);
     std::ofstream file(root + "/output/y.bin", std::ios::binary);
@@ -89,7 +96,8 @@ TEST(ConfusionTransposeDKernel, OddByteMatrixOverMultipleCores)
     Run<CTD_SPANS>(x, plan, golden, actual);
     Run<CTD_STRIDED>(x, plan, golden, actual);
 }
-TEST(ConfusionTransposeDKernel, CompactByteTilesWithTail)
+
+TEST(ConfusionTransposeDKernel, CompactByteTilesWithTailAndGridFallback)
 {
     constexpr uint32_t rows = 73, cols = 97;
     std::vector<uint8_t> x(rows * cols), golden(x.size()), actual;
@@ -101,5 +109,22 @@ TEST(ConfusionTransposeDKernel, CompactByteTilesWithTail)
     }
     const CTDCompact plan{rows * cols, 1, 2, 16384, 1, rows, 4, 0, {cols, rows}, {1, cols}};
     Run<CTD_COMPACT>(x, plan, golden, actual);
+
+    // Multi-core CTD_GRID with y + 32 (non-512B-aligned) exercises RunCompactFallback safely.
+    constexpr uint32_t gRows = 128, gCols = 128;
+    std::vector<uint8_t> gx(gRows * gCols * 2), gGolden(gx.size()), gActual;
+    for (uint32_t r = 0; r < gRows; ++r) {
+        for (uint32_t c = 0; c < gCols; ++c) {
+            gx[(r * gCols + c) * 2] = static_cast<uint8_t>(r * 17 + c);
+            gx[(r * gCols + c) * 2 + 1] = static_cast<uint8_t>(r + c * 23);
+            gGolden[(c * gRows + r) * 2] = gx[(r * gCols + c) * 2];
+            gGolden[(c * gRows + r) * 2 + 1] = gx[(r * gCols + c) * 2 + 1];
+        }
+    }
+    const CTDCompact gPlan{static_cast<uint32_t>(gx.size()), 2, 2, 32768, 2, 128, 4, 0,
+                           {gCols, gRows}, {2, gCols * 2}};
+    const CTDGridMeta gMeta{128, 64, 128, 128, 2, 2, 256, 1, 32, 1};
+    Run<CTD_GRID>(gx, CTDGrid{gPlan, gMeta}, gGolden, gActual);
 }
 }  // namespace
+

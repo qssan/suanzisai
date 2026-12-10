@@ -28,6 +28,27 @@ struct CTDSmall {
     uint16_t groups, lines, blocks, ubStride; // ubStride is the gap in 32-byte blocks.
 };
 static_assert(sizeof(CTDCompact) == 64 && sizeof(CTDSmall) == 32, "Host/kernel short tiling ABI");
+
+// Host-precomputed Grid schedule paired with CTDCompact for runtime unaligned-GM fallback.
+struct CTDGridMeta {
+    uint32_t span, width, rows, inner, planes, jobs, step, depth, tableRows, pack;
+};
+struct CTDGrid {
+    CTDCompact plan;
+    CTDGridMeta grid;
+};
+static_assert(sizeof(CTDGridMeta) == 40 && sizeof(CTDGrid) == 104, "Host/kernel grid tiling ABI");
+
+// Dense output Gather. Only nonzero mixed-radix coefficients are transferred.
+struct CTDFlat {
+    uint32_t totalBytes, wordBytes, axisCount, tileWords;
+    int32_t coefficient[16];
+    float inverse[16];
+    uint32_t kind, rank, seedWords, seedAxis, seedGroup, runBytes;
+    uint32_t extent[16], srcStride[16];
+};
+static_assert(sizeof(CTDFlat) == 296, "Host/kernel dense Gather ABI");
+
 #endif
 
 // Host translation units opt in; the kernel only sees the tiling data above.
@@ -157,3 +178,4 @@ inline bool Resolve(const gert::Shape& input, const gert::RuntimeAttrs* attrs, L
 }
 }  // namespace ctd
 #endif
+

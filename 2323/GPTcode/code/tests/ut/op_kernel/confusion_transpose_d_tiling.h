@@ -27,9 +27,10 @@
 #define __ubuf__
 #endif
 
-inline void InitTilingData(uint8_t *tiling, ConfusionTransposeDTilingData *constData)
+template<typename T>
+inline void InitTilingData(uint8_t *tiling, T *constData)
 {
-    memcpy(constData, tiling, sizeof(ConfusionTransposeDTilingData));
+    memcpy(constData, tiling, sizeof(T));
 }
 
 #define GET_TILING_DATA_WITH_STRUCT(tilingStruct, tilingData, tilingArg) \
@@ -37,7 +38,8 @@ inline void InitTilingData(uint8_t *tiling, ConfusionTransposeDTilingData *const
     InitTilingData(tilingArg, &tilingData)
 
 #define GET_TILING_DATA(tilingData, tilingArg) \
-    ConfusionTransposeDTilingData tilingData;          \
+    ConfusionTransposeDTilingData tilingData;  \
     InitTilingData(tilingArg, &tilingData)
 
 #endif
+

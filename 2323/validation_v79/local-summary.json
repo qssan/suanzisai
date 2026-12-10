@@ -1,0 +1,8 @@
+{
+  "compiler": "g++ -O3 -std=c++17",
+  "passed": 11560,
+  "quotient_checks": 1310720,
+  "max_ub_bytes": 192512,
+  "max_dma_blocks": 4095,
+  "source_38_sha256": "2c2c998d20618deafbda49ed52441c1211c15f2837534317924e9f3f55fb14ce"
+}

@@ -1,0 +1,16 @@
+{
+  "bytes": 52446,
+  "sha256": "07403a47519f748d3824fd61466b35f2a36dd89a93eb829386078cb64c1a4959",
+  "entries": 38,
+  "source_38_sha256": "2c2c998d20618deafbda49ed52441c1211c15f2837534317924e9f3f55fb14ce",
+  "changed_files": [
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "op_kernel/confusion_transpose_d.cpp",
+    "op_kernel/confusion_transpose_d.h",
+    "op_kernel/confusion_transpose_d_tiling_data.h",
+    "op_kernel/confusion_transpose_d_tiling_key.h",
+    "tests/ut/op_host/test_confusion_transpose_d_tiling.cpp",
+    "tests/ut/op_kernel/confusion_transpose_d_tiling.h",
+    "tests/ut/op_kernel/test_confusion_transpose_d.cpp"
+  ]
+}

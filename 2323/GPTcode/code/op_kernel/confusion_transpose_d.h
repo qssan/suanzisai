@@ -60,14 +60,14 @@ public:
         }
         copyBytes_ = p_->tileBytes;
         const uint64_t padded = (uint64_t(p_->runBytes) + 31) / 32 * 32;
-        if constexpr (schMode == CTD_COMPACT) {
+        if constexpr (schMode == CTD_COMPACT || schMode == CTD_NLAST) {
             slots_ = p_->slots;
             wholeRuns_ = p_->packedRuns;
         } else {
             const uint64_t extent = p_->axisCount ? p_->extent[p_->axisCount - 1] : 1;
             slots_ = copyBytes_ == 32 ? 1 : (padded <= 32768 / Minimum(extent, 4095) ? 4 : 2);
         }
-        if constexpr (schMode != CTD_SPANS) {
+        if constexpr (schMode != CTD_SPANS && schMode != CTD_NLAST) {
             if (p_->axisCount >= 2) ConfigureRect();
             if (!cols_ && wholeRuns_) {
                 copyBytes_ = static_cast<uint32_t>(wholeRuns_ * padded);
@@ -85,7 +85,7 @@ public:
             CopySpan(begin_, begin_, end_ - begin_);
             return;
         }
-        if constexpr (schMode != CTD_SPANS) {
+        if constexpr (schMode != CTD_SPANS && schMode != CTD_NLAST) {
             if (cols_) { RectRange(); return; }
             if (wholeRuns_) {
                 const uint32_t run = static_cast<uint32_t>(p_->runBytes);
@@ -230,7 +230,7 @@ private:
         const uint64_t run = p_->runBytes;
         if ((run != 1 && run != 2 && run != 4 && run != 8) || p_->srcStride[d - 1] != run) return;
         const uint64_t rows = p_->extent[d], row = rows * run;
-        if (rows < 32 || row > UINT32_MAX || p_->srcStride[d] < run || p_->srcStride[d] - run > UINT32_MAX) return;
+        if (rows < 16 || row > UINT32_MAX || p_->srcStride[d] < run || p_->srcStride[d] - run > UINT32_MAX) return;
         const uint64_t firstFull = begin_ / row + (begin_ % row != 0);
         if (end_ / row <= firstFull) return;
         const uint64_t whole = Minimum(p_->extent[d - 1], end_ / row - firstFull);
@@ -242,7 +242,7 @@ private:
                 const uint32_t size = h * w;
                 const uint32_t indexBytes = run == 1 ? 0 : size / word * sizeof(uint32_t);
                 const uint32_t reserved = 4 * size + indexBytes;
-                if (rows < h || budget < reserved + slots_ * 1024) continue;
+                if (h > (rows < 32 ? 32 : rows) || budget < reserved + slots_ * 1024) continue;
                 cols_ = static_cast<uint32_t>(w / run);
                 rectRows_ = h;
                 rectWidth_ = w;

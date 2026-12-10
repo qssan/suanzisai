@@ -30,48 +30,74 @@ Args Public(bool first, const Args::TensorDescription& y)
                 Attrs<Args>({0, 2, 1, 3}, {2, 4, 3, 5}, first), nullptr, 64, 262144, 4096);
 }
 
-TEST(ConfusionTransposeDHost, PublicTilingAndReverseOrder)
+TEST(ConfusionTransposeDHost, PublicTilingRoutesToIsolatedFlat)
 {
     for (const bool first : {true, false}) {
         const auto output = first ? Tensor<Args>({2, 4, 3, 5}) : Tensor<Args>({2, 3, 4, 5});
         TilingInfo info;
         ASSERT_TRUE(ExecuteTiling(Public(first, output), info));
-        ASSERT_EQ(info.tilingDataSize, sizeof(CTDSmall));
-        CTDSmall plan{};
+        ASSERT_EQ(info.tilingDataSize, sizeof(CTDFlat));
+        CTDFlat plan{};
         std::memcpy(&plan, info.tilingData.get(), sizeof(plan));
-        EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_SMALL));
+        EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_FLAT));
         EXPECT_EQ(info.workspaceSizes, std::vector<int64_t>({0}));
         EXPECT_EQ(info.blockNum, 1U);
-        EXPECT_EQ(plan.total, 480U);
-        EXPECT_EQ(plan.tile, 768U);
-        EXPECT_EQ(plan.run, 20U);
-        EXPECT_EQ(plan.groups, 2U);
-        EXPECT_EQ(plan.lines, 3U);
-        EXPECT_EQ(plan.blocks, 4U);
-        EXPECT_EQ(plan.srcGap, first ? 0U : 40U);
-        EXPECT_EQ(plan.srcLine, first ? 80U : 20U);
-        EXPECT_EQ(plan.ubLine, first ? 32U : 128U);
-        EXPECT_EQ(plan.ubStride, first ? 2U : 0U);
+        EXPECT_EQ(plan.totalBytes, 480U);
+        EXPECT_EQ(plan.wordBytes, 4U);
+        EXPECT_EQ(plan.axisCount, 3U);
     }
 }
 
-TEST(ConfusionTransposeDHost, CompactMatrixPlan)
+TEST(ConfusionTransposeDHost, SmallDmaAndSmallGatherIsolation)
 {
-    Args args("ConfusionTransposeD", {Tensor<Args>({64, 64})}, {Tensor<Args>({64, 64})},
-              Attrs<Args>({1, 0}, {64, 64}, true), nullptr, 32, 196608, 4096);
-    TilingInfo info;
-    ASSERT_TRUE(ExecuteTiling(args, info));
-    ASSERT_EQ(info.tilingDataSize, sizeof(CTDCompact));
-    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_COMPACT));
-    CTDCompact plan{};
-    std::memcpy(&plan, info.tilingData.get(), sizeof(plan));
-    EXPECT_EQ(plan.totalBytes, 16384U);
-    EXPECT_EQ(plan.runBytes, 4U);
-    ASSERT_EQ(plan.axisCount, 2U);
-    EXPECT_EQ(plan.extent[0], 64U);
-    EXPECT_EQ(plan.extent[1], 64U);
-    EXPECT_EQ(plan.srcStride[0], 4U);
-    EXPECT_EQ(plan.srcStride[1], 256U);
+    // 32B-aligned feature run stays on CTD_SMALL DMA path.
+    {
+        Args args("ConfusionTransposeD", {Tensor<Args>({2, 3, 4, 8})}, {Tensor<Args>({2, 4, 3, 8})},
+                  Attrs<Args>({0, 2, 1, 3}, {2, 4, 3, 8}, true), nullptr, 32, 196608, 4096);
+        TilingInfo info;
+        ASSERT_TRUE(ExecuteTiling(args, info));
+        ASSERT_EQ(info.tilingDataSize, sizeof(CTDSmall));
+        EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_SMALL));
+    }
+    // 20x64 FP32 routes to isolated CTD_SMALL_GATHER.
+    {
+        Args args("ConfusionTransposeD", {Tensor<Args>({20, 64})}, {Tensor<Args>({64, 20})},
+                  Attrs<Args>({1, 0}, {64, 20}, true), nullptr, 32, 196608, 4096);
+        TilingInfo info;
+        ASSERT_TRUE(ExecuteTiling(args, info));
+        ASSERT_EQ(info.tilingDataSize, sizeof(CTDSmall));
+        EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_SMALL_GATHER));
+    }
+}
+
+TEST(ConfusionTransposeDHost, HostSolvedGridAndCompactFallback)
+{
+    // 64x64 FP32 routes to CTD_GRID with host-solved Grid metadata.
+    {
+        Args args("ConfusionTransposeD", {Tensor<Args>({64, 64})}, {Tensor<Args>({64, 64})},
+                  Attrs<Args>({1, 0}, {64, 64}, true), nullptr, 32, 196608, 4096);
+        TilingInfo info;
+        ASSERT_TRUE(ExecuteTiling(args, info));
+        ASSERT_EQ(info.tilingDataSize, sizeof(CTDGrid));
+        EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_GRID));
+        CTDGrid gt{};
+        std::memcpy(&gt, info.tilingData.get(), sizeof(gt));
+        EXPECT_EQ(gt.plan.totalBytes, 16384U);
+        EXPECT_EQ(gt.plan.runBytes, 4U);
+        EXPECT_EQ(gt.plan.axisCount, 2U);
+        EXPECT_GT(gt.grid.span, 0U);
+        EXPECT_GT(gt.grid.jobs, 0U);
+    }
+    // Odd 257x131 uint8 fails SelectGridHost and routes cleanly to CTD_COMPACT (64B ABI).
+    {
+        Args args("ConfusionTransposeD", {Tensor<Args>({257, 131}, ge::DT_UINT8)},
+                  {Tensor<Args>({131, 257}, ge::DT_UINT8)},
+                  Attrs<Args>({1, 0}, {131, 257}, true), nullptr, 32, 196608, 4096);
+        TilingInfo info;
+        ASSERT_TRUE(ExecuteTiling(args, info));
+        ASSERT_EQ(info.tilingDataSize, sizeof(CTDCompact));
+        EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_COMPACT));
+    }
 }
 
 TEST(ConfusionTransposeDHost, RejectsWrongOutputAndWrongType)
@@ -94,3 +120,4 @@ TEST(ConfusionTransposeDHost, RankChangeNegativeAxesAndInvalidAttributes)
     ExecuteTestCase(bad, ge::GRAPH_FAILED);
 }
 }  // namespace
+
