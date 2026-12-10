@@ -1,0 +1,10 @@
+{
+  "source_files": 38,
+  "source_38_sha256": "b6e96a76d3f658b08c0789f7176356481e0ff35f5fed8b397ee64154ce7f2007",
+  "submission_zip_bytes": 49549,
+  "submission_zip_sha256": "722fb2069d758e5fdd43781a2275df3498a76087294bf34072008cfd6bc84faf",
+  "diagnostic_zip_bytes": 123767,
+  "diagnostic_zip_sha256": "8b8c3304baade1c3cf91a87c014c4a8d2dd562ae235107cfd38100faebd497ec",
+  "current_fp32_object_sha256": "14ee04864e61cd1aceea399b02af5636bf291410d261184293743c60d6b5dd77",
+  "source_changes_this_diagnosis": 0
+}

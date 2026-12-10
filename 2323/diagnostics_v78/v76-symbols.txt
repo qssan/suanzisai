@@ -1,0 +1,24 @@
+
+/workspace/ctd_v78_hw/v76/code/build/op_kernel/ascendc_kernels/binary/ascend910b/confusion_transpose_d/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45.o:	file format elf64-hiipu
+
+SYMBOL TABLE:
+0000000000000000 l    d  .text	0000000000000000 .text
+0000000000000000 l    d  .ascend.stack.size.record	0000000000000000 .ascend.stack.size.record
+000000000000f000 l    d  .data	0000000000000000 .data
+0000000000000000 l    d  .ascend.meta.ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_0	0000000000000000 .ascend.meta.ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_0
+0000000000000000 l    d  __CCE_KernelArgSize	0000000000000000 __CCE_KernelArgSize
+0000000000000000 l    d  .ascend.meta.ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_1	0000000000000000 .ascend.meta.ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_1
+0000000000000000 l    d  .ascend.meta.ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_2	0000000000000000 .ascend.meta.ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_2
+0000000000000000 l    d  .ascend.meta.ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3	0000000000000000 .ascend.meta.ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3
+0000000000000000 l    d  .comment	0000000000000000 .comment
+0000000000000000 g     F .text	00000000000026f4 ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_0
+0000000000000000  w    O .bl_uninit	0000000000000008 g_sysWorkspaceReserved
+0000000000000008  w    O .bl_uninit	0000000000000008 g_vecTPipePtr
+000000000000f000 g     O .data	0000000000000100 g_opSystemRunCfg
+0000000000000000  w    O __CCE_KernelArgSize	0000000000000004 ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_0__
+00000000000026f4 g     F .text	00000000000055bc ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_1
+0000000000000004  w    O __CCE_KernelArgSize	0000000000000004 ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_1__
+0000000000007cb0 g     F .text	0000000000005500 ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_2
+0000000000000008  w    O __CCE_KernelArgSize	0000000000000004 ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_2__
+000000000000d1b0 g     F .text	0000000000001944 ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3
+000000000000000c  w    O __CCE_KernelArgSize	0000000000000004 ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3__

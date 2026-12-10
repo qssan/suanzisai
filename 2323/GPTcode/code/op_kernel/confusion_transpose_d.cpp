@@ -316,50 +316,53 @@ __aicore__ inline void SmallBatches(GM_ADDR x, GM_ADDR y, const CTDSmall& t)
     q.FreeTensor(a);
 }
 
-
-__aicore__ inline uint32_t FlatBudget(const CTDCompact& p)
+template<uint32_t mode, class Plan>
+__aicore__ inline void Dispatch(GM_ADDR x, GM_ADDR y, const Plan& p)
 {
-    return p.tileBytes * p.slots;
+    Grid grid{};
+    if (SelectGrid(p, y, grid)) {
+        GridTranspose(x, y, p, grid);
+    } else {
+        ConfusionTransposeD<mode, Plan> op;
+        op.Init(x, y, &p);
+        op.Process();
+    }
 }
-
-__aicore__ inline uint32_t FlatBudget(const ConfusionTransposeDTilingData& p)
+// Keep an output row contiguous; only its end is padded to a 32-byte boundary.
+// Every outer-axis table append and DMA source remains aligned.
+__aicore__ inline uint32_t FlatGatherBytes(uint32_t total, uint32_t run, uint32_t rows)
 {
-    const uint64_t extent = p.axisCount ? p.extent[p.axisCount - 1] : 1;
-    const uint64_t padded = (p.runBytes + 31) / 32 * 32;
-    // This is the existing host QueueSlots reservation for the full tiling ABI.
-    const uint32_t slots = p.tileBytes == 32 ? 1 : (padded <= 32768 / Minimum(extent, 4095) ? 4 : 2);
-    return p.tileBytes * slots;
-}
-
-// Exact byte-offset tables for a full small tensor. Each output run has a
-// 32-byte UB pitch so every vector table append and DMA source is aligned.
-__aicore__ inline uint32_t FlatGatherBytes(uint32_t total, uint32_t run)
-{
-    if (total < 128 || total > 16384 || run < 2 || run % 2 || total % run) return 0;
-    const uint32_t count = total / run;
+    if (total < 128 || total > 16384 || run < 2 || run % 2 || !rows || total % run) return 0;
+    if (rows > total / run || (total / run) % rows) return 0;
+    const uint32_t rowBytes = rows * run, count = total / rowBytes;
     if (count > 4095) return 0;
     const uint32_t word = WordBytes(run);
-    const uint32_t output = count * Align32(run);
+    const uint32_t output = count * Align32(rowBytes);
     return Align32(total) + output + output / word * sizeof(uint32_t);
 }
 
-__aicore__ inline void RunOffsets(TPipe& pipe, LocalTensor<int32_t> index, uint32_t run)
+__aicore__ inline void FlatRowOffsets(TPipe& pipe, LocalTensor<int32_t> index,
+                                      uint32_t run, uint32_t rows, uint32_t stride)
 {
-    const uint32_t word = WordBytes(run), unit = 32 / word;
-    const uint32_t full = run / 32, tail = run % 32;
-    if (full) {
-        for (uint32_t i = 0; i < unit; ++i) index.SetValue(i, static_cast<int32_t>(i * word));
+    const uint32_t word = WordBytes(run), lanes = run / word;
+    const uint32_t valid = rows * lanes, padded = Align32(rows * run) / word;
+    uint32_t seed = lanes;
+    while (seed % 8) seed *= 2;
+    const uint32_t groups = valid / seed;
+    const uint32_t initial = groups > 1 ? seed : valid;
+    for (uint32_t i = 0; i < initial; ++i) {
+        index.SetValue(i, static_cast<int32_t>((i / lanes) * stride + (i % lanes) * word));
     }
-    if (tail) {
-        for (uint32_t i = 0; i < unit; ++i) {
-            const uint32_t offset = i * word < tail ? full * 32 + i * word : 0;
-            index.SetValue(full * unit + i, static_cast<int32_t>(offset));
+    if (groups > 1) {
+        for (uint32_t i = groups * seed; i < valid; ++i) {
+            index.SetValue(i, static_cast<int32_t>((i / lanes) * stride + (i % lanes) * word));
         }
     }
+    for (uint32_t i = valid; i < padded; ++i) index.SetValue(i, 0);
     const auto event = pipe.FetchEventID(HardEvent::S_V);
     SetFlag<HardEvent::S_V>(event);
     WaitFlag<HardEvent::S_V>(event);
-    if (full > 1) RepeatOffsets(index, unit, full, 32);
+    if (groups > 1) RepeatOffsets(index, seed, groups, (seed / lanes) * stride);
 }
 
 template<class Plan>
@@ -369,7 +372,10 @@ __aicore__ inline void FlatGather(GM_ADDR x, GM_ADDR y, const Plan& p)
     if (GetBlockIdx() != 0) return;
     const uint32_t total = static_cast<uint32_t>(p.totalBytes);
     const uint32_t run = static_cast<uint32_t>(p.runBytes);
-    const uint32_t pitch = Align32(run), word = WordBytes(run), count = total / run;
+    const uint32_t last = p.axisCount - 1;
+    const uint32_t rows = static_cast<uint32_t>(p.extent[last]);
+    const uint32_t rowBytes = rows * run;
+    const uint32_t pitch = Align32(rowBytes), word = WordBytes(run), count = total / rowBytes;
     const uint32_t outputBytes = count * pitch;
     TPipe pipe;
     TQue<QuePosition::VECIN, 1> input;
@@ -387,9 +393,9 @@ __aicore__ inline void FlatGather(GM_ADDR x, GM_ADDR y, const Plan& p)
     DataCopyPad(a, src, read, pad);
     input.EnQue(a);
     auto index = lut.Get<int32_t>();
-    RunOffsets(pipe, index, run);
+    FlatRowOffsets(pipe, index, run, rows, static_cast<uint32_t>(p.srcStride[last]));
     uint32_t entries = pitch / word;
-    for (uint32_t d = p.axisCount; d > 0; --d) {
+    for (uint32_t d = last; d > 0; --d) {
         const uint32_t extent = static_cast<uint32_t>(p.extent[d - 1]);
         RepeatOffsets(index, entries, extent, static_cast<uint32_t>(p.srcStride[d - 1]));
         entries *= extent;
@@ -400,51 +406,13 @@ __aicore__ inline void FlatGather(GM_ADDR x, GM_ADDR y, const Plan& p)
     output.EnQue(b);
     input.FreeTensor(a);
     b = output.DeQue<uint8_t>();
-    const bool dense = run == pitch;
+    const bool dense = rowBytes == pitch;
     const DataCopyExtParams write{static_cast<uint16_t>(dense ? 1U : count),
-                                  dense ? total : run, 0, 0, 0};
+                                  dense ? total : rowBytes, 0, 0, 0};
     DataCopyPad(dst, b, write);
     output.FreeTensor(b);
 }
 
-__aicore__ inline bool SmallFlatGather(GM_ADDR x, GM_ADDR y, const CTDSmall& t,
-                                       uint32_t rows, uint32_t cols)
-{
-    const uint32_t needed = FlatGatherBytes(t.total, t.run);
-    if (!needed || needed > t.tile) return false;
-    CTDCompact p{};
-    p.totalBytes = t.total;
-    p.runBytes = t.run;
-    p.axisCount = 3;
-    p.extent[0] = t.groups;
-    p.extent[1] = cols;
-    p.extent[2] = rows;
-    p.srcStride[0] = rows * cols * t.run;
-    p.srcStride[1] = t.run;
-    p.srcStride[2] = cols * t.run;
-    FlatGather(x, y, p);
-    return true;
-}
-
-template<uint32_t mode, class Plan>
-__aicore__ inline void Dispatch(GM_ADDR x, GM_ADDR y, const Plan& p)
-{
-    const uint32_t needed = p.totalBytes <= 16384
-        ? FlatGatherBytes(static_cast<uint32_t>(p.totalBytes), static_cast<uint32_t>(p.runBytes)) : 0;
-    if (needed && needed <= FlatBudget(p) && needed <= 188U * 1024U &&
-        (p.axisCount >= 3 || (p.axisCount >= 2 && p.runBytes >= 32))) {
-        FlatGather(x, y, p);
-        return;
-    }
-    Grid grid{};
-    if (SelectGrid(p, y, grid)) {
-        GridTranspose(x, y, p, grid);
-    } else {
-        ConfusionTransposeD<mode, Plan> op;
-        op.Init(x, y, &p);
-        op.Process();
-    }
-}
 }  // namespace NsConfusionTransposeD
 
 template<uint32_t schMode>
@@ -462,8 +430,6 @@ __global__ __aicore__ void confusion_transpose_d(GM_ADDR x, GM_ADDR y, GM_ADDR w
         const uint32_t height = SmallTileRows(data, rows, cols);
         if (height) {
             SmallGather(x, y, data, rows, cols, height);
-        } else if (SmallFlatGather(x, y, data, rows, cols)) {
-            return;
         } else if (data.groups > data.blocks) {
             SmallBatches(x, y, data);
         } else {
@@ -471,9 +437,17 @@ __global__ __aicore__ void confusion_transpose_d(GM_ADDR x, GM_ADDR y, GM_ADDR w
         }
     } else if constexpr (schMode == CTD_COMPACT) {
         GET_TILING_DATA_WITH_STRUCT(CTDCompact, data, tiling);
+        if constexpr (schMode == CTD_STRIDED) {
+            // The host selects this single-core, capacity-checked row Gather.
+            if (!data.tileBytes) { FlatGather(x, y, data); return; }
+        }
         Dispatch<schMode>(x, y, data);
     } else {
         GET_TILING_DATA_WITH_STRUCT(ConfusionTransposeDTilingData, data, tiling);
+        if constexpr (schMode == CTD_STRIDED) {
+            // The host selects this single-core, capacity-checked row Gather.
+            if (!data.tileBytes) { FlatGather(x, y, data); return; }
+        }
         Dispatch<schMode>(x, y, data);
     }
 }

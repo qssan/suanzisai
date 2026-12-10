@@ -1,0 +1,543 @@
+{
+  "flat5d": {
+    "executed_instructions": 963,
+    "unique_pcs": 594,
+    "counts": {
+      "MOV_SRC_TO_DST_ALIGN": 2,
+      "BAR": 21,
+      "VGATHER": 1,
+      "LDP_XI_XJ_XN": 30,
+      "ST_XD_XN_IMM": 30,
+      "STI_XN_IMM": 19,
+      "STP_XI_XJ_XN": 36,
+      "MOV_OUT_TO_UB": 1,
+      "LD_XD_XN": 2,
+      "VADDS": 9,
+      "MOVEMASK": 42,
+      "DIV": 8,
+      "STI_XN_XM": 4,
+      "MADD": 16,
+      "LD_XD_XN_IMM": 49,
+      "MUL": 38,
+      "INSERT_XD": 21,
+      "CMP": 21,
+      "ZEROEXT": 96,
+      "MIN": 9,
+      "SIGNEXT": 30,
+      "MOV_XD_SPR": 27,
+      "SUB": 15,
+      "SHL": 40,
+      "MOV_XD_XN": 24,
+      "ADD_IMM": 48,
+      "ADD": 31,
+      "DCCI": 1,
+      "MOV_XD_IMM": 50,
+      "SUB_IMM": 50,
+      "AND": 17,
+      "CMP_IMM": 20,
+      "MOVK": 12,
+      "SEL": 9,
+      "SHR": 8,
+      "NEG": 9,
+      "SBITSET": 6,
+      "SFF": 5,
+      "OR": 2,
+      "INSERT_XD_XN": 1,
+      "MOVX8_XD_IMM": 1,
+      "NOP": 1,
+      "JUMP": 17,
+      "END": 1,
+      "JUMPCMP": 30,
+      "JUMPC": 33,
+      "MOV_SPR_XN": 20
+    },
+    "division_cycles": 160,
+    "top_instructions": [
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "288331716",
+        "pipe": "MTE3",
+        "call_count": "1",
+        "cycles": "1571",
+        "running_time(us)": "0.950000",
+        "detail": "Src:UB,Dst:OUT,XD:X27=0x112f3c00,XN:X1=0x1a40,XM:X2=0x181180,XT:X3=0,Dtype:B8,id:3"
+      },
+      {
+        "instr": "BAR",
+        "addr": "288352256",
+        "pipe": "ALL",
+        "call_count": "1",
+        "cycles": "902",
+        "running_time(us)": "0.550000",
+        "detail": "PIPE:ALL"
+      },
+      {
+        "instr": "VGATHER",
+        "addr": "288330076",
+        "pipe": "VECTOR",
+        "call_count": "1",
+        "cycles": "665",
+        "running_time(us)": "0.400000",
+        "detail": "XD:X17=0x1a40,XN:X16=0x3d40,XT:X1=0x2300000800000000,Dtype:B32,Id:1648"
+      },
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "288328748",
+        "pipe": "MTE2",
+        "call_count": "1",
+        "cycles": "445",
+        "running_time(us)": "0.270000",
+        "detail": "Src:OUT,Dst:UB,XD:X24=0,XN:X27=0x112f1800,XM:X25=0x1a400010,XT:X22=0,Dtype:B8,id:2"
+      },
+      {
+        "instr": "LDP_XI_XJ_XN",
+        "addr": "288327476",
+        "pipe": "SCALAR",
+        "call_count": "1",
+        "cycles": "362",
+        "running_time(us)": "0.220000",
+        "detail": "dtype:B64,XI:X2=0,XJ:X1=0,XN:X0=0x1022be00,IMM:0x10,"
+      },
+      {
+        "instr": "LDP_XI_XJ_XN",
+        "addr": "288327492",
+        "pipe": "SCALAR",
+        "call_count": "1",
+        "cycles": "360",
+        "running_time(us)": "0.220000",
+        "detail": "dtype:B64,XI:X27=0,XJ:X6=0,XN:X0=0x1022be00,IMM:0,"
+      },
+      {
+        "instr": "ST_XD_XN_IMM",
+        "addr": "288328596",
+        "pipe": "SCALAR",
+        "call_count": "1",
+        "cycles": "292",
+        "running_time(us)": "0.180000",
+        "detail": "dtype:B8,XD:X8=0x3,XN:X30=0x1c7b58,IMM:0x20c,"
+      },
+      {
+        "instr": "STI_XN_IMM",
+        "addr": "288328332",
+        "pipe": "SCALAR",
+        "call_count": "1",
+        "cycles": "291",
+        "running_time(us)": "0.180000",
+        "detail": "dtype:B64,XN:X30=0x1c7b58,IMM:0xdc8,#POST:0,#IMM_TYPE:ZERO,"
+      },
+      {
+        "instr": "STI_XN_IMM",
+        "addr": "288328588",
+        "pipe": "SCALAR",
+        "call_count": "1",
+        "cycles": "291",
+        "running_time(us)": "0.180000",
+        "detail": "dtype:B32,XN:X30=0x1c7b58,IMM:0xe0c,#POST:0,#IMM_TYPE:ALL_ONE,"
+      },
+      {
+        "instr": "ST_XD_XN_IMM",
+        "addr": "288328592",
+        "pipe": "SCALAR",
+        "call_count": "1",
+        "cycles": "291",
+        "running_time(us)": "0.180000",
+        "detail": "dtype:B32,XD:X22=0x6040,XN:X30=0x1c7b58,IMM:0xdc4,"
+      }
+    ],
+    "dma": [
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "288331716",
+        "pipe": "MTE3",
+        "call_count": "1",
+        "cycles": "1571",
+        "running_time(us)": "0.950000",
+        "detail": "Src:UB,Dst:OUT,XD:X27=0x112f3c00,XN:X1=0x1a40,XM:X2=0x181180,XT:X3=0,Dtype:B8,id:3"
+      },
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "288328748",
+        "pipe": "MTE2",
+        "call_count": "1",
+        "cycles": "445",
+        "running_time(us)": "0.270000",
+        "detail": "Src:OUT,Dst:UB,XD:X24=0,XN:X27=0x112f1800,XM:X25=0x1a400010,XT:X22=0,Dtype:B8,id:2"
+      },
+      {
+        "instr": "MOV_OUT_TO_UB",
+        "addr": "288327512",
+        "pipe": "MTE2",
+        "call_count": "1",
+        "cycles": "282",
+        "running_time(us)": "0.170000",
+        "detail": "Src:OUT,Dst:UB,XD:X2=0,XN:X1=0x1022be30,XM:X0=0xe0010,id:1"
+      }
+    ]
+  },
+  "grid512": {
+    "executed_instructions": 2748,
+    "unique_pcs": 1193,
+    "counts": {
+      "MOV_SRC_TO_DST_ALIGN": 2,
+      "BAR": 23,
+      "VGATHER": 1,
+      "ST_XD_XN_IMM": 250,
+      "LDP_XI_XJ_XN": 5,
+      "STP_XI_XJ_XN": 13,
+      "STI_XN_IMM": 15,
+      "MOV_OUT_TO_UB": 1,
+      "VADDS": 10,
+      "MOVEMASK": 46,
+      "DIV": 99,
+      "REM": 35,
+      "LD_XD_XN_IMM": 252,
+      "STI_XN_XM": 5,
+      "LD_XD_XN": 12,
+      "MADD": 33,
+      "MUL": 147,
+      "ZEROEXT": 427,
+      "ADD": 78,
+      "SHL": 72,
+      "CMP": 34,
+      "SUB": 46,
+      "ADD_IMM": 59,
+      "AND": 68,
+      "MIN": 62,
+      "CMPN": 37,
+      "MOV_XD_IMM": 163,
+      "SEL": 47,
+      "MOV_SPR_XN": 48,
+      "MOV_XD_XN": 68,
+      "XOR": 7,
+      "SHR": 34,
+      "MUL_IMM": 40,
+      "CMP_IMM": 33,
+      "OR": 13,
+      "NEG": 22,
+      "SUB_IMM": 55,
+      "MAX": 9,
+      "INSERT_XD": 23,
+      "SIGNEXT": 31,
+      "MOV_XD_SPR": 29,
+      "DCCI": 1,
+      "SFF": 5,
+      "SBITSET": 6,
+      "MOVK": 22,
+      "MOVX8_XD_IMM": 2,
+      "INSERT_XD_XN": 1,
+      "END": 1,
+      "JUMPC": 49,
+      "JUMPCMP": 136,
+      "JUMP": 43,
+      "NOP": 26,
+      "LOOP": 1,
+      "ENDLOOP": 1
+    },
+    "division_cycles": 1980,
+    "top_instructions": [
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "290442428",
+        "pipe": "MTE2",
+        "call_count": "1",
+        "cycles": "4836",
+        "running_time(us)": "2.930000",
+        "detail": "Src:OUT,Dst:UB,XD:X9=0,XN:X8=0x112f1800,XM:X13=0xe00800,XT:X12=0x720,Dtype:B8,id:3"
+      },
+      {
+        "instr": "BAR",
+        "addr": "290456640",
+        "pipe": "ALL",
+        "call_count": "1",
+        "cycles": "4777",
+        "running_time(us)": "2.900000",
+        "detail": "PIPE:ALL"
+      },
+      {
+        "instr": "BAR",
+        "addr": "290444372",
+        "pipe": "VECTOR",
+        "call_count": "1",
+        "cycles": "4361",
+        "running_time(us)": "2.640000",
+        "detail": "PIPE:VEC"
+      },
+      {
+        "instr": "VGATHER",
+        "addr": "290444428",
+        "pipe": "VECTOR",
+        "call_count": "1",
+        "cycles": "1639",
+        "running_time(us)": "0.990000",
+        "detail": "XD:X1=0x7000,XN:X4=0xe000,XT:X0=0x7000000800000000,Dtype:B32,Id:4594"
+      },
+      {
+        "instr": "ST_XD_XN_IMM",
+        "addr": "290438484",
+        "pipe": "SCALAR",
+        "call_count": "7",
+        "cycles": "510",
+        "running_time(us)": "0.310000",
+        "detail": "dtype:B64,XD:X16=0xa,XN:X30=0x1c7cd8,IMM:0xb18,"
+      },
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "290441948",
+        "pipe": "MTE3",
+        "call_count": "1",
+        "cycles": "503",
+        "running_time(us)": "0.300000",
+        "detail": "Src:UB,Dst:OUT,XD:X2=0x113f2200,XN:X1=0x7000,XM:X3=0x2000380,XT:X4=0x60000000000,Dtype:B8,id:5"
+      },
+      {
+        "instr": "ST_XD_XN_IMM",
+        "addr": "290438504",
+        "pipe": "SCALAR",
+        "call_count": "7",
+        "cycles": "482",
+        "running_time(us)": "0.290000",
+        "detail": "dtype:B64,XD:X12=0x28,XN:X30=0x1c7cd8,IMM:0xb10,"
+      },
+      {
+        "instr": "ST_XD_XN_IMM",
+        "addr": "290438000",
+        "pipe": "SCALAR",
+        "call_count": "7",
+        "cycles": "415",
+        "running_time(us)": "0.250000",
+        "detail": "dtype:B64,XD:X5=0,XN:X30=0x1c7cd8,IMM:0x8b8,"
+      },
+      {
+        "instr": "ST_XD_XN_IMM",
+        "addr": "290438040",
+        "pipe": "SCALAR",
+        "call_count": "7",
+        "cycles": "380",
+        "running_time(us)": "0.230000",
+        "detail": "dtype:B64,XD:X12=0x200,XN:X30=0x1c7cd8,IMM:0xb40,"
+      },
+      {
+        "instr": "LDP_XI_XJ_XN",
+        "addr": "290437204",
+        "pipe": "SCALAR",
+        "call_count": "1",
+        "cycles": "361",
+        "running_time(us)": "0.220000",
+        "detail": "dtype:B64,XI:X2=0,XJ:X1=0,XN:X0=0x1022be00,IMM:0x10,"
+      }
+    ],
+    "dma": [
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "290442428",
+        "pipe": "MTE2",
+        "call_count": "1",
+        "cycles": "4836",
+        "running_time(us)": "2.930000",
+        "detail": "Src:OUT,Dst:UB,XD:X9=0,XN:X8=0x112f1800,XM:X13=0xe00800,XT:X12=0x720,Dtype:B8,id:3"
+      },
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "290441948",
+        "pipe": "MTE3",
+        "call_count": "1",
+        "cycles": "503",
+        "running_time(us)": "0.300000",
+        "detail": "Src:UB,Dst:OUT,XD:X2=0x113f2200,XN:X1=0x7000,XM:X3=0x2000380,XT:X4=0x60000000000,Dtype:B8,id:5"
+      },
+      {
+        "instr": "MOV_OUT_TO_UB",
+        "addr": "290437236",
+        "pipe": "MTE2",
+        "call_count": "1",
+        "cycles": "278",
+        "running_time(us)": "0.170000",
+        "detail": "Src:OUT,Dst:UB,XD:X2=0,XN:X1=0x1022be30,XM:X0=0x20010,id:1"
+      }
+    ]
+  },
+  "batch20": {
+    "executed_instructions": 2633,
+    "unique_pcs": 774,
+    "counts": {
+      "MOV_SRC_TO_DST_ALIGN": 51,
+      "BAR": 2,
+      "STI_XN_IMM": 36,
+      "ST_XD_XN_IMM": 114,
+      "STP_XI_XJ_XN": 20,
+      "LDP_XI_XJ_XN": 5,
+      "MOV_OUT_TO_UB": 1,
+      "LD_XD_XN_IMM": 235,
+      "DIV": 15,
+      "REM": 9,
+      "MADD": 65,
+      "MUL": 66,
+      "STI_XN_XM": 2,
+      "LD_XD_XN": 25,
+      "SHL": 183,
+      "ZEROEXT": 298,
+      "CMP": 74,
+      "MOV_XD_IMM": 140,
+      "ADD": 216,
+      "MOV_XD_XN": 212,
+      "OR": 91,
+      "AND": 136,
+      "ADD_IMM": 93,
+      "MOVEMASK": 4,
+      "SUB": 71,
+      "CMPN": 20,
+      "SEL": 31,
+      "SUB_IMM": 58,
+      "CMP_IMM": 37,
+      "DCCI": 1,
+      "SBITSET": 6,
+      "SIGNEXT": 11,
+      "SFF": 4,
+      "MOVK": 14,
+      "SHR": 7,
+      "MIN": 2,
+      "INSERT_XD_XN": 1,
+      "MOVX8_XD_IMM": 2,
+      "INSERT_XD": 1,
+      "MOV_XD_SPR": 9,
+      "NEG": 7,
+      "JUMPCMP": 135,
+      "JUMP": 31,
+      "JUMPC": 82,
+      "END": 1,
+      "NOP": 7,
+      "MOV_SPR_XN": 2
+    },
+    "division_cycles": 300,
+    "top_instructions": [
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "288434972",
+        "pipe": "MTE2",
+        "call_count": "40",
+        "cycles": "86506",
+        "running_time(us)": "11.570000",
+        "detail": "Src:OUT,Dst:UB,XD:X13=0,XN:X20=0x112f1800,XM:X11=0x40380,XT:X18=0x1300000000,Dtype:B8,id:3"
+      },
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "288433748",
+        "pipe": "MTE3",
+        "call_count": "2",
+        "cycles": "34660",
+        "running_time(us)": "14.800000",
+        "detail": "Src:UB,Dst:OUT,XD:X9=0x112fae00,XN:X2=0,XM:X10=0x44600,XT:X4=0,Dtype:B8,id:70"
+      },
+      {
+        "instr": "BAR",
+        "addr": "288433216",
+        "pipe": "ALL",
+        "call_count": "1",
+        "cycles": "22275",
+        "running_time(us)": "13.500000",
+        "detail": "PIPE:ALL"
+      },
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "288435096",
+        "pipe": "MTE2",
+        "call_count": "9",
+        "cycles": "11675",
+        "running_time(us)": "2.910000",
+        "detail": "Src:OUT,Dst:UB,XD:X6=0x8c00,XN:X2=0x112f18e0,XM:X12=0x40140,XT:X11=0xfc,Dtype:B8,id:53"
+      },
+      {
+        "instr": "STI_XN_IMM",
+        "addr": "288422704",
+        "pipe": "SCALAR",
+        "call_count": "4",
+        "cycles": "1095",
+        "running_time(us)": "0.190000",
+        "detail": "dtype:B32,XN:X11=0x1c7938,IMM:0xc,#POST:0,#IMM_TYPE:ALL_ONE,"
+      },
+      {
+        "instr": "ST_XD_XN_IMM",
+        "addr": "288422700",
+        "pipe": "SCALAR",
+        "call_count": "4",
+        "cycles": "1095",
+        "running_time(us)": "0.190000",
+        "detail": "dtype:B32,XD:X8=0x8c00,XN:X11=0x1c7938,IMM:0x8,"
+      },
+      {
+        "instr": "STP_XI_XJ_XN",
+        "addr": "288422696",
+        "pipe": "SCALAR",
+        "call_count": "4",
+        "cycles": "853",
+        "running_time(us)": "0.190000",
+        "detail": "dtype:B32,XI:X10=0xffff1300,XJ:X6=0,XN:X11=0x1c7938,IMM:0,"
+      },
+      {
+        "instr": "ST_XD_XN_IMM",
+        "addr": "288416096",
+        "pipe": "SCALAR",
+        "call_count": "1",
+        "cycles": "536",
+        "running_time(us)": "0.320000",
+        "detail": "dtype:B64,XD:X17=0x112f1800,XN:X30=0x1c7cd8,IMM:0xf8,"
+      },
+      {
+        "instr": "STP_XI_XJ_XN",
+        "addr": "288416108",
+        "pipe": "SCALAR",
+        "call_count": "1",
+        "cycles": "536",
+        "running_time(us)": "0.320000",
+        "detail": "dtype:B64,XI:X17=0x112f1800,XJ:X0=0x8c00,XN:X2=0x1c7dd8,IMM:0,"
+      },
+      {
+        "instr": "STP_XI_XJ_XN",
+        "addr": "288416052",
+        "pipe": "SCALAR",
+        "call_count": "1",
+        "cycles": "530",
+        "running_time(us)": "0.320000",
+        "detail": "dtype:B64,XI:X2=0,XJ:X3=0x100000000,XN:X0=0x1c7f80,IMM:0,"
+      }
+    ],
+    "dma": [
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "288434972",
+        "pipe": "MTE2",
+        "call_count": "40",
+        "cycles": "86506",
+        "running_time(us)": "11.570000",
+        "detail": "Src:OUT,Dst:UB,XD:X13=0,XN:X20=0x112f1800,XM:X11=0x40380,XT:X18=0x1300000000,Dtype:B8,id:3"
+      },
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "288433748",
+        "pipe": "MTE3",
+        "call_count": "2",
+        "cycles": "34660",
+        "running_time(us)": "14.800000",
+        "detail": "Src:UB,Dst:OUT,XD:X9=0x112fae00,XN:X2=0,XM:X10=0x44600,XT:X4=0,Dtype:B8,id:70"
+      },
+      {
+        "instr": "MOV_SRC_TO_DST_ALIGN",
+        "addr": "288435096",
+        "pipe": "MTE2",
+        "call_count": "9",
+        "cycles": "11675",
+        "running_time(us)": "2.910000",
+        "detail": "Src:OUT,Dst:UB,XD:X6=0x8c00,XN:X2=0x112f18e0,XM:X12=0x40140,XT:X11=0xfc,Dtype:B8,id:53"
+      },
+      {
+        "instr": "MOV_OUT_TO_UB",
+        "addr": "288413812",
+        "pipe": "MTE2",
+        "call_count": "1",
+        "cycles": "278",
+        "running_time(us)": "0.170000",
+        "detail": "Src:OUT,Dst:UB,XD:X2=0,XN:X1=0x1022be30,XM:X0=0x20010,id:1"
+      }
+    ]
+  }
+}

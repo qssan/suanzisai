@@ -1,0 +1,90 @@
+{
+  "ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45": {
+    "dtype": "float32",
+    "identical_keys": [
+      "0",
+      "2",
+      "3"
+    ]
+  },
+  "ConfusionTransposeD_ea7f35aa0ba9fb267f236670b9eb1cec": {
+    "dtype": "bfloat16",
+    "identical_keys": [
+      "0",
+      "2",
+      "3"
+    ]
+  },
+  "ConfusionTransposeD_644ccd86d38dab8719230745de7404c1": {
+    "dtype": "float16",
+    "identical_keys": [
+      "0",
+      "2",
+      "3"
+    ]
+  },
+  "ConfusionTransposeD_969b5416b90174eba15eb726b8c4fb65": {
+    "dtype": "int8",
+    "identical_keys": [
+      "0",
+      "2",
+      "3"
+    ]
+  },
+  "ConfusionTransposeD_fa249fc957dbd50a55bf2c53dab874ab": {
+    "dtype": "int32",
+    "identical_keys": [
+      "0",
+      "2",
+      "3"
+    ]
+  },
+  "ConfusionTransposeD_b46dad417c60878e6482c17a31d6dd5f": {
+    "dtype": "int16",
+    "identical_keys": [
+      "0",
+      "2",
+      "3"
+    ]
+  },
+  "ConfusionTransposeD_13213515851a44d884c154d72787bb9a": {
+    "dtype": "int64",
+    "identical_keys": [
+      "0",
+      "2",
+      "3"
+    ]
+  },
+  "ConfusionTransposeD_3900730a4a1444ee60064a3f190e5d48": {
+    "dtype": "uint8",
+    "identical_keys": [
+      "0",
+      "2",
+      "3"
+    ]
+  },
+  "ConfusionTransposeD_5379110a4062b31a8cf82e51049f7f2f": {
+    "dtype": "uint16",
+    "identical_keys": [
+      "0",
+      "2",
+      "3"
+    ]
+  },
+  "ConfusionTransposeD_a7caa7ce760fb64fc3da4738ec8bab81": {
+    "dtype": "uint64",
+    "identical_keys": [
+      "0",
+      "2",
+      "3"
+    ]
+  },
+  "ConfusionTransposeD_d26e4410ef10755323df762c5db69c82": {
+    "dtype": "uint32",
+    "identical_keys": [
+      "0",
+      "2",
+      "3"
+    ]
+  }
+}

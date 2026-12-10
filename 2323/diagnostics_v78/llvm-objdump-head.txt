@@ -1,0 +1,30 @@
+
+routecompact/code/build/op_kernel/ascendc_kernels/binary/ascend910b/confusion_transpose_d/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45.o:	file format elf64-hiipu
+
+Disassembly of section .text:
+
+0000000000000000 <ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_0>:
+ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_0():
+       0: <not available>
+ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_1__():
+       4: <not available>
+g_vecTPipePtr():
+       8: <not available>
+ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3__():
+       c: <not available>
+      10: <not available>
+      14: <not available>
+      18: <not available>
+      1c: <not available>
+      20: <not available>
+      24: <not available>
+      28: <not available>
+      2c: <not available>
+      30: <not available>
+      34: <not available>
+      38: <not available>
+      3c: <not available>
+      40: <not available>
+      44: <not available>
+      48: <not available>
+      4c: <not available>

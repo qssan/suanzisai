@@ -1,0 +1,102 @@
+{
+  "elfstats.json": {
+    "bytes": 3901,
+    "sha256": "6b59d5c33b023c6105b05dabc250a9f3198481f2a1598294a43b280351ac8367"
+  },
+  "pipelines.json": {
+    "bytes": 3631,
+    "sha256": "602edc8c95cdf1d504fa99446abbcf53c7f114d1e64423b3b899444c09cea760"
+  },
+  "instructions.json": {
+    "bytes": 14742,
+    "sha256": "5b52e1c0b99b383e2998004e0f6ed3a7e3e4622f233848bdae0308d2b4f7e3c7"
+  },
+  "phase-analysis.json": {
+    "bytes": 6933,
+    "sha256": "e8bf1e32aa3bf9d9b024e26bfae4d6d79360bbe82fba274715b459f1583b54d8"
+  },
+  "pipes.py": {
+    "bytes": 1235,
+    "sha256": "df6f28d417be70d6ce958b6feec8bfa51cbf35d5586982b15686662c334ed7aa"
+  },
+  "elfstats.py": {
+    "bytes": 1427,
+    "sha256": "dfc0227d53ddfa428cab20774151336ca2c1db231ea6f41d94c39a09063c45ba"
+  },
+  "trace_summary.py": {
+    "bytes": 1293,
+    "sha256": "2a62dc510487ee29103892214ae6d85eb7bcc4b7dad07b177949a0e23a2c5863"
+  },
+  "llvm-objdump-head.txt": {
+    "bytes": 993,
+    "sha256": "defe3304030e7d9821a17710d51b0a9274fc90503d0fa85ada5a31b191709029"
+  },
+  "sim5d.log": {
+    "bytes": 5101,
+    "sha256": "1cfbaaf0c3ca08a242849c47e928be0a6efc32371ba71ef05567280ee5a70318"
+  },
+  "sim-grid512.log": {
+    "bytes": 5123,
+    "sha256": "7c72c1bcb24411a7e33645a8b93b3fac6ed083b5434fa224f8304b12f11998cb"
+  },
+  "sim-batch20.log": {
+    "bytes": 5123,
+    "sha256": "10ed87de7f6a3f931fe588c5de8ef81e8f29cb4482328b12623dbe1e5ffef99e"
+  },
+  "v6A-symbols.txt": {
+    "bytes": 2351,
+    "sha256": "fb120c5088c252a36854a3b98aa7a8e6fdd6273b68ca8b57e2434ed6768e9538"
+  },
+  "v76-symbols.txt": {
+    "bytes": 2351,
+    "sha256": "3e903746a29b4225c6b21a281cbe760c1e9bebbbbee8177dd1b706ad5ed317d5"
+  },
+  "v77-symbols.txt": {
+    "bytes": 2351,
+    "sha256": "f533524d7dbe913c0e63111bdc1242494e04f3bf0dfb41b3306e17c40b5ac79e"
+  },
+  "v78-symbols.txt": {
+    "bytes": 2360,
+    "sha256": "54638a5a734b19eed4f3dacd6ddf3ba6cb4e2403b62fc7f0e62fded5b1393199"
+  },
+  "v78-fp32.o": {
+    "bytes": 73496,
+    "sha256": "14ee04864e61cd1aceea399b02af5636bf291410d261184293743c60d6b5dd77"
+  },
+  "v78-flat5d-executed.asm": {
+    "bytes": 47128,
+    "sha256": "4d6ee67e6ac1810b50df85fbd2aa68afa154eda73d6f20cf68c981b3ea7a8fef"
+  },
+  "v78-flat5d-instr_exe.csv": {
+    "bytes": 47765,
+    "sha256": "29f1e5bb63ce23c70437c642321c6f1e415b14d09d8294f911af05e5a09483fc"
+  },
+  "v78-grid512-executed.asm": {
+    "bytes": 93740,
+    "sha256": "ec64ce188e1136961503660daf53dcf59f3bf55eab2374475fa2b94ac17f2c63"
+  },
+  "v78-grid512-instr_exe.csv": {
+    "bytes": 97202,
+    "sha256": "da832b57db0468aca00c02d408e011a5d7944e7837129e67665a39dffd11caf0"
+  },
+  "v78-batch20-executed.asm": {
+    "bytes": 62378,
+    "sha256": "c0da12987b02d2e86ad5fb4a133100d167a3fd44167c992bca1a8fc11743b56c"
+  },
+  "v78-batch20-instr_exe.csv": {
+    "bytes": 64980,
+    "sha256": "5f97046fe0692657ff2f50dc64c404f0311bdabe34d809ed5569146bba998712"
+  },
+  "all-dtype-comparison.json": {
+    "bytes": 1650,
+    "sha256": "6d80b380fcfc019a59c08aef7f2b0238b5db93d5867acf61b474b66656adb741"
+  },
+  "compare_all.py": {
+    "bytes": 1309,
+    "sha256": "c1200af20413f07fbf9b7be8dcc145a5d4f70eb1bf9d8bd430e580603b0bb31a"
+  },
+  "v78-verified-summary.json": {
+    "bytes": 3891,
+    "sha256": "61d8286cfcff64885da7941f9946564a353c7a64b347b13b920fe9edca969338"
+  }
+}
