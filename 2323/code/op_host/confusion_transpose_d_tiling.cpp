@@ -148,13 +148,6 @@ bool SmallPlan(const ConfusionTransposeDTilingData& p, uint64_t ub, CTDSmall& t)
     t.srcLine = readRows ? cols * t.run : t.run;
     t.ubLine = readRows ? pitch : rows * pitch;
     t.ubStride = static_cast<uint16_t>(readRows ? (rows - 1) * (pitch / 32) : 0);
-    if (t.total >= 128 && t.total <= 16384 && t.run >= 2 && t.run % 2 == 0) {
-        const uint32_t word = t.run % 4 == 0 ? 4 : 2;
-        const uint64_t outputBytes = uint64_t(count) * pitch;
-        const uint64_t needed = ((t.total + 31U) / 32U * 32U) + outputBytes + outputBytes / word * 4U;
-        if (needed <= ub - reserve && needed <= 188U * 1024U)
-            t.tile = static_cast<uint32_t>(std::max<uint64_t>(t.tile, needed));
-    }
     return true;
 }
 
@@ -203,6 +196,42 @@ void SelectMatrixTile(CTDCompact& p, uint64_t ub)
     }
 }
 
+// Keep the established matrix kernel and dense-feature DMA paths unchanged.
+// Flat Gather reuses the full-plan key so its buffers and registers cannot
+// enlarge the existing CTD_SMALL/CTD_COMPACT kernel specializations.
+bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub, const CTDSmall* small)
+{
+    if (p.blockCount != 1 || p.axisCount < 2 || p.totalBytes < 128 || p.totalBytes > kGrain ||
+        p.runBytes < 2 || p.runBytes % 2 || p.runBytes % 32 == 0) return false;
+    if (!small && p.axisCount < 3 && p.runBytes < 32) return false;
+    const uint64_t rowBytes = p.extent[p.axisCount - 1] * p.runBytes;
+    const uint64_t pitch = (rowBytes + 31) / 32 * 32;
+    const uint64_t count = p.totalBytes / rowBytes;
+    const uint64_t word = p.runBytes % 4 == 0 ? 4 : 2;
+    const uint64_t output = count * pitch;
+    const uint64_t needed = (p.totalBytes + 31) / 32 * 32 + output + output / word * 4;
+    const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
+    if (count > 4095 || needed > ub - reserve || needed > 188U * 1024U) return false;
+    if (small) {
+        const uint32_t d = p.axisCount - 1;
+        const uint32_t rows = static_cast<uint32_t>(p.extent[d]);
+        const uint32_t cols = static_cast<uint32_t>(p.extent[d - 1]);
+        if (small->run < 32 && small->lines >= 5 && uint64_t(small->groups) * cols <= 4095) {
+            uint32_t height = rows;
+            if (rows % 8) {
+                if (rows > 64) return true;
+                const uint32_t align = small->run % 4 ? 16 : 8;
+                height = (rows + align - 1) / align * align;
+            }
+            const uint64_t out = uint64_t(height) * cols * small->groups * small->run;
+            const uint64_t gather = (p.totalBytes + 31) / 32 * 32 + (out + 31) / 32 * 32 +
+                                    (out / word * 4 + 31) / 32 * 32;
+            if (gather <= small->tile) return false;
+        }
+    }
+    return true;
+}
+
 template<class T>
 bool Store(gert::TilingContext* ctx, const T& data)
 {
@@ -231,7 +260,12 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
     ws[0] = 0;
     context->SetBlockDim(plan.blockCount);
     CTDSmall small{};
-    if (SmallPlan(plan, ub, small)) {
+    const bool useSmall = SmallPlan(plan, ub, small);
+    if (FlatPlan(plan, ub, useSmall ? &small : nullptr)) {
+        plan.tileBytes = 0;  // Reserved sentinel: a complete, capacity-checked Gather tile.
+        if (!Store(context, plan)) return ge::GRAPH_FAILED;
+        context->SetTilingKey(GET_TPL_TILING_KEY(CTD_STRIDED));
+    } else if (useSmall) {
         if (!Store(context, small)) return ge::GRAPH_FAILED;
         context->SetTilingKey(GET_TPL_TILING_KEY(CTD_SMALL));
     } else if (plan.axisCount <= 4 && plan.totalBytes <= UINT32_MAX) {
