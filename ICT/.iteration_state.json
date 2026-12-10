@@ -1,0 +1,20 @@
+{
+  "iteration": 4,
+  "next_model": "claude",
+  "rotation": [
+    "gemini",
+    "claude"
+  ],
+  "model_ids": {
+    "gemini": "gemini-4-carbon-high",
+    "claude": "claude-opus-5-5-high"
+  },
+  "focus": "Performance and runtime speed optimization",
+  "package_dir": "c:/Users/LENOVO/Desktop/\u7b97\u5b50\u8d5b",
+  "operators": [
+    "2323_ConfusionTransposeD",
+    "2326_LayerNormV3",
+    "2327_MultilabelMarginLoss"
+  ],
+  "last_run_at": "2026-12-10T02:15:13.823285+00:00"
+}

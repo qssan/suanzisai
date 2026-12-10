@@ -1,0 +1,2565 @@
+{
+  "method": "Gemini host/Ascend 910B operation-count simulator, g++ -O3 -std=c++17 -ffp-contract=off -pthread. Five alternating A/B pairs; host median of five batch averages. Physical NPU not connected.",
+  "problems": {
+    "2326": {
+      "base": {
+        "cases_passed": 139,
+        "cases": {
+          "4x6x8_bf16_test3": {
+            "median": {
+              "host_us": 4.37,
+              "sim910b_us": 9.47,
+              "blocks": 1.0,
+              "dmaR": 3.0,
+              "rdBytes": 576.0,
+              "div": 1.0,
+              "mteBar": 2.0,
+              "ubKB": 10.25
+            },
+            "runs": [
+              {
+                "host_us": 3.85,
+                "sim910b_us": 9.47,
+                "blocks": 1.0,
+                "dmaR": 3.0,
+                "rdBytes": 576.0,
+                "div": 1.0,
+                "mteBar": 2.0,
+                "ubKB": 10.25
+              },
+              {
+                "host_us": 4.89,
+                "sim910b_us": 9.47,
+                "blocks": 1.0,
+                "dmaR": 3.0,
+                "rdBytes": 576.0,
+                "div": 1.0,
+                "mteBar": 2.0,
+                "ubKB": 10.25
+              },
+              {
+                "host_us": 4.26,
+                "sim910b_us": 9.47,
+                "blocks": 1.0,
+                "dmaR": 3.0,
+                "rdBytes": 576.0,
+                "div": 1.0,
+                "mteBar": 2.0,
+                "ubKB": 10.25
+              },
+              {
+                "host_us": 4.42,
+                "sim910b_us": 9.47,
+                "blocks": 1.0,
+                "dmaR": 3.0,
+                "rdBytes": 576.0,
+                "div": 1.0,
+                "mteBar": 2.0,
+                "ubKB": 10.25
+              },
+              {
+                "host_us": 4.37,
+                "sim910b_us": 9.47,
+                "blocks": 1.0,
+                "dmaR": 3.0,
+                "rdBytes": 576.0,
+                "div": 1.0,
+                "mteBar": 2.0,
+                "ubKB": 10.25
+              }
+            ]
+          },
+          "512x64_fp32_pow2": {
+            "median": {
+              "host_us": 289.02,
+              "sim910b_us": 4.39,
+              "blocks": 4.0,
+              "dmaR": 12.0,
+              "rdBytes": 133120.0,
+              "div": 4.0,
+              "mteBar": 8.0,
+              "ubKB": 80.5
+            },
+            "runs": [
+              {
+                "host_us": 253.27,
+                "sim910b_us": 4.39,
+                "blocks": 4.0,
+                "dmaR": 12.0,
+                "rdBytes": 133120.0,
+                "div": 4.0,
+                "mteBar": 8.0,
+                "ubKB": 80.5
+              },
+              {
+                "host_us": 375.86,
+                "sim910b_us": 4.39,
+                "blocks": 4.0,
+                "dmaR": 12.0,
+                "rdBytes": 133120.0,
+                "div": 4.0,
+                "mteBar": 8.0,
+                "ubKB": 80.5
+              },
+              {
+                "host_us": 289.02,
+                "sim910b_us": 4.39,
+                "blocks": 4.0,
+                "dmaR": 12.0,
+                "rdBytes": 133120.0,
+                "div": 4.0,
+                "mteBar": 8.0,
+                "ubKB": 80.5
+              },
+              {
+                "host_us": 301.28,
+                "sim910b_us": 4.39,
+                "blocks": 4.0,
+                "dmaR": 12.0,
+                "rdBytes": 133120.0,
+                "div": 4.0,
+                "mteBar": 8.0,
+                "ubKB": 80.5
+              },
+              {
+                "host_us": 255.88,
+                "sim910b_us": 4.39,
+                "blocks": 4.0,
+                "dmaR": 12.0,
+                "rdBytes": 133120.0,
+                "div": 4.0,
+                "mteBar": 8.0,
+                "ubKB": 80.5
+              }
+            ]
+          },
+          "1024x128_bf16_pow2_prefetch": {
+            "median": {
+              "host_us": 441.35,
+              "sim910b_us": 136.09,
+              "blocks": 4.0,
+              "dmaR": 40.0,
+              "rdBytes": 264192.0,
+              "div": 32.0,
+              "mteBar": 120.0,
+              "ubKB": 87.12
+            },
+            "runs": [
+              {
+                "host_us": 440.09,
+                "sim910b_us": 136.09,
+                "blocks": 4.0,
+                "dmaR": 40.0,
+                "rdBytes": 264192.0,
+                "div": 32.0,
+                "mteBar": 120.0,
+                "ubKB": 87.12
+              },
+              {
+                "host_us": 612.9,
+                "sim910b_us": 136.09,
+                "blocks": 4.0,
+                "dmaR": 40.0,
+                "rdBytes": 264192.0,
+                "div": 32.0,
+                "mteBar": 120.0,
+                "ubKB": 87.12
+              },
+              {
+                "host_us": 429.5,
+                "sim910b_us": 136.09,
+                "blocks": 4.0,
+                "dmaR": 40.0,
+                "rdBytes": 264192.0,
+                "div": 32.0,
+                "mteBar": 120.0,
+                "ubKB": 87.12
+              },
+              {
+                "host_us": 441.35,
+                "sim910b_us": 136.09,
+                "blocks": 4.0,
+                "dmaR": 40.0,
+                "rdBytes": 264192.0,
+                "div": 32.0,
+                "mteBar": 120.0,
+                "ubKB": 87.12
+              },
+              {
+                "host_us": 460.55,
+                "sim910b_us": 136.09,
+                "blocks": 4.0,
+                "dmaR": 40.0,
+                "rdBytes": 264192.0,
+                "div": 32.0,
+                "mteBar": 120.0,
+                "ubKB": 87.12
+              }
+            ]
+          },
+          "4x4096_fp32_pow2": {
+            "median": {
+              "host_us": 297.88,
+              "sim910b_us": 7.03,
+              "blocks": 4.0,
+              "dmaR": 14.0,
+              "rdBytes": 200704.0,
+              "div": 4.0,
+              "mteBar": 26.0,
+              "ubKB": 74.12
+            },
+            "runs": [
+              {
+                "host_us": 285.39,
+                "sim910b_us": 7.03,
+                "blocks": 4.0,
+                "dmaR": 14.0,
+                "rdBytes": 200704.0,
+                "div": 4.0,
+                "mteBar": 26.0,
+                "ubKB": 74.12
+              },
+              {
+                "host_us": 388.66,
+                "sim910b_us": 7.03,
+                "blocks": 4.0,
+                "dmaR": 14.0,
+                "rdBytes": 200704.0,
+                "div": 4.0,
+                "mteBar": 26.0,
+                "ubKB": 74.12
+              },
+              {
+                "host_us": 297.88,
+                "sim910b_us": 7.03,
+                "blocks": 4.0,
+                "dmaR": 14.0,
+                "rdBytes": 200704.0,
+                "div": 4.0,
+                "mteBar": 26.0,
+                "ubKB": 74.12
+              },
+              {
+                "host_us": 307.35,
+                "sim910b_us": 7.03,
+                "blocks": 4.0,
+                "dmaR": 14.0,
+                "rdBytes": 200704.0,
+                "div": 4.0,
+                "mteBar": 26.0,
+                "ubKB": 74.12
+              },
+              {
+                "host_us": 294.39,
+                "sim910b_us": 7.03,
+                "blocks": 4.0,
+                "dmaR": 14.0,
+                "rdBytes": 200704.0,
+                "div": 4.0,
+                "mteBar": 26.0,
+                "ubKB": 74.12
+              }
+            ]
+          },
+          "1x20000_fp32": {
+            "median": {
+              "host_us": 30.92,
+              "sim910b_us": 49.41,
+              "blocks": 1.0,
+              "dmaR": 31.0,
+              "rdBytes": 400000.0,
+              "div": 0.0,
+              "mteBar": 56.0,
+              "ubKB": 68.12
+            },
+            "runs": [
+              {
+                "host_us": 26.07,
+                "sim910b_us": 49.41,
+                "blocks": 1.0,
+                "dmaR": 31.0,
+                "rdBytes": 400000.0,
+                "div": 0.0,
+                "mteBar": 56.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 36.26,
+                "sim910b_us": 49.41,
+                "blocks": 1.0,
+                "dmaR": 31.0,
+                "rdBytes": 400000.0,
+                "div": 0.0,
+                "mteBar": 56.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 29.83,
+                "sim910b_us": 49.41,
+                "blocks": 1.0,
+                "dmaR": 31.0,
+                "rdBytes": 400000.0,
+                "div": 0.0,
+                "mteBar": 56.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 31.64,
+                "sim910b_us": 49.41,
+                "blocks": 1.0,
+                "dmaR": 31.0,
+                "rdBytes": 400000.0,
+                "div": 0.0,
+                "mteBar": 56.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 30.92,
+                "sim910b_us": 49.41,
+                "blocks": 1.0,
+                "dmaR": 31.0,
+                "rdBytes": 400000.0,
+                "div": 0.0,
+                "mteBar": 56.0,
+                "ubKB": 68.12
+              }
+            ]
+          },
+          "1x32768_fp32": {
+            "median": {
+              "host_us": 37.36,
+              "sim910b_us": 15.76,
+              "blocks": 1.0,
+              "dmaR": 40.0,
+              "rdBytes": 655360.0,
+              "div": 0.0,
+              "mteBar": 68.0,
+              "ubKB": 68.12
+            },
+            "runs": [
+              {
+                "host_us": 29.31,
+                "sim910b_us": 15.76,
+                "blocks": 1.0,
+                "dmaR": 40.0,
+                "rdBytes": 655360.0,
+                "div": 0.0,
+                "mteBar": 68.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 41.7,
+                "sim910b_us": 15.76,
+                "blocks": 1.0,
+                "dmaR": 40.0,
+                "rdBytes": 655360.0,
+                "div": 0.0,
+                "mteBar": 68.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 36.28,
+                "sim910b_us": 15.76,
+                "blocks": 1.0,
+                "dmaR": 40.0,
+                "rdBytes": 655360.0,
+                "div": 0.0,
+                "mteBar": 68.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 37.36,
+                "sim910b_us": 15.76,
+                "blocks": 1.0,
+                "dmaR": 40.0,
+                "rdBytes": 655360.0,
+                "div": 0.0,
+                "mteBar": 68.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 37.41,
+                "sim910b_us": 15.76,
+                "blocks": 1.0,
+                "dmaR": 40.0,
+                "rdBytes": 655360.0,
+                "div": 0.0,
+                "mteBar": 68.0,
+                "ubKB": 68.12
+              }
+            ]
+          },
+          "1x33024_fp32": {
+            "median": {
+              "host_us": 45.0,
+              "sim910b_us": 52.11,
+              "blocks": 1.0,
+              "dmaR": 59.0,
+              "rdBytes": 660480.0,
+              "div": 0.0,
+              "mteBar": 104.0,
+              "ubKB": 68.12
+            },
+            "runs": [
+              {
+                "host_us": 38.05,
+                "sim910b_us": 52.11,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 660480.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 50.53,
+                "sim910b_us": 52.11,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 660480.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 42.34,
+                "sim910b_us": 52.11,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 660480.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 45.46,
+                "sim910b_us": 52.11,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 660480.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 45.0,
+                "sim910b_us": 52.11,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 660480.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              }
+            ]
+          },
+          "1x33761_fp32": {
+            "median": {
+              "host_us": 53.27,
+              "sim910b_us": 162.56,
+              "blocks": 1.0,
+              "dmaR": 59.0,
+              "rdBytes": 675220.0,
+              "div": 0.0,
+              "mteBar": 104.0,
+              "ubKB": 68.12
+            },
+            "runs": [
+              {
+                "host_us": 44.48,
+                "sim910b_us": 162.56,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 675220.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 64.57,
+                "sim910b_us": 162.56,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 675220.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 53.27,
+                "sim910b_us": 162.56,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 675220.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 53.13,
+                "sim910b_us": 162.56,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 675220.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 53.56,
+                "sim910b_us": 162.56,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 675220.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              }
+            ]
+          },
+          "1x16384_fp32_wide_cache": {
+            "median": {
+              "host_us": 35.05,
+              "sim910b_us": 7.71,
+              "blocks": 1.0,
+              "dmaR": 9.0,
+              "rdBytes": 196608.0,
+              "div": 0.0,
+              "mteBar": 19.0,
+              "ubKB": 116.12
+            },
+            "runs": [
+              {
+                "host_us": 29.27,
+                "sim910b_us": 7.71,
+                "blocks": 1.0,
+                "dmaR": 9.0,
+                "rdBytes": 196608.0,
+                "div": 0.0,
+                "mteBar": 19.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 50.05,
+                "sim910b_us": 7.71,
+                "blocks": 1.0,
+                "dmaR": 9.0,
+                "rdBytes": 196608.0,
+                "div": 0.0,
+                "mteBar": 19.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 32.75,
+                "sim910b_us": 7.71,
+                "blocks": 1.0,
+                "dmaR": 9.0,
+                "rdBytes": 196608.0,
+                "div": 0.0,
+                "mteBar": 19.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 35.05,
+                "sim910b_us": 7.71,
+                "blocks": 1.0,
+                "dmaR": 9.0,
+                "rdBytes": 196608.0,
+                "div": 0.0,
+                "mteBar": 19.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 39.67,
+                "sim910b_us": 7.71,
+                "blocks": 1.0,
+                "dmaR": 9.0,
+                "rdBytes": 196608.0,
+                "div": 0.0,
+                "mteBar": 19.0,
+                "ubKB": 116.12
+              }
+            ]
+          },
+          "4x12288_bf16_wide_exact": {
+            "median": {
+              "host_us": 465.82,
+              "sim910b_us": 7.86,
+              "blocks": 4.0,
+              "dmaR": 30.0,
+              "rdBytes": 299008.0,
+              "div": 0.0,
+              "mteBar": 78.0,
+              "ubKB": 116.12
+            },
+            "runs": [
+              {
+                "host_us": 413.36,
+                "sim910b_us": 7.86,
+                "blocks": 4.0,
+                "dmaR": 30.0,
+                "rdBytes": 299008.0,
+                "div": 0.0,
+                "mteBar": 78.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 558.46,
+                "sim910b_us": 7.86,
+                "blocks": 4.0,
+                "dmaR": 30.0,
+                "rdBytes": 299008.0,
+                "div": 0.0,
+                "mteBar": 78.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 455.82,
+                "sim910b_us": 7.86,
+                "blocks": 4.0,
+                "dmaR": 30.0,
+                "rdBytes": 299008.0,
+                "div": 0.0,
+                "mteBar": 78.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 494.46,
+                "sim910b_us": 7.86,
+                "blocks": 4.0,
+                "dmaR": 30.0,
+                "rdBytes": 299008.0,
+                "div": 0.0,
+                "mteBar": 78.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 465.82,
+                "sim910b_us": 7.86,
+                "blocks": 4.0,
+                "dmaR": 30.0,
+                "rdBytes": 299008.0,
+                "div": 0.0,
+                "mteBar": 78.0,
+                "ubKB": 116.12
+              }
+            ]
+          },
+          "4x8184_fp32_nonpow2": {
+            "median": {
+              "host_us": 55.2,
+              "sim910b_us": 11.03,
+              "blocks": 1.0,
+              "dmaR": 6.0,
+              "rdBytes": 196416.0,
+              "div": 4.0,
+              "mteBar": 14.0,
+              "ubKB": 138.0
+            },
+            "runs": [
+              {
+                "host_us": 47.09,
+                "sim910b_us": 11.03,
+                "blocks": 1.0,
+                "dmaR": 6.0,
+                "rdBytes": 196416.0,
+                "div": 4.0,
+                "mteBar": 14.0,
+                "ubKB": 138.0
+              },
+              {
+                "host_us": 66.03,
+                "sim910b_us": 11.03,
+                "blocks": 1.0,
+                "dmaR": 6.0,
+                "rdBytes": 196416.0,
+                "div": 4.0,
+                "mteBar": 14.0,
+                "ubKB": 138.0
+              },
+              {
+                "host_us": 40.23,
+                "sim910b_us": 11.03,
+                "blocks": 1.0,
+                "dmaR": 6.0,
+                "rdBytes": 196416.0,
+                "div": 4.0,
+                "mteBar": 14.0,
+                "ubKB": 138.0
+              },
+              {
+                "host_us": 58.43,
+                "sim910b_us": 11.03,
+                "blocks": 1.0,
+                "dmaR": 6.0,
+                "rdBytes": 196416.0,
+                "div": 4.0,
+                "mteBar": 14.0,
+                "ubKB": 138.0
+              },
+              {
+                "host_us": 55.2,
+                "sim910b_us": 11.03,
+                "blocks": 1.0,
+                "dmaR": 6.0,
+                "rdBytes": 196416.0,
+                "div": 4.0,
+                "mteBar": 14.0,
+                "ubKB": 138.0
+              }
+            ]
+          }
+        },
+        "digest_count": 150,
+        "output_digest": "6098046400142270841"
+      },
+      "next": {
+        "cases_passed": 139,
+        "cases": {
+          "4x6x8_bf16_test3": {
+            "median": {
+              "host_us": 4.19,
+              "sim910b_us": 9.47,
+              "blocks": 1.0,
+              "dmaR": 3.0,
+              "rdBytes": 576.0,
+              "div": 1.0,
+              "mteBar": 2.0,
+              "ubKB": 10.25
+            },
+            "runs": [
+              {
+                "host_us": 4.16,
+                "sim910b_us": 9.47,
+                "blocks": 1.0,
+                "dmaR": 3.0,
+                "rdBytes": 576.0,
+                "div": 1.0,
+                "mteBar": 2.0,
+                "ubKB": 10.25
+              },
+              {
+                "host_us": 3.78,
+                "sim910b_us": 9.47,
+                "blocks": 1.0,
+                "dmaR": 3.0,
+                "rdBytes": 576.0,
+                "div": 1.0,
+                "mteBar": 2.0,
+                "ubKB": 10.25
+              },
+              {
+                "host_us": 4.61,
+                "sim910b_us": 9.47,
+                "blocks": 1.0,
+                "dmaR": 3.0,
+                "rdBytes": 576.0,
+                "div": 1.0,
+                "mteBar": 2.0,
+                "ubKB": 10.25
+              },
+              {
+                "host_us": 4.44,
+                "sim910b_us": 9.47,
+                "blocks": 1.0,
+                "dmaR": 3.0,
+                "rdBytes": 576.0,
+                "div": 1.0,
+                "mteBar": 2.0,
+                "ubKB": 10.25
+              },
+              {
+                "host_us": 4.19,
+                "sim910b_us": 9.47,
+                "blocks": 1.0,
+                "dmaR": 3.0,
+                "rdBytes": 576.0,
+                "div": 1.0,
+                "mteBar": 2.0,
+                "ubKB": 10.25
+              }
+            ]
+          },
+          "512x64_fp32_pow2": {
+            "median": {
+              "host_us": 266.07,
+              "sim910b_us": 4.39,
+              "blocks": 4.0,
+              "dmaR": 12.0,
+              "rdBytes": 133120.0,
+              "div": 4.0,
+              "mteBar": 8.0,
+              "ubKB": 80.5
+            },
+            "runs": [
+              {
+                "host_us": 247.94,
+                "sim910b_us": 4.39,
+                "blocks": 4.0,
+                "dmaR": 12.0,
+                "rdBytes": 133120.0,
+                "div": 4.0,
+                "mteBar": 8.0,
+                "ubKB": 80.5
+              },
+              {
+                "host_us": 200.19,
+                "sim910b_us": 4.39,
+                "blocks": 4.0,
+                "dmaR": 12.0,
+                "rdBytes": 133120.0,
+                "div": 4.0,
+                "mteBar": 8.0,
+                "ubKB": 80.5
+              },
+              {
+                "host_us": 267.34,
+                "sim910b_us": 4.39,
+                "blocks": 4.0,
+                "dmaR": 12.0,
+                "rdBytes": 133120.0,
+                "div": 4.0,
+                "mteBar": 8.0,
+                "ubKB": 80.5
+              },
+              {
+                "host_us": 295.37,
+                "sim910b_us": 4.39,
+                "blocks": 4.0,
+                "dmaR": 12.0,
+                "rdBytes": 133120.0,
+                "div": 4.0,
+                "mteBar": 8.0,
+                "ubKB": 80.5
+              },
+              {
+                "host_us": 266.07,
+                "sim910b_us": 4.39,
+                "blocks": 4.0,
+                "dmaR": 12.0,
+                "rdBytes": 133120.0,
+                "div": 4.0,
+                "mteBar": 8.0,
+                "ubKB": 80.5
+              }
+            ]
+          },
+          "1024x128_bf16_pow2_prefetch": {
+            "median": {
+              "host_us": 432.22,
+              "sim910b_us": 136.09,
+              "blocks": 4.0,
+              "dmaR": 40.0,
+              "rdBytes": 264192.0,
+              "div": 32.0,
+              "mteBar": 120.0,
+              "ubKB": 87.12
+            },
+            "runs": [
+              {
+                "host_us": 432.22,
+                "sim910b_us": 136.09,
+                "blocks": 4.0,
+                "dmaR": 40.0,
+                "rdBytes": 264192.0,
+                "div": 32.0,
+                "mteBar": 120.0,
+                "ubKB": 87.12
+              },
+              {
+                "host_us": 423.24,
+                "sim910b_us": 136.09,
+                "blocks": 4.0,
+                "dmaR": 40.0,
+                "rdBytes": 264192.0,
+                "div": 32.0,
+                "mteBar": 120.0,
+                "ubKB": 87.12
+              },
+              {
+                "host_us": 531.23,
+                "sim910b_us": 136.09,
+                "blocks": 4.0,
+                "dmaR": 40.0,
+                "rdBytes": 264192.0,
+                "div": 32.0,
+                "mteBar": 120.0,
+                "ubKB": 87.12
+              },
+              {
+                "host_us": 581.79,
+                "sim910b_us": 136.09,
+                "blocks": 4.0,
+                "dmaR": 40.0,
+                "rdBytes": 264192.0,
+                "div": 32.0,
+                "mteBar": 120.0,
+                "ubKB": 87.12
+              },
+              {
+                "host_us": 423.87,
+                "sim910b_us": 136.09,
+                "blocks": 4.0,
+                "dmaR": 40.0,
+                "rdBytes": 264192.0,
+                "div": 32.0,
+                "mteBar": 120.0,
+                "ubKB": 87.12
+              }
+            ]
+          },
+          "4x4096_fp32_pow2": {
+            "median": {
+              "host_us": 300.44,
+              "sim910b_us": 7.03,
+              "blocks": 4.0,
+              "dmaR": 14.0,
+              "rdBytes": 200704.0,
+              "div": 4.0,
+              "mteBar": 26.0,
+              "ubKB": 74.12
+            },
+            "runs": [
+              {
+                "host_us": 303.12,
+                "sim910b_us": 7.03,
+                "blocks": 4.0,
+                "dmaR": 14.0,
+                "rdBytes": 200704.0,
+                "div": 4.0,
+                "mteBar": 26.0,
+                "ubKB": 74.12
+              },
+              {
+                "host_us": 256.9,
+                "sim910b_us": 7.03,
+                "blocks": 4.0,
+                "dmaR": 14.0,
+                "rdBytes": 200704.0,
+                "div": 4.0,
+                "mteBar": 26.0,
+                "ubKB": 74.12
+              },
+              {
+                "host_us": 318.58,
+                "sim910b_us": 7.03,
+                "blocks": 4.0,
+                "dmaR": 14.0,
+                "rdBytes": 200704.0,
+                "div": 4.0,
+                "mteBar": 26.0,
+                "ubKB": 74.12
+              },
+              {
+                "host_us": 300.44,
+                "sim910b_us": 7.03,
+                "blocks": 4.0,
+                "dmaR": 14.0,
+                "rdBytes": 200704.0,
+                "div": 4.0,
+                "mteBar": 26.0,
+                "ubKB": 74.12
+              },
+              {
+                "host_us": 290.51,
+                "sim910b_us": 7.03,
+                "blocks": 4.0,
+                "dmaR": 14.0,
+                "rdBytes": 200704.0,
+                "div": 4.0,
+                "mteBar": 26.0,
+                "ubKB": 74.12
+              }
+            ]
+          },
+          "1x20000_fp32": {
+            "median": {
+              "host_us": 57.89,
+              "sim910b_us": 46.79,
+              "blocks": 1.0,
+              "dmaR": 11.0,
+              "rdBytes": 240000.0,
+              "div": 0.0,
+              "mteBar": 23.0,
+              "ubKB": 130.25
+            },
+            "runs": [
+              {
+                "host_us": 54.84,
+                "sim910b_us": 46.79,
+                "blocks": 1.0,
+                "dmaR": 11.0,
+                "rdBytes": 240000.0,
+                "div": 0.0,
+                "mteBar": 23.0,
+                "ubKB": 130.25
+              },
+              {
+                "host_us": 53.49,
+                "sim910b_us": 46.79,
+                "blocks": 1.0,
+                "dmaR": 11.0,
+                "rdBytes": 240000.0,
+                "div": 0.0,
+                "mteBar": 23.0,
+                "ubKB": 130.25
+              },
+              {
+                "host_us": 75.54,
+                "sim910b_us": 46.79,
+                "blocks": 1.0,
+                "dmaR": 11.0,
+                "rdBytes": 240000.0,
+                "div": 0.0,
+                "mteBar": 23.0,
+                "ubKB": 130.25
+              },
+              {
+                "host_us": 64.75,
+                "sim910b_us": 46.79,
+                "blocks": 1.0,
+                "dmaR": 11.0,
+                "rdBytes": 240000.0,
+                "div": 0.0,
+                "mteBar": 23.0,
+                "ubKB": 130.25
+              },
+              {
+                "host_us": 57.89,
+                "sim910b_us": 46.79,
+                "blocks": 1.0,
+                "dmaR": 11.0,
+                "rdBytes": 240000.0,
+                "div": 0.0,
+                "mteBar": 23.0,
+                "ubKB": 130.25
+              }
+            ]
+          },
+          "1x32768_fp32": {
+            "median": {
+              "host_us": 83.28,
+              "sim910b_us": 12.75,
+              "blocks": 1.0,
+              "dmaR": 17.0,
+              "rdBytes": 393216.0,
+              "div": 0.0,
+              "mteBar": 35.0,
+              "ubKB": 180.12
+            },
+            "runs": [
+              {
+                "host_us": 81.6,
+                "sim910b_us": 12.75,
+                "blocks": 1.0,
+                "dmaR": 17.0,
+                "rdBytes": 393216.0,
+                "div": 0.0,
+                "mteBar": 35.0,
+                "ubKB": 180.12
+              },
+              {
+                "host_us": 77.38,
+                "sim910b_us": 12.75,
+                "blocks": 1.0,
+                "dmaR": 17.0,
+                "rdBytes": 393216.0,
+                "div": 0.0,
+                "mteBar": 35.0,
+                "ubKB": 180.12
+              },
+              {
+                "host_us": 114.65,
+                "sim910b_us": 12.75,
+                "blocks": 1.0,
+                "dmaR": 17.0,
+                "rdBytes": 393216.0,
+                "div": 0.0,
+                "mteBar": 35.0,
+                "ubKB": 180.12
+              },
+              {
+                "host_us": 119.92,
+                "sim910b_us": 12.75,
+                "blocks": 1.0,
+                "dmaR": 17.0,
+                "rdBytes": 393216.0,
+                "div": 0.0,
+                "mteBar": 35.0,
+                "ubKB": 180.12
+              },
+              {
+                "host_us": 83.28,
+                "sim910b_us": 12.75,
+                "blocks": 1.0,
+                "dmaR": 17.0,
+                "rdBytes": 393216.0,
+                "div": 0.0,
+                "mteBar": 35.0,
+                "ubKB": 180.12
+              }
+            ]
+          },
+          "1x33024_fp32": {
+            "median": {
+              "host_us": 99.88,
+              "sim910b_us": 47.05,
+              "blocks": 1.0,
+              "dmaR": 19.0,
+              "rdBytes": 396288.0,
+              "div": 0.0,
+              "mteBar": 39.0,
+              "ubKB": 181.12
+            },
+            "runs": [
+              {
+                "host_us": 99.88,
+                "sim910b_us": 47.05,
+                "blocks": 1.0,
+                "dmaR": 19.0,
+                "rdBytes": 396288.0,
+                "div": 0.0,
+                "mteBar": 39.0,
+                "ubKB": 181.12
+              },
+              {
+                "host_us": 88.39,
+                "sim910b_us": 47.05,
+                "blocks": 1.0,
+                "dmaR": 19.0,
+                "rdBytes": 396288.0,
+                "div": 0.0,
+                "mteBar": 39.0,
+                "ubKB": 181.12
+              },
+              {
+                "host_us": 109.59,
+                "sim910b_us": 47.05,
+                "blocks": 1.0,
+                "dmaR": 19.0,
+                "rdBytes": 396288.0,
+                "div": 0.0,
+                "mteBar": 39.0,
+                "ubKB": 181.12
+              },
+              {
+                "host_us": 104.42,
+                "sim910b_us": 47.05,
+                "blocks": 1.0,
+                "dmaR": 19.0,
+                "rdBytes": 396288.0,
+                "div": 0.0,
+                "mteBar": 39.0,
+                "ubKB": 181.12
+              },
+              {
+                "host_us": 95.28,
+                "sim910b_us": 47.05,
+                "blocks": 1.0,
+                "dmaR": 19.0,
+                "rdBytes": 396288.0,
+                "div": 0.0,
+                "mteBar": 39.0,
+                "ubKB": 181.12
+              }
+            ]
+          },
+          "1x33761_fp32": {
+            "median": {
+              "host_us": 52.27,
+              "sim910b_us": 162.56,
+              "blocks": 1.0,
+              "dmaR": 59.0,
+              "rdBytes": 675220.0,
+              "div": 0.0,
+              "mteBar": 104.0,
+              "ubKB": 68.12
+            },
+            "runs": [
+              {
+                "host_us": 51.87,
+                "sim910b_us": 162.56,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 675220.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 45.98,
+                "sim910b_us": 162.56,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 675220.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 58.05,
+                "sim910b_us": 162.56,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 675220.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 54.24,
+                "sim910b_us": 162.56,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 675220.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              },
+              {
+                "host_us": 52.27,
+                "sim910b_us": 162.56,
+                "blocks": 1.0,
+                "dmaR": 59.0,
+                "rdBytes": 675220.0,
+                "div": 0.0,
+                "mteBar": 104.0,
+                "ubKB": 68.12
+              }
+            ]
+          },
+          "1x16384_fp32_wide_cache": {
+            "median": {
+              "host_us": 33.75,
+              "sim910b_us": 7.71,
+              "blocks": 1.0,
+              "dmaR": 9.0,
+              "rdBytes": 196608.0,
+              "div": 0.0,
+              "mteBar": 19.0,
+              "ubKB": 116.12
+            },
+            "runs": [
+              {
+                "host_us": 32.71,
+                "sim910b_us": 7.71,
+                "blocks": 1.0,
+                "dmaR": 9.0,
+                "rdBytes": 196608.0,
+                "div": 0.0,
+                "mteBar": 19.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 33.75,
+                "sim910b_us": 7.71,
+                "blocks": 1.0,
+                "dmaR": 9.0,
+                "rdBytes": 196608.0,
+                "div": 0.0,
+                "mteBar": 19.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 34.98,
+                "sim910b_us": 7.71,
+                "blocks": 1.0,
+                "dmaR": 9.0,
+                "rdBytes": 196608.0,
+                "div": 0.0,
+                "mteBar": 19.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 36.57,
+                "sim910b_us": 7.71,
+                "blocks": 1.0,
+                "dmaR": 9.0,
+                "rdBytes": 196608.0,
+                "div": 0.0,
+                "mteBar": 19.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 33.46,
+                "sim910b_us": 7.71,
+                "blocks": 1.0,
+                "dmaR": 9.0,
+                "rdBytes": 196608.0,
+                "div": 0.0,
+                "mteBar": 19.0,
+                "ubKB": 116.12
+              }
+            ]
+          },
+          "4x12288_bf16_wide_exact": {
+            "median": {
+              "host_us": 467.44,
+              "sim910b_us": 7.86,
+              "blocks": 4.0,
+              "dmaR": 30.0,
+              "rdBytes": 299008.0,
+              "div": 0.0,
+              "mteBar": 78.0,
+              "ubKB": 116.12
+            },
+            "runs": [
+              {
+                "host_us": 467.44,
+                "sim910b_us": 7.86,
+                "blocks": 4.0,
+                "dmaR": 30.0,
+                "rdBytes": 299008.0,
+                "div": 0.0,
+                "mteBar": 78.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 417.12,
+                "sim910b_us": 7.86,
+                "blocks": 4.0,
+                "dmaR": 30.0,
+                "rdBytes": 299008.0,
+                "div": 0.0,
+                "mteBar": 78.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 573.78,
+                "sim910b_us": 7.86,
+                "blocks": 4.0,
+                "dmaR": 30.0,
+                "rdBytes": 299008.0,
+                "div": 0.0,
+                "mteBar": 78.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 461.08,
+                "sim910b_us": 7.86,
+                "blocks": 4.0,
+                "dmaR": 30.0,
+                "rdBytes": 299008.0,
+                "div": 0.0,
+                "mteBar": 78.0,
+                "ubKB": 116.12
+              },
+              {
+                "host_us": 496.46,
+                "sim910b_us": 7.86,
+                "blocks": 4.0,
+                "dmaR": 30.0,
+                "rdBytes": 299008.0,
+                "div": 0.0,
+                "mteBar": 78.0,
+                "ubKB": 116.12
+              }
+            ]
+          },
+          "4x8184_fp32_nonpow2": {
+            "median": {
+              "host_us": 47.67,
+              "sim910b_us": 11.03,
+              "blocks": 1.0,
+              "dmaR": 6.0,
+              "rdBytes": 196416.0,
+              "div": 4.0,
+              "mteBar": 14.0,
+              "ubKB": 138.0
+            },
+            "runs": [
+              {
+                "host_us": 40.19,
+                "sim910b_us": 11.03,
+                "blocks": 1.0,
+                "dmaR": 6.0,
+                "rdBytes": 196416.0,
+                "div": 4.0,
+                "mteBar": 14.0,
+                "ubKB": 138.0
+              },
+              {
+                "host_us": 59.53,
+                "sim910b_us": 11.03,
+                "blocks": 1.0,
+                "dmaR": 6.0,
+                "rdBytes": 196416.0,
+                "div": 4.0,
+                "mteBar": 14.0,
+                "ubKB": 138.0
+              },
+              {
+                "host_us": 47.67,
+                "sim910b_us": 11.03,
+                "blocks": 1.0,
+                "dmaR": 6.0,
+                "rdBytes": 196416.0,
+                "div": 4.0,
+                "mteBar": 14.0,
+                "ubKB": 138.0
+              },
+              {
+                "host_us": 48.24,
+                "sim910b_us": 11.03,
+                "blocks": 1.0,
+                "dmaR": 6.0,
+                "rdBytes": 196416.0,
+                "div": 4.0,
+                "mteBar": 14.0,
+                "ubKB": 138.0
+              },
+              {
+                "host_us": 41.76,
+                "sim910b_us": 11.03,
+                "blocks": 1.0,
+                "dmaR": 6.0,
+                "rdBytes": 196416.0,
+                "div": 4.0,
+                "mteBar": 14.0,
+                "ubKB": 138.0
+              }
+            ]
+          }
+        },
+        "digest_count": 150,
+        "output_digest": "6098046400142270841"
+      }
+    },
+    "2327": {
+      "base": {
+        "cases_passed": 207,
+        "cases": {
+          "4x6_u3_mean_fp32": {
+            "median": {
+              "host_us": 0.31,
+              "sim910b_us": 2.58,
+              "blocks": 1.0,
+              "dmaR": 2.0,
+              "rdBytes": 192.0,
+              "vecOps": 0.0,
+              "wholeRed": 0.0,
+              "sv": 0.0,
+              "ubKB": 0.34
+            },
+            "runs": [
+              {
+                "host_us": 0.32,
+                "sim910b_us": 2.58,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 192.0,
+                "vecOps": 0.0,
+                "wholeRed": 0.0,
+                "sv": 0.0,
+                "ubKB": 0.34
+              },
+              {
+                "host_us": 0.3,
+                "sim910b_us": 2.58,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 192.0,
+                "vecOps": 0.0,
+                "wholeRed": 0.0,
+                "sv": 0.0,
+                "ubKB": 0.34
+              },
+              {
+                "host_us": 0.31,
+                "sim910b_us": 2.58,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 192.0,
+                "vecOps": 0.0,
+                "wholeRed": 0.0,
+                "sv": 0.0,
+                "ubKB": 0.34
+              },
+              {
+                "host_us": 0.32,
+                "sim910b_us": 2.58,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 192.0,
+                "vecOps": 0.0,
+                "wholeRed": 0.0,
+                "sv": 0.0,
+                "ubKB": 0.34
+              },
+              {
+                "host_us": 0.3,
+                "sim910b_us": 2.58,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 192.0,
+                "vecOps": 0.0,
+                "wholeRed": 0.0,
+                "sv": 0.0,
+                "ubKB": 0.34
+              }
+            ]
+          },
+          "16x64_u8_mean_fp16": {
+            "median": {
+              "host_us": 10.91,
+              "sim910b_us": 3.81,
+              "blocks": 1.0,
+              "dmaR": 2.0,
+              "rdBytes": 6144.0,
+              "vecOps": 39.0,
+              "wholeRed": 1.0,
+              "sv": 3.0,
+              "ubKB": 66.03
+            },
+            "runs": [
+              {
+                "host_us": 10.91,
+                "sim910b_us": 3.81,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 6144.0,
+                "vecOps": 39.0,
+                "wholeRed": 1.0,
+                "sv": 3.0,
+                "ubKB": 66.03
+              },
+              {
+                "host_us": 10.69,
+                "sim910b_us": 3.81,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 6144.0,
+                "vecOps": 39.0,
+                "wholeRed": 1.0,
+                "sv": 3.0,
+                "ubKB": 66.03
+              },
+              {
+                "host_us": 11.22,
+                "sim910b_us": 3.81,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 6144.0,
+                "vecOps": 39.0,
+                "wholeRed": 1.0,
+                "sv": 3.0,
+                "ubKB": 66.03
+              },
+              {
+                "host_us": 11.09,
+                "sim910b_us": 3.81,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 6144.0,
+                "vecOps": 39.0,
+                "wholeRed": 1.0,
+                "sv": 3.0,
+                "ubKB": 66.03
+              },
+              {
+                "host_us": 10.76,
+                "sim910b_us": 3.81,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 6144.0,
+                "vecOps": 39.0,
+                "wholeRed": 1.0,
+                "sv": 3.0,
+                "ubKB": 66.03
+              }
+            ]
+          },
+          "1x512_u16_mean_fp32": {
+            "median": {
+              "host_us": 3.72,
+              "sim910b_us": 4.12,
+              "blocks": 1.0,
+              "dmaR": 2.0,
+              "rdBytes": 4096.0,
+              "vecOps": 55.0,
+              "wholeRed": 2.0,
+              "sv": 3.0,
+              "ubKB": 49.53
+            },
+            "runs": [
+              {
+                "host_us": 4.27,
+                "sim910b_us": 4.12,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 4096.0,
+                "vecOps": 55.0,
+                "wholeRed": 2.0,
+                "sv": 3.0,
+                "ubKB": 49.53
+              },
+              {
+                "host_us": 3.72,
+                "sim910b_us": 4.12,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 4096.0,
+                "vecOps": 55.0,
+                "wholeRed": 2.0,
+                "sv": 3.0,
+                "ubKB": 49.53
+              },
+              {
+                "host_us": 3.87,
+                "sim910b_us": 4.12,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 4096.0,
+                "vecOps": 55.0,
+                "wholeRed": 2.0,
+                "sv": 3.0,
+                "ubKB": 49.53
+              },
+              {
+                "host_us": 3.66,
+                "sim910b_us": 4.12,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 4096.0,
+                "vecOps": 55.0,
+                "wholeRed": 2.0,
+                "sv": 3.0,
+                "ubKB": 49.53
+              },
+              {
+                "host_us": 3.63,
+                "sim910b_us": 4.12,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 4096.0,
+                "vecOps": 55.0,
+                "wholeRed": 2.0,
+                "sv": 3.0,
+                "ubKB": 49.53
+              }
+            ]
+          },
+          "8x256_u255_mean_fp16": {
+            "median": {
+              "host_us": 459.03,
+              "sim910b_us": 6.11,
+              "blocks": 8.0,
+              "dmaR": 20.0,
+              "rdBytes": 16384.0,
+              "vecOps": 32.0,
+              "wholeRed": 0.0,
+              "sv": 32.0,
+              "ubKB": 12.0
+            },
+            "runs": [
+              {
+                "host_us": 351.72,
+                "sim910b_us": 6.11,
+                "blocks": 8.0,
+                "dmaR": 20.0,
+                "rdBytes": 16384.0,
+                "vecOps": 32.0,
+                "wholeRed": 0.0,
+                "sv": 32.0,
+                "ubKB": 12.0
+              },
+              {
+                "host_us": 448.97,
+                "sim910b_us": 6.11,
+                "blocks": 8.0,
+                "dmaR": 20.0,
+                "rdBytes": 16384.0,
+                "vecOps": 32.0,
+                "wholeRed": 0.0,
+                "sv": 32.0,
+                "ubKB": 12.0
+              },
+              {
+                "host_us": 469.27,
+                "sim910b_us": 6.11,
+                "blocks": 8.0,
+                "dmaR": 20.0,
+                "rdBytes": 16384.0,
+                "vecOps": 32.0,
+                "wholeRed": 0.0,
+                "sv": 32.0,
+                "ubKB": 12.0
+              },
+              {
+                "host_us": 459.03,
+                "sim910b_us": 6.11,
+                "blocks": 8.0,
+                "dmaR": 20.0,
+                "rdBytes": 16384.0,
+                "vecOps": 32.0,
+                "wholeRed": 0.0,
+                "sv": 32.0,
+                "ubKB": 12.0
+              },
+              {
+                "host_us": 503.42,
+                "sim910b_us": 6.11,
+                "blocks": 8.0,
+                "dmaR": 20.0,
+                "rdBytes": 16384.0,
+                "vecOps": 32.0,
+                "wholeRed": 0.0,
+                "sv": 32.0,
+                "ubKB": 12.0
+              }
+            ]
+          },
+          "2x4096_u128_none_fp32": {
+            "median": {
+              "host_us": 3572.51,
+              "sim910b_us": 7.46,
+              "blocks": 48.0,
+              "dmaR": 98.0,
+              "rdBytes": 1007616.0,
+              "vecOps": 1104.0,
+              "wholeRed": 96.0,
+              "sv": 192.0,
+              "ubKB": 101.5
+            },
+            "runs": [
+              {
+                "host_us": 3059.49,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 98.0,
+                "rdBytes": 1007616.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3631.75,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 98.0,
+                "rdBytes": 1007616.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3572.51,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 98.0,
+                "rdBytes": 1007616.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3512.85,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 98.0,
+                "rdBytes": 1007616.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3729.81,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 98.0,
+                "rdBytes": 1007616.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              }
+            ]
+          },
+          "8x640_u32_none_fp32": {
+            "median": {
+              "host_us": 2078.09,
+              "sim910b_us": 7.4,
+              "blocks": 40.0,
+              "dmaR": 128.0,
+              "rdBytes": 245760.0,
+              "vecOps": 1048.0,
+              "wholeRed": 80.0,
+              "sv": 160.0,
+              "ubKB": 20.5
+            },
+            "runs": [
+              {
+                "host_us": 1837.78,
+                "sim910b_us": 7.4,
+                "blocks": 40.0,
+                "dmaR": 128.0,
+                "rdBytes": 245760.0,
+                "vecOps": 1048.0,
+                "wholeRed": 80.0,
+                "sv": 160.0,
+                "ubKB": 20.5
+              },
+              {
+                "host_us": 2335.47,
+                "sim910b_us": 7.4,
+                "blocks": 40.0,
+                "dmaR": 128.0,
+                "rdBytes": 245760.0,
+                "vecOps": 1048.0,
+                "wholeRed": 80.0,
+                "sv": 160.0,
+                "ubKB": 20.5
+              },
+              {
+                "host_us": 2220.4,
+                "sim910b_us": 7.4,
+                "blocks": 40.0,
+                "dmaR": 128.0,
+                "rdBytes": 245760.0,
+                "vecOps": 1048.0,
+                "wholeRed": 80.0,
+                "sv": 160.0,
+                "ubKB": 20.5
+              },
+              {
+                "host_us": 2047.05,
+                "sim910b_us": 7.4,
+                "blocks": 40.0,
+                "dmaR": 128.0,
+                "rdBytes": 245760.0,
+                "vecOps": 1048.0,
+                "wholeRed": 80.0,
+                "sv": 160.0,
+                "ubKB": 20.5
+              },
+              {
+                "host_us": 2078.09,
+                "sim910b_us": 7.4,
+                "blocks": 40.0,
+                "dmaR": 128.0,
+                "rdBytes": 245760.0,
+                "vecOps": 1048.0,
+                "wholeRed": 80.0,
+                "sv": 160.0,
+                "ubKB": 20.5
+              }
+            ]
+          },
+          "2x4096_u128_mean_fp32": {
+            "median": {
+              "host_us": 3607.52,
+              "sim910b_us": 7.46,
+              "blocks": 48.0,
+              "dmaR": 98.0,
+              "rdBytes": 1007616.0,
+              "vecOps": 1104.0,
+              "wholeRed": 96.0,
+              "sv": 192.0,
+              "ubKB": 101.5
+            },
+            "runs": [
+              {
+                "host_us": 3330.89,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 98.0,
+                "rdBytes": 1007616.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3892.38,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 98.0,
+                "rdBytes": 1007616.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3607.52,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 98.0,
+                "rdBytes": 1007616.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3539.35,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 98.0,
+                "rdBytes": 1007616.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3630.46,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 98.0,
+                "rdBytes": 1007616.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              }
+            ]
+          },
+          "512x128_u8_none_fp32": {
+            "median": {
+              "host_us": 3003.85,
+              "sim910b_us": 9.3,
+              "blocks": 48.0,
+              "dmaR": 657.0,
+              "rdBytes": 788480.0,
+              "vecOps": 3184.0,
+              "wholeRed": 1024.0,
+              "sv": 144.0,
+              "ubKB": 75.0
+            },
+            "runs": [
+              {
+                "host_us": 2585.16,
+                "sim910b_us": 9.3,
+                "blocks": 48.0,
+                "dmaR": 657.0,
+                "rdBytes": 788480.0,
+                "vecOps": 3184.0,
+                "wholeRed": 1024.0,
+                "sv": 144.0,
+                "ubKB": 75.0
+              },
+              {
+                "host_us": 3003.85,
+                "sim910b_us": 9.3,
+                "blocks": 48.0,
+                "dmaR": 657.0,
+                "rdBytes": 788480.0,
+                "vecOps": 3184.0,
+                "wholeRed": 1024.0,
+                "sv": 144.0,
+                "ubKB": 75.0
+              },
+              {
+                "host_us": 3386.27,
+                "sim910b_us": 9.3,
+                "blocks": 48.0,
+                "dmaR": 657.0,
+                "rdBytes": 788480.0,
+                "vecOps": 3184.0,
+                "wholeRed": 1024.0,
+                "sv": 144.0,
+                "ubKB": 75.0
+              },
+              {
+                "host_us": 2847.23,
+                "sim910b_us": 9.3,
+                "blocks": 48.0,
+                "dmaR": 657.0,
+                "rdBytes": 788480.0,
+                "vecOps": 3184.0,
+                "wholeRed": 1024.0,
+                "sv": 144.0,
+                "ubKB": 75.0
+              },
+              {
+                "host_us": 3173.75,
+                "sim910b_us": 9.3,
+                "blocks": 48.0,
+                "dmaR": 657.0,
+                "rdBytes": 788480.0,
+                "vecOps": 3184.0,
+                "wholeRed": 1024.0,
+                "sv": 144.0,
+                "ubKB": 75.0
+              }
+            ]
+          }
+        }
+      },
+      "next": {
+        "cases_passed": 207,
+        "cases": {
+          "4x6_u3_mean_fp32": {
+            "median": {
+              "host_us": 0.32,
+              "sim910b_us": 2.58,
+              "blocks": 1.0,
+              "dmaR": 2.0,
+              "rdBytes": 192.0,
+              "vecOps": 0.0,
+              "wholeRed": 0.0,
+              "sv": 0.0,
+              "ubKB": 0.34
+            },
+            "runs": [
+              {
+                "host_us": 0.49,
+                "sim910b_us": 2.58,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 192.0,
+                "vecOps": 0.0,
+                "wholeRed": 0.0,
+                "sv": 0.0,
+                "ubKB": 0.34
+              },
+              {
+                "host_us": 0.33,
+                "sim910b_us": 2.58,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 192.0,
+                "vecOps": 0.0,
+                "wholeRed": 0.0,
+                "sv": 0.0,
+                "ubKB": 0.34
+              },
+              {
+                "host_us": 0.31,
+                "sim910b_us": 2.58,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 192.0,
+                "vecOps": 0.0,
+                "wholeRed": 0.0,
+                "sv": 0.0,
+                "ubKB": 0.34
+              },
+              {
+                "host_us": 0.32,
+                "sim910b_us": 2.58,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 192.0,
+                "vecOps": 0.0,
+                "wholeRed": 0.0,
+                "sv": 0.0,
+                "ubKB": 0.34
+              },
+              {
+                "host_us": 0.32,
+                "sim910b_us": 2.58,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 192.0,
+                "vecOps": 0.0,
+                "wholeRed": 0.0,
+                "sv": 0.0,
+                "ubKB": 0.34
+              }
+            ]
+          },
+          "16x64_u8_mean_fp16": {
+            "median": {
+              "host_us": 10.59,
+              "sim910b_us": 3.81,
+              "blocks": 1.0,
+              "dmaR": 2.0,
+              "rdBytes": 6144.0,
+              "vecOps": 39.0,
+              "wholeRed": 1.0,
+              "sv": 3.0,
+              "ubKB": 66.03
+            },
+            "runs": [
+              {
+                "host_us": 11.13,
+                "sim910b_us": 3.81,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 6144.0,
+                "vecOps": 39.0,
+                "wholeRed": 1.0,
+                "sv": 3.0,
+                "ubKB": 66.03
+              },
+              {
+                "host_us": 11.57,
+                "sim910b_us": 3.81,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 6144.0,
+                "vecOps": 39.0,
+                "wholeRed": 1.0,
+                "sv": 3.0,
+                "ubKB": 66.03
+              },
+              {
+                "host_us": 10.38,
+                "sim910b_us": 3.81,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 6144.0,
+                "vecOps": 39.0,
+                "wholeRed": 1.0,
+                "sv": 3.0,
+                "ubKB": 66.03
+              },
+              {
+                "host_us": 10.59,
+                "sim910b_us": 3.81,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 6144.0,
+                "vecOps": 39.0,
+                "wholeRed": 1.0,
+                "sv": 3.0,
+                "ubKB": 66.03
+              },
+              {
+                "host_us": 10.42,
+                "sim910b_us": 3.81,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 6144.0,
+                "vecOps": 39.0,
+                "wholeRed": 1.0,
+                "sv": 3.0,
+                "ubKB": 66.03
+              }
+            ]
+          },
+          "1x512_u16_mean_fp32": {
+            "median": {
+              "host_us": 3.5,
+              "sim910b_us": 4.12,
+              "blocks": 1.0,
+              "dmaR": 2.0,
+              "rdBytes": 4096.0,
+              "vecOps": 55.0,
+              "wholeRed": 2.0,
+              "sv": 3.0,
+              "ubKB": 49.53
+            },
+            "runs": [
+              {
+                "host_us": 3.5,
+                "sim910b_us": 4.12,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 4096.0,
+                "vecOps": 55.0,
+                "wholeRed": 2.0,
+                "sv": 3.0,
+                "ubKB": 49.53
+              },
+              {
+                "host_us": 3.57,
+                "sim910b_us": 4.12,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 4096.0,
+                "vecOps": 55.0,
+                "wholeRed": 2.0,
+                "sv": 3.0,
+                "ubKB": 49.53
+              },
+              {
+                "host_us": 3.46,
+                "sim910b_us": 4.12,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 4096.0,
+                "vecOps": 55.0,
+                "wholeRed": 2.0,
+                "sv": 3.0,
+                "ubKB": 49.53
+              },
+              {
+                "host_us": 3.5,
+                "sim910b_us": 4.12,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 4096.0,
+                "vecOps": 55.0,
+                "wholeRed": 2.0,
+                "sv": 3.0,
+                "ubKB": 49.53
+              },
+              {
+                "host_us": 3.47,
+                "sim910b_us": 4.12,
+                "blocks": 1.0,
+                "dmaR": 2.0,
+                "rdBytes": 4096.0,
+                "vecOps": 55.0,
+                "wholeRed": 2.0,
+                "sv": 3.0,
+                "ubKB": 49.53
+              }
+            ]
+          },
+          "8x256_u255_mean_fp16": {
+            "median": {
+              "host_us": 424.28,
+              "sim910b_us": 6.09,
+              "blocks": 8.0,
+              "dmaR": 17.0,
+              "rdBytes": 12544.0,
+              "vecOps": 32.0,
+              "wholeRed": 0.0,
+              "sv": 32.0,
+              "ubKB": 12.0
+            },
+            "runs": [
+              {
+                "host_us": 363.18,
+                "sim910b_us": 6.09,
+                "blocks": 8.0,
+                "dmaR": 17.0,
+                "rdBytes": 12544.0,
+                "vecOps": 32.0,
+                "wholeRed": 0.0,
+                "sv": 32.0,
+                "ubKB": 12.0
+              },
+              {
+                "host_us": 370.16,
+                "sim910b_us": 6.09,
+                "blocks": 8.0,
+                "dmaR": 17.0,
+                "rdBytes": 12544.0,
+                "vecOps": 32.0,
+                "wholeRed": 0.0,
+                "sv": 32.0,
+                "ubKB": 12.0
+              },
+              {
+                "host_us": 439.57,
+                "sim910b_us": 6.09,
+                "blocks": 8.0,
+                "dmaR": 17.0,
+                "rdBytes": 12544.0,
+                "vecOps": 32.0,
+                "wholeRed": 0.0,
+                "sv": 32.0,
+                "ubKB": 12.0
+              },
+              {
+                "host_us": 424.28,
+                "sim910b_us": 6.09,
+                "blocks": 8.0,
+                "dmaR": 17.0,
+                "rdBytes": 12544.0,
+                "vecOps": 32.0,
+                "wholeRed": 0.0,
+                "sv": 32.0,
+                "ubKB": 12.0
+              },
+              {
+                "host_us": 429.01,
+                "sim910b_us": 6.09,
+                "blocks": 8.0,
+                "dmaR": 17.0,
+                "rdBytes": 12544.0,
+                "vecOps": 32.0,
+                "wholeRed": 0.0,
+                "sv": 32.0,
+                "ubKB": 12.0
+              }
+            ]
+          },
+          "2x4096_u128_none_fp32": {
+            "median": {
+              "host_us": 3358.71,
+              "sim910b_us": 7.46,
+              "blocks": 48.0,
+              "dmaR": 97.0,
+              "rdBytes": 984576.0,
+              "vecOps": 1104.0,
+              "wholeRed": 96.0,
+              "sv": 192.0,
+              "ubKB": 101.5
+            },
+            "runs": [
+              {
+                "host_us": 3304.87,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 97.0,
+                "rdBytes": 984576.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3228.15,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 97.0,
+                "rdBytes": 984576.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3433.97,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 97.0,
+                "rdBytes": 984576.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3441.5,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 97.0,
+                "rdBytes": 984576.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3358.71,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 97.0,
+                "rdBytes": 984576.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              }
+            ]
+          },
+          "8x640_u32_none_fp32": {
+            "median": {
+              "host_us": 2136.39,
+              "sim910b_us": 7.39,
+              "blocks": 40.0,
+              "dmaR": 121.0,
+              "rdBytes": 226560.0,
+              "vecOps": 1048.0,
+              "wholeRed": 80.0,
+              "sv": 160.0,
+              "ubKB": 20.5
+            },
+            "runs": [
+              {
+                "host_us": 1957.93,
+                "sim910b_us": 7.39,
+                "blocks": 40.0,
+                "dmaR": 121.0,
+                "rdBytes": 226560.0,
+                "vecOps": 1048.0,
+                "wholeRed": 80.0,
+                "sv": 160.0,
+                "ubKB": 20.5
+              },
+              {
+                "host_us": 1845.45,
+                "sim910b_us": 7.39,
+                "blocks": 40.0,
+                "dmaR": 121.0,
+                "rdBytes": 226560.0,
+                "vecOps": 1048.0,
+                "wholeRed": 80.0,
+                "sv": 160.0,
+                "ubKB": 20.5
+              },
+              {
+                "host_us": 2156.47,
+                "sim910b_us": 7.39,
+                "blocks": 40.0,
+                "dmaR": 121.0,
+                "rdBytes": 226560.0,
+                "vecOps": 1048.0,
+                "wholeRed": 80.0,
+                "sv": 160.0,
+                "ubKB": 20.5
+              },
+              {
+                "host_us": 2172.95,
+                "sim910b_us": 7.39,
+                "blocks": 40.0,
+                "dmaR": 121.0,
+                "rdBytes": 226560.0,
+                "vecOps": 1048.0,
+                "wholeRed": 80.0,
+                "sv": 160.0,
+                "ubKB": 20.5
+              },
+              {
+                "host_us": 2136.39,
+                "sim910b_us": 7.39,
+                "blocks": 40.0,
+                "dmaR": 121.0,
+                "rdBytes": 226560.0,
+                "vecOps": 1048.0,
+                "wholeRed": 80.0,
+                "sv": 160.0,
+                "ubKB": 20.5
+              }
+            ]
+          },
+          "2x4096_u128_mean_fp32": {
+            "median": {
+              "host_us": 3494.97,
+              "sim910b_us": 7.46,
+              "blocks": 48.0,
+              "dmaR": 97.0,
+              "rdBytes": 984576.0,
+              "vecOps": 1104.0,
+              "wholeRed": 96.0,
+              "sv": 192.0,
+              "ubKB": 101.5
+            },
+            "runs": [
+              {
+                "host_us": 3483.25,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 97.0,
+                "rdBytes": 984576.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3494.97,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 97.0,
+                "rdBytes": 984576.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3692.84,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 97.0,
+                "rdBytes": 984576.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3709.97,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 97.0,
+                "rdBytes": 984576.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              },
+              {
+                "host_us": 3457.67,
+                "sim910b_us": 7.46,
+                "blocks": 48.0,
+                "dmaR": 97.0,
+                "rdBytes": 984576.0,
+                "vecOps": 1104.0,
+                "wholeRed": 96.0,
+                "sv": 192.0,
+                "ubKB": 101.5
+              }
+            ]
+          },
+          "512x128_u8_none_fp32": {
+            "median": {
+              "host_us": 3075.59,
+              "sim910b_us": 9.3,
+              "blocks": 48.0,
+              "dmaR": 657.0,
+              "rdBytes": 788480.0,
+              "vecOps": 3184.0,
+              "wholeRed": 1024.0,
+              "sv": 144.0,
+              "ubKB": 75.0
+            },
+            "runs": [
+              {
+                "host_us": 2731.35,
+                "sim910b_us": 9.3,
+                "blocks": 48.0,
+                "dmaR": 657.0,
+                "rdBytes": 788480.0,
+                "vecOps": 3184.0,
+                "wholeRed": 1024.0,
+                "sv": 144.0,
+                "ubKB": 75.0
+              },
+              {
+                "host_us": 3128.13,
+                "sim910b_us": 9.3,
+                "blocks": 48.0,
+                "dmaR": 657.0,
+                "rdBytes": 788480.0,
+                "vecOps": 3184.0,
+                "wholeRed": 1024.0,
+                "sv": 144.0,
+                "ubKB": 75.0
+              },
+              {
+                "host_us": 3281.73,
+                "sim910b_us": 9.3,
+                "blocks": 48.0,
+                "dmaR": 657.0,
+                "rdBytes": 788480.0,
+                "vecOps": 3184.0,
+                "wholeRed": 1024.0,
+                "sv": 144.0,
+                "ubKB": 75.0
+              },
+              {
+                "host_us": 3075.59,
+                "sim910b_us": 9.3,
+                "blocks": 48.0,
+                "dmaR": 657.0,
+                "rdBytes": 788480.0,
+                "vecOps": 3184.0,
+                "wholeRed": 1024.0,
+                "sv": 144.0,
+                "ubKB": 75.0
+              },
+              {
+                "host_us": 2930.6,
+                "sim910b_us": 9.3,
+                "blocks": 48.0,
+                "dmaR": 657.0,
+                "rdBytes": 788480.0,
+                "vecOps": 3184.0,
+                "wholeRed": 1024.0,
+                "sv": 144.0,
+                "ubKB": 75.0
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "package_sha256": {
+    "LayerNormV3_2326_v9.7.zip": "6d46efb3c2b7ae7b67b130ad9cee7eb2b3e7d44900e56312dbfde2334519676a",
+    "MultilabelMarginLoss_2327_v4.5.zip": "6aaf5cc196822c8d9d693ac3f0199b91f2bd02454b05a22b73d53af052e9c6ef"
+  }
+}

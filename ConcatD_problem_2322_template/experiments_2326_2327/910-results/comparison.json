@@ -1,0 +1,539 @@
+{
+  "device": "Ascend 910B3",
+  "cann": "9.1.0",
+  "date": "2026-12-07",
+  "measured": "median of 16 task durations from two runs, each discarding first 3 of 11",
+  "sha256": {
+    "LayerNormV3_2326_wide_ordered.zip": "ae0ea43206a8ba49e26fbbb060c2015d66d9029e4e96290550a0542942ede382",
+    "MultilabelMarginLoss_2327_small_gap.zip": "d645c91e36c23a56714571b3241f1ee2d11b654ccd6a868e4d1978605b987193",
+    "MultilabelMarginLoss_2327_small_scan.zip": "0c3b80711b7cb712d3b071be7ea120e7af155f67ec615cc6261056048926c898",
+    "LayerNormV3_2326_wide_api.zip": "92914944d93a7158cabc820d792f287c838f4283ebc8a00ae3fef846a408d9ef"
+  },
+  "comparisons": {
+    "ln-v7_vs_ln-wide-ordered": {
+      "4x48_normal": [
+        7.87,
+        6.82,
+        1.154
+      ],
+      "512x64_normal": [
+        191.37,
+        127.13,
+        1.505
+      ],
+      "128x256_normal": [
+        338.1,
+        172.84,
+        1.956
+      ],
+      "16x2048_normal": [
+        329.18,
+        154.95,
+        2.124
+      ],
+      "4x8192_normal": [
+        1778.46,
+        149.87,
+        11.867
+      ],
+      "1x32768_normal": [
+        1795.86,
+        1791.74,
+        1.002
+      ],
+      "4x255_normal": [
+        43.64,
+        45.33,
+        0.963
+      ],
+      "4x256_scalar": [
+        42.41,
+        43.9,
+        0.966
+      ],
+      "4x256_near": [
+        13.15,
+        7.96,
+        1.652
+      ],
+      "4x256_const": [
+        12.99,
+        7.94,
+        1.636
+      ],
+      "4x2048_near": [
+        83.97,
+        40.62,
+        2.067
+      ],
+      "4x256_fp16": [
+        61.6,
+        63.18,
+        0.975
+      ],
+      "4x256_mixed": [
+        62.14,
+        61.02,
+        1.018
+      ],
+      "4x48_ulp": [
+        5.02,
+        4.45,
+        1.128
+      ],
+      "4x256_ulp": [
+        13.09,
+        8.1,
+        1.616
+      ],
+      "4x2048_ulp": [
+        85.05,
+        40.9,
+        2.079
+      ],
+      "4x2056_normal": [
+        372.25,
+        95.05,
+        3.916
+      ],
+      "4x4096_normal": [
+        791.59,
+        76.71,
+        10.319
+      ],
+      "4x8184_normal": [
+        1805.56,
+        361.56,
+        4.994
+      ],
+      "2x8200_cancel": [
+        906.58,
+        909.13,
+        0.997
+      ]
+    },
+    "ml-v2_vs_ml-gap": {
+      "4x6_u3_mixed_mean_off0": [
+        10.44,
+        8.26,
+        1.264
+      ],
+      "8x256_u0_mixed_mean_off0": [
+        16.37,
+        16.58,
+        0.987
+      ],
+      "8x256_u1_mixed_mean_off0": [
+        95.44,
+        92.4,
+        1.033
+      ],
+      "8x256_u128_mixed_mean_off0": [
+        537.23,
+        541.7,
+        0.992
+      ],
+      "8x256_u128_gap_mean_off0": [
+        438.92,
+        167.06,
+        2.627
+      ],
+      "8x256_u255_mixed_mean_off0": [
+        234.94,
+        235.2,
+        0.999
+      ],
+      "8x256_u256_mixed_mean_off0": [
+        111.4,
+        110.37,
+        1.009
+      ],
+      "2x4096_u2048_mixed_mean_off0": [
+        2792.46,
+        2818.92,
+        0.991
+      ],
+      "2x4096_u2048_gap_mean_off0": [
+        2389.38,
+        644.6,
+        3.707
+      ],
+      "2x4096_u2048_offset_mean_off0": [
+        2780.26,
+        2787.83,
+        0.997
+      ],
+      "512x128_u8_mixed_none_off0": [
+        1343.08,
+        1341.92,
+        1.001
+      ],
+      "512x128_u8_mixed_none_off32": [
+        5390.98,
+        5385.99,
+        1.001
+      ],
+      "512x128_u8_mixed_sum_off0": [
+        4691.63,
+        4611.95,
+        1.017
+      ],
+      "512x128_u8_mixed_mean_off0": [
+        4696.02,
+        4610.43,
+        1.019
+      ],
+      "512x128_u8_mixed_mean_off32": [
+        4743.59,
+        4658.13,
+        1.018
+      ]
+    }
+  },
+  "validation": {
+    "ln-v7": {
+      "cases": 20,
+      "failed": {
+        "2x8200_cancel": [
+          "mean"
+        ]
+      }
+    },
+    "ln-v7-edges": {
+      "cases": 51,
+      "failed": {
+        "8200_cancel": [
+          "mean"
+        ],
+        "8296_cancel": [
+          "mean"
+        ],
+        "33024_cancel": [
+          "mean"
+        ]
+      }
+    },
+    "ln-wide-ordered": {
+      "cases": 20,
+      "failed": {}
+    },
+    "ln-wide-ordered-edges": {
+      "cases": 51,
+      "failed": {}
+    },
+    "ml-v2": {
+      "cases": 15,
+      "failed": {}
+    },
+    "ml-gap": {
+      "cases": 15,
+      "failed": {}
+    },
+    "ml-gap-edges": {
+      "cases": 60,
+      "failed": {}
+    },
+    "ml-scan": {
+      "cases": 15,
+      "failed": {}
+    },
+    "ln-wide-ordered-precision": {
+      "cases": 32,
+      "failed": {}
+    },
+    "ml-scan-edges": {
+      "cases": 60,
+      "failed": {}
+    },
+    "ln-wide-api": {
+      "cases": 20,
+      "failed": {}
+    },
+    "ln-wide-api-precision": {
+      "cases": 32,
+      "failed": {
+        "32_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "32_cancellation": [
+          "mean"
+        ],
+        "40_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "40_cancellation": [
+          "mean"
+        ],
+        "48_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "48_cancellation": [
+          "mean"
+        ],
+        "64_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "64_cancellation": [
+          "mean"
+        ],
+        "72_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "72_cancellation": [
+          "mean"
+        ],
+        "120_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "120_cancellation": [
+          "mean"
+        ],
+        "128_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "128_cancellation": [
+          "mean"
+        ],
+        "136_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "136_cancellation": [
+          "mean"
+        ],
+        "248_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "248_cancellation": [
+          "mean"
+        ],
+        "256_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "256_cancellation": [
+          "mean"
+        ],
+        "264_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "264_cancellation": [
+          "mean"
+        ],
+        "512_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "512_cancellation": [
+          "mean"
+        ],
+        "768_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "768_cancellation": [
+          "mean"
+        ],
+        "1024_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "1024_cancellation": [
+          "mean"
+        ],
+        "1536_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "1536_cancellation": [
+          "mean"
+        ],
+        "2048_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "2048_cancellation": [
+          "mean"
+        ]
+      }
+    },
+    "ln-wide-api-edges": {
+      "cases": 51,
+      "failed": {
+        "32_cancel": [
+          "mean"
+        ],
+        "120_cancel": [
+          "mean"
+        ],
+        "128_cancel": [
+          "mean"
+        ],
+        "248_cancel": [
+          "mean"
+        ],
+        "256_cancel": [
+          "mean"
+        ],
+        "2048_cancel": [
+          "mean"
+        ]
+      }
+    },
+    "ln-official-precision": {
+      "cases": 32,
+      "failed": {
+        "32_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "32_cancellation": [
+          "mean"
+        ],
+        "40_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "40_cancellation": [
+          "mean"
+        ],
+        "48_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "48_cancellation": [
+          "mean"
+        ],
+        "64_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "64_cancellation": [
+          "mean"
+        ],
+        "72_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "72_cancellation": [
+          "mean"
+        ],
+        "120_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "120_cancellation": [
+          "mean"
+        ],
+        "128_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "128_cancellation": [
+          "mean"
+        ],
+        "136_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "136_cancellation": [
+          "mean"
+        ],
+        "248_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "248_cancellation": [
+          "mean"
+        ],
+        "256_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "256_cancellation": [
+          "mean"
+        ],
+        "264_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "264_cancellation": [
+          "mean"
+        ],
+        "512_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "512_cancellation": [
+          "mean"
+        ],
+        "768_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "768_cancellation": [
+          "mean"
+        ],
+        "1024_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "1024_cancellation": [
+          "mean"
+        ],
+        "1536_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "1536_cancellation": [
+          "mean"
+        ],
+        "2048_high_offset": [
+          "y",
+          "rstd"
+        ],
+        "2048_cancellation": [
+          "mean"
+        ]
+      }
+    },
+    "ln-ordered": {
+      "cases": 20,
+      "failed": {
+        "2x8200_cancel": [
+          "mean"
+        ]
+      }
+    },
+    "ln-wide": {
+      "cases": 20,
+      "failed": {
+        "2x8200_cancel": [
+          "mean"
+        ]
+      }
+    },
+    "ln-official": {
+      "cases": 20,
+      "failed": {
+        "2x8200_cancel": [
+          "mean"
+        ]
+      }
+    }
+  },
+  "comparison_columns": [
+    "baseline_us",
+    "candidate_us",
+    "speedup"
+  ]
+}

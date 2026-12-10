@@ -1,0 +1,6 @@
+Execute a single ICT operator performance optimization pass in `c:/Users/LENOVO/Desktop/算子赛`:
+
+1. Read `c:/Users/LENOVO/Desktop/算子赛/ICT/OPTIMIZATION_LOG.md` to review the latest benchmark results and target problem folder (`2323/`, `2326/`, or `2327/`).
+2. Implement the next C++ operator optimization in `c:/Users/LENOVO/Desktop/算子赛`. Keep all changes local to the workspace.
+3. Verify numerical accuracy against the reference output and benchmark execution latency using `g++ -O3` (and run on Ascend 910B if the SSH session is already active).
+4. Package the verified 38-file LF-normalized `.zip` archive inside its corresponding problem directory (`2323/`, `2326/`, or `2327/`), and append the before/after runtime metrics to `c:/Users/LENOVO/Desktop/算子赛/ICT/OPTIMIZATION_LOG.md`.
