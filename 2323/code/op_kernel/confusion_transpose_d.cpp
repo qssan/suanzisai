@@ -521,35 +521,59 @@ __aicore__ inline void ByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
     DataCopyPad(dst, b, DataCopyExtParams{1, total, 0, 0, 0});
     output.FreeTensor(b); input.FreeTensor(a);
 }
-__aicore__ inline void BatchGather(GM_ADDR x, GM_ADDR y, const CTDBatch& metadata)
+__aicore__ inline void BatchGather(GM_ADDR x, GM_ADDR y, const CTDSmall& p)
 {
-    const auto& p = metadata.small;
     const uint32_t batches = p.ubStride, id = GetBlockIdx();
-    const uint32_t rows = p.lines, cols = p.blocks;
-    const uint32_t height = SmallGatherAlignedRows(p.run, rows);
-    if ((reinterpret_cast<uint64_t>(y) & 511U) == 0U) {
-        const uint64_t offset = uint64_t(id) * p.total;
-        SmallGather(x + offset, y + offset, p, rows, cols, height);
-        return;
-    }
-    if (id) return;
-    const auto& fallback = metadata.fallback;
-    if (fallback.kind == 2) { FlatSeedGather(x, y, fallback); return; }
-    if (fallback.kind == 1) { FlatRowGather(x, y, fallback); return; }
-    if (fallback.tileWords * fallback.wordBytes >= fallback.totalBytes) {
-        FlatGather(x, y, fallback); return;
-    }
-    // Unaligned output stays on core0. Group as many matrices as the full UB
-    // and output descriptor budget allow, rather than serializing one at a time.
-    const uint32_t outBytes = height * cols * p.run, word = WordBytes(p.run);
-    const uint32_t perBatch = Align32(p.total) + Align32(outBytes) + Align32(outBytes / word * 4);
-    const uint32_t groupLimit = static_cast<uint32_t>(Minimum(p.tile / perBatch, 4095U / cols));
-    for (uint32_t batch = 0; batch < batches; batch += groupLimit) {
-        CTDSmall group = p;
-        group.groups = static_cast<uint16_t>(Minimum(groupLimit, batches - batch));
-        group.total = p.total * group.groups;
+    if (id >= batches) return;
+    const bool aligned = (reinterpret_cast<uint64_t>(y) & 511U) == 0U;
+    if (!aligned && id) return;
+    const uint32_t amount = aligned ? 1U : p.groups;
+    if (!amount) return;
+    const uint32_t first = aligned ? id : 0U, stop = aligned ? id + 1 : batches;
+    const uint32_t word = p.ubLine, lanes = p.run / word;
+    const uint32_t capacity = amount * p.total, wordsPerBatch = p.total / word;
+    TPipe pipe;
+    TQue<QuePosition::VECIN, 1> input;
+    TQue<QuePosition::VECOUT, 1> output;
+    TBuf<TPosition::VECCALC> table;
+    pipe.InitBuffer(input, 1, capacity);
+    pipe.InitBuffer(output, 1, capacity);
+    pipe.InitBuffer(table, capacity / word * 4);
+    GlobalTensor<uint8_t> src, dst;
+    src.SetGlobalBuffer(x, uint64_t(batches) * p.total);
+    dst.SetGlobalBuffer(y, uint64_t(batches) * p.total);
+    bool indexed = false;
+    for (uint32_t batch = first; batch < stop; batch += amount) {
+        const uint32_t active = static_cast<uint32_t>(Minimum(amount, stop - batch));
+        const uint32_t bytes = active * p.total;
         const uint64_t offset = uint64_t(batch) * p.total;
-        SmallGather(x + offset, y + offset, group, rows, cols, height);
+        auto a = input.AllocTensor<uint8_t>();
+        DataCopyPad(a, src[offset], DataCopyExtParams{1, bytes, 0, 0, 0},
+                    DataCopyPadExtParams<uint8_t>{false, 0, 0, 0});
+        input.EnQue(a);
+        if (!indexed) {
+            auto index = table.Get<int32_t>();
+            uint32_t at = 0;
+            for (uint32_t c = 0; c < p.srcLine; ++c) {
+                uint32_t from = c * p.run;
+                for (uint32_t r = 0; r < p.lines; ++r) {
+                    index.SetValue(at++, static_cast<int32_t>(from));
+                    if (lanes == 2) index.SetValue(at++, static_cast<int32_t>(from + word));
+                    from += uint32_t(p.blocks) * p.run;
+                }
+            }
+            const auto event = pipe.FetchEventID(HardEvent::S_V);
+            SetFlag<HardEvent::S_V>(event); WaitFlag<HardEvent::S_V>(event);
+            RepeatOffsets(index, p.srcGap, p.blocks / p.srcLine, p.srcLine * p.run);
+            RepeatOffsets(index, wordsPerBatch, amount, p.total);
+            indexed = true;
+        }
+        a = input.DeQue<uint8_t>();
+        auto b = output.AllocTensor<uint8_t>();
+        Reorder(b, a, table.Get<uint32_t>(), p.run, bytes);
+        output.EnQue(b); input.FreeTensor(a); b = output.DeQue<uint8_t>();
+        DataCopyPad(dst[offset], b, DataCopyExtParams{1, bytes, 0, 0, 0});
+        output.FreeTensor(b);
     }
 }
 }  // namespace NsConfusionTransposeD
@@ -566,7 +590,7 @@ __global__ __aicore__ void confusion_transpose_d(GM_ADDR x, GM_ADDR y, GM_ADDR w
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 8", CTDFlat);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 9", CTDFlat);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 10", CTDFlat);
-    REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 11", CTDBatch);
+    REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 11", CTDSmall);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 7", CTDCompact);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 6", CTDGrid);
     if constexpr (schMode == CTD_SMALL) {
@@ -584,7 +608,7 @@ __global__ __aicore__ void confusion_transpose_d(GM_ADDR x, GM_ADDR y, GM_ADDR w
         const uint32_t cols = data.srcGap ? data.lines : data.blocks;
         SmallGather(x, y, data, rows, cols, SmallGatherAlignedRows(data.run, rows));
     } else if constexpr (schMode == CTD_BATCH) {
-        GET_TILING_DATA_WITH_STRUCT(CTDBatch, data, tiling);
+        GET_TILING_DATA_WITH_STRUCT(CTDSmall, data, tiling);
         BatchGather(x, y, data);
     } else if constexpr (schMode == CTD_ROW) {
         GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling); FlatRowGather(x,y,data);

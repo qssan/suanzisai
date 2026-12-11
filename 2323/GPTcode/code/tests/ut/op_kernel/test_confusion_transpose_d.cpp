@@ -40,8 +40,8 @@ void Run(const std::vector<uint8_t>& input, const Plan& plan,
     ASSERT_EQ(input.size(), golden.size());
     uint32_t blocks = 1;
     if constexpr (key == CTD_BATCH) {
-        blocks = plan.small.ubStride;
-        ASSERT_EQ(input.size(), uint64_t(plan.small.total) * blocks);
+        blocks = plan.ubStride;
+        ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
     } else if constexpr (key == CTD_SMALL || key == CTD_SMALL_GATHER) {
         ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
     } else if constexpr (key == CTD_FLAT || key == CTD_ROW || key == CTD_SEED || key == CTD_BYTE) {
@@ -116,14 +116,8 @@ TEST(ConfusionTransposeDKernel, BatchedSmallGatherUnalignedOwnershipFallback)
             for (uint32_t c = 0; c < cols; ++c)
                 std::memcpy(golden.data() + ((b * cols + c) * rows + r) * word,
                             x.data() + ((b * rows + r) * cols + c) * word, word);
-    CTDBatch plan{};
-    plan.small = CTDSmall{rows * cols * word, 188 * 1024, word, 0, 0, 0,
-                          1, rows, cols, batches};
-    plan.fallback.totalBytes = x.size(); plan.fallback.wordBytes = word;
-    plan.fallback.kind = 1; plan.fallback.rank = 3; plan.fallback.runBytes = word;
-    plan.fallback.extent[0] = batches; plan.fallback.extent[1] = cols; plan.fallback.extent[2] = rows;
-    plan.fallback.srcStride[0] = rows * cols * word;
-    plan.fallback.srcStride[1] = word; plan.fallback.srcStride[2] = cols * word;
+    const CTDSmall plan{rows * cols * word, 184 * 1024, word, 40, 2, word,
+                        batches, rows, cols, batches};
     Run<CTD_BATCH>(x, plan, golden, actual);
 }
 

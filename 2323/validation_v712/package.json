@@ -1,0 +1,32 @@
+{
+  "version": "v7.12",
+  "bytes": 55878,
+  "sha256": "e8aeba48360416cd1c4b13d337b6ad74f7d89cfef1960c9f2861d8f9b7a359da",
+  "entries": 38,
+  "testzip": null,
+  "LF_only": true,
+  "trailing_LF": true,
+  "source_38_sha256": "6e29a9bfba852181c95f306b6ce7bcab07f1c98103f479716e08c513df9b4145",
+  "manifest_hash_format": "SHA256 of UTF-8 compact sorted JSON mapping relative path to file SHA256",
+  "changed_files_vs_v711": [
+    "op_kernel/confusion_transpose_d.cpp",
+    "op_kernel/confusion_transpose_d_tiling_data.h",
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "tests/ut/op_kernel/test_confusion_transpose_d.cpp",
+    "tests/ut/op_host/test_confusion_transpose_d_tiling.cpp"
+  ],
+  "local_precision_cases": 28712,
+  "local_idle_checks": 5,
+  "quotient_checks": 1310720,
+  "native_case_executions": 4117,
+  "native_failures": 0,
+  "hardware": "Ascend 910B4",
+  "CANN": "9.1.0",
+  "B3_model_cases": 3,
+  "geomean_vs_v710": 1.0608165033152794,
+  "geomean_vs_v711": 1.0114211398270614,
+  "contract_geomean_vs_v711": 1.165455882836856,
+  "evidence_zip_bytes": 294906,
+  "evidence_zip_sha256": "aef4c2245edabcc9946c0b9961277c93dc024c0eff172999efd4053eceb3bef7",
+  "CANNJudge": "Pending"
+}

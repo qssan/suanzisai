@@ -172,14 +172,11 @@ uint32_t SmallGatherHeight(const CTDSmall& t, uint32_t rows, uint32_t cols)
 }
 
 // A batch of independent short matrices can use one bounded Gather per core.
-// CTD_BATCH uses the same 32B ABI; ubStride carries the independent batch count.
-bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
-              const CTDSmall* small, CTDFlat& f);
-
 bool BatchGatherPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
-                     uint32_t cores, const CTDSmall* small, CTDBatch& result)
+                     uint32_t cores, CTDSmall& t)
 {
-    if (p.axisCount != 3 || p.totalBytes < 16384 || p.extent[0] < 2 ||
+    // Larger unaligned tensors must retain the existing parallel 512B owners.
+    if (p.axisCount != 3 || p.totalBytes < 16384 || p.totalBytes > 131072 || p.extent[0] < 2 ||
         p.extent[0] > cores || p.extent[0] >= 32768 ||
         (p.runBytes != 2 && p.runBytes != 4 && p.runBytes != 8)) return false;
     const uint64_t rows = p.extent[2], cols = p.extent[1];
@@ -188,14 +185,22 @@ bool BatchGatherPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
         batch < 2048 || batch > 16384 || batch % 512 ||
         p.srcStride[0] != batch || p.srcStride[1] != p.runBytes ||
         p.srcStride[2] != cols * p.runBytes) return false;
-    if (!FlatPlan(p, ub, small, result.fallback)) return false;
-    auto& t = result.small;
-    const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
+    if (ub <= 8192) return false;
+    const uint64_t available = std::min<uint64_t>(ub - 8192, 184U * 1024U);
+    const uint32_t word = p.runBytes % 4 == 0 ? 4U : 2U;
+    const uint64_t perBatch = 2 * batch + batch / word * 4;
+    if (perBatch > available) return false;
+    uint32_t seedCols = 1;
+    while ((rows * (p.runBytes / word) * seedCols) % 8) seedCols *= 2;
+    if (cols % seedCols) return false;
     t.total = static_cast<uint32_t>(batch); t.run = static_cast<uint32_t>(p.runBytes);
-    t.tile = static_cast<uint32_t>(std::min<uint64_t>(ub - reserve, 188U * 1024U));
-    t.groups = 1; t.lines = static_cast<uint16_t>(rows); t.blocks = static_cast<uint16_t>(cols);
+    t.tile = static_cast<uint32_t>(available);
+    t.srcGap = static_cast<uint32_t>(rows * (p.runBytes / word) * seedCols);
+    t.srcLine = seedCols; t.ubLine = word;
+    t.groups = static_cast<uint16_t>(std::min<uint64_t>(p.extent[0], available / perBatch));
+    t.lines = static_cast<uint16_t>(rows); t.blocks = static_cast<uint16_t>(cols);
     t.ubStride = static_cast<uint16_t>(p.extent[0]);
-    return SmallGatherHeight(t, static_cast<uint32_t>(rows), static_cast<uint32_t>(cols)) != 0;
+    return t.groups != 0;
 }
 
 // Keep the established matrix kernel and dense-feature DMA paths unchanged.
@@ -222,6 +227,7 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
     if (words * maxStride + p.totalBytes > INT32_MAX) return false;
     const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
     const uint64_t available = std::min<uint64_t>(ub - reserve, 188U * 1024U);
+    const uint64_t newBudget = ub > 8192 ? std::min<uint64_t>(ub - 8192, 184U * 1024U) : 0;
     f.totalBytes = static_cast<uint32_t>(p.totalBytes); f.wordBytes = static_cast<uint32_t>(word);
     f.rank = p.axisCount; f.runBytes = static_cast<uint32_t>(p.runBytes);
     for (uint32_t d = 0; d < p.axisCount; ++d) {
@@ -237,7 +243,8 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
         seed *= group;
     }
     const uint64_t input = (p.totalBytes + 31) / 32 * 32;
-    if (seed % 8 == 0 && seed <= 64 && 2 * input + ((words * 4 + 31) / 32 * 32) <= available) {
+    if (seed % 8 == 0 && seed <= 64 && 2 * input + ((words * 4 + 31) / 32 * 32) <=
+        (p.runBytes >= 64 ? newBudget : available)) {
         f.kind = 2; f.seedWords = static_cast<uint32_t>(seed); f.seedAxis = axis;
         f.seedGroup = group; f.tileWords = static_cast<uint32_t>(words); return true;
     }
@@ -249,8 +256,9 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
     const uint64_t scalarEntries = (rowGroups > 1 ? rowSeed + validRow % rowSeed : validRow) +
                                   ((row + 31) / 32 * 32 - row) / word;
     const bool cheapRow = row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
+    const uint64_t rowBudget = p.runBytes < 64 && words > 1024 && row >= 32 ? available : newBudget;
     if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= 192) &&
-        input + out + out / word * 4 <= available && p.totalBytes / row <= 4095) {
+        input + out + out / word * 4 <= rowBudget && p.totalBytes / row <= 4095) {
         f.kind = 1; f.tileWords = static_cast<uint32_t>(out / word); return true;
     }
     // Wider feature runs may use cheap integer LUTs, never vector quotient Gather.
@@ -435,9 +443,9 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
     CTDSmall small{};
     const bool useSmall = SmallPlan(plan, ub, small);
     CTDFlat flat{};
-    CTDBatch batch{};
-    if (BatchGatherPlan(plan, ub, cores, useSmall ? &small : nullptr, batch)) {
-        context->SetBlockDim(batch.small.ubStride);
+    CTDSmall batch{};
+    if (BatchGatherPlan(plan, ub, cores, batch)) {
+        context->SetBlockDim(batch.ubStride);
         if (!Store(context, batch)) return ge::GRAPH_FAILED;
         context->SetTilingKey(GET_TPL_TILING_KEY(CTD_BATCH));
     } else if (FlatPlan(plan, ub, useSmall ? &small : nullptr, flat)) {

@@ -151,14 +151,18 @@ TEST(ConfusionTransposeDHost, IndependentShortBatchesUseSeparateCores)
               Attrs<Args>({0, 2, 1}, {7, 64, 20}, true), nullptr, 32, 196608, 4096);
     TilingInfo info;
     ASSERT_TRUE(ExecuteTiling(args, info));
-    ASSERT_EQ(info.tilingDataSize, sizeof(CTDBatch));
+    ASSERT_EQ(info.tilingDataSize, sizeof(CTDSmall));
     EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_BATCH));
     EXPECT_EQ(info.blockNum, 7U);
-    CTDBatch plan{};
+    CTDSmall plan{};
     std::memcpy(&plan, info.tilingData.get(), sizeof(plan));
-    EXPECT_EQ(plan.small.total, 5120U);
-    EXPECT_EQ(plan.small.ubStride, 7U);
-    EXPECT_EQ(plan.fallback.totalBytes, 35840U);
+    EXPECT_EQ(plan.total, 5120U);
+    EXPECT_EQ(plan.ubStride, 7U);
+    EXPECT_EQ(plan.srcGap, 40U);
+    EXPECT_EQ(plan.srcLine, 2U);
+    EXPECT_EQ(plan.ubLine, 4U);
+    EXPECT_EQ(plan.groups, 7U);
+    EXPECT_LE(plan.groups * plan.total * 3U, 184U * 1024U);
 }
 
 TEST(ConfusionTransposeDHost, RankChangeNegativeAxesAndInvalidAttributes)

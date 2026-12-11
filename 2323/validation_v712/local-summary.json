@@ -1,0 +1,20 @@
+{
+  "compiler": "g++ -O3 -std=c++17",
+  "regression_cases": 18632,
+  "extended_cases": 10080,
+  "extended_batch_selected": 1494,
+  "idle_core_guards": 5,
+  "total_precision_cases": 28712,
+  "quotient_checks": 1310720,
+  "max_ub_bytes": 192512,
+  "new_batch_ub_limit": 188416,
+  "max_dma_blockCount": 4095,
+  "single_TPipe_per_kernel": "checked strictly; V7.11 contract repro throws",
+  "includes": [
+    "all 11 storage dtypes",
+    "511B bias and 32KiB UB",
+    "40/48 core caps and 48/49 batches",
+    "all batch-admissible rows16..31 and cols32..256"
+  ],
+  "selection_max_batch_total_bytes": 131072
+}
