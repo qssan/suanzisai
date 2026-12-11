@@ -1,0 +1,11 @@
+--- v7.13/op_host/confusion_transpose_d_tiling.cpp
++++ r04_row/op_host/confusion_transpose_d_tiling.cpp
+@@ -255,7 +255,7 @@
+     const uint64_t validRow = row / word, rowGroups = validRow / rowSeed;
+     const uint64_t scalarEntries = (rowGroups > 1 ? rowSeed + validRow % rowSeed : validRow) +
+                                   ((row + 31) / 32 * 32 - row) / word;
+-    const bool cheapRow = row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
++    const bool cheapRow = row >= 32 && out <= p.totalBytes + p.totalBytes / 4;
+     const uint64_t rowBudget = p.runBytes < 64 && words > 1024 && row >= 32 ? available : newBudget;
+     if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= 192) &&
+         input + out + out / word * 4 <= rowBudget && p.totalBytes / row <= 4095) {

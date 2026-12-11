@@ -1,0 +1,9 @@
+{
+  "source": "applied frozen final",
+  "local": "PASS",
+  "cann_build": "PASS",
+  "native": "5604 configurations PASS on Ascend910B2",
+  "b3_binary_model": "5 fresh-output cases PASS",
+  "physical_B3_tested": false,
+  "judge": "Pass / 53.70, rank270, 2026/12/12 00:30:49 (user screenshot and correction)"
+}

@@ -1,0 +1,11 @@
+--- v7.13/op_host/confusion_transpose_d_tiling.cpp
++++ r03_flat/op_host/confusion_transpose_d_tiling.cpp
+@@ -215,7 +215,7 @@
+                                    static_cast<uint32_t>(p.extent[p.axisCount - 2]))) return false;
+     // Preserve the established matrix/feature paths where A/B found them faster.
+     const uint32_t last = p.axisCount - 1;
+-    if (p.runBytes >= 128) return false;
++    if (p.runBytes >= 128 || (p.runBytes >= 64 && p.totalBytes >= 32768)) return false;
+     if (p.totalBytes > 16384 && p.axisCount <= 3 && p.extent[last] >= 32 && p.extent[last - 1] >= 24 &&
+         p.srcStride[last - 1] == p.runBytes &&
+         p.srcStride[last] == p.extent[last - 1] * p.runBytes) return false;

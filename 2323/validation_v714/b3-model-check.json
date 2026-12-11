@@ -1,0 +1,36 @@
+{
+  "target": "Ascend910B3 simulator",
+  "physical_B3_tested": false,
+  "cases": [
+    {
+      "name": "all11_d0_s8_b0",
+      "bytes": 8192,
+      "sha256": "81a9ade14e12663a9bfc8bc8ceeda201c45506026ed114eb4cb4e2e6b26783af",
+      "fresh": true
+    },
+    {
+      "name": "all11_d4_s8_b511",
+      "bytes": 8192,
+      "sha256": "5be37f5e069b50fce211199224ef5b42f858daa7a6374de951a1f49ec6eb184d",
+      "fresh": true
+    },
+    {
+      "name": "all11_d0_s3_b32",
+      "bytes": 1048576,
+      "sha256": "1a3f79d6e940308bd16934f4b350267aeda58a3c9b9a75345d805d6a198168aa",
+      "fresh": true
+    },
+    {
+      "name": "all11_d9_s5_b0",
+      "bytes": 6720,
+      "sha256": "09ce3b0e6bb4d5ec8ae9e1321668ff394fa8748055f7ae5c448775880b80f50f",
+      "fresh": true
+    },
+    {
+      "name": "all11_d0_s1_b0",
+      "bytes": 5120,
+      "sha256": "a334ddf8cd3ecb67ad6a87f95115735fd211e01becb648c75ef0d66b926c2f01",
+      "fresh": true
+    }
+  ]
+}

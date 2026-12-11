@@ -1,7 +1,7 @@
 {
   "version": "v7.13",
   "problem": "2323 ConfusionTransposeD",
-  "judge_status": "Pending",
+  "judge_status": "Pass",
   "path": "C:\\Users\\LENOVO\\Desktop\\算子赛\\2323\\ConfusionTransposeD_2323_v7.13.zip",
   "bytes": 57362,
   "sha256": "05a57c29916ec67e5d5c50090e63045019de1a9fd381676e955e0534fe7c6201",
@@ -29,5 +29,14 @@
     "v7.9": "07403a47519f748d3824fd61466b35f2a36dd89a93eb829386078cb64c1a4959",
     "v7.10": "92bd40029beed4d5ad2ecbd2ff5bff8e30626fbf6c8619cd9766e820e909e865",
     "v7.12": "e8aeba48360416cd1c4b13d337b6ad74f7d89cfef1960c9f2861d8f9b7a359da"
-  }
+  },
+  "judge_score": 53.06,
+  "judge_tests_1_5_us": [
+    4.82,
+    4.14,
+    6.31,
+    4.59,
+    4.37
+  ],
+  "judge_source": "user text; accompanying image is old V7.11 submission1891051 RE"
 }

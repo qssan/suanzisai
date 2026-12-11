@@ -180,4 +180,3 @@ inline bool Resolve(const gert::Shape& input, const gert::RuntimeAttrs* attrs, L
 }
 }  // namespace ctd
 #endif
-

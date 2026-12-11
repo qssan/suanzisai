@@ -1,0 +1,18 @@
+{
+  "compiler": "g++ -O3 -std=c++17",
+  "main": 18632,
+  "extended": 10080,
+  "stratified": 528,
+  "dtype_specialized": 1287,
+  "high_level_precision_total": 30527,
+  "direct_raw_model": 2614,
+  "combined_precision_executions": 33141,
+  "idle_guards": 5,
+  "quotient_checks": 1310720,
+  "failures": 0,
+  "max_ub_bytes": 192512,
+  "raw_max_ub_address_bytes": 188416,
+  "max_dma_block_count": 4095,
+  "raw_model_limit": "Queued Vector; synchronous DMA functional model. Does not model MTE latency or real instruction scheduling. Native and official model checks are separate.",
+  "official_gtest_run": false
+}

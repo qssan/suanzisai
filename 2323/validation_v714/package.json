@@ -1,0 +1,39 @@
+{
+  "version": "v7.14",
+  "problem": "2323 ConfusionTransposeD",
+  "judge_status": "Pass",
+  "bytes": 59689,
+  "sha256": "4e04d43b3f19df7cb0c018a35633f866d60e0d47a8389c6d9c62603a858794d4",
+  "regular_files": 38,
+  "directory_entries": 0,
+  "testzip": null,
+  "cr_bytes": 0,
+  "trailing_lf": true,
+  "source_manifest_sha256": "eaf2d0f63be3b9f0354e793ed438b90d1689269ff7a07513b437c9fb87c88f34",
+  "modified_files": [
+    "op_kernel/confusion_transpose_d.cpp",
+    "op_kernel/confusion_transpose_d_tiling_data.h",
+    "op_kernel/confusion_transpose_d_tiling_key.h",
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "tests/ut/op_kernel/test_confusion_transpose_d.cpp",
+    "tests/ut/op_kernel/confusion_transpose_d_tiling.h",
+    "tests/ut/op_host/test_confusion_transpose_d_tiling.cpp"
+  ],
+  "hardware_board": "Ascend910B2",
+  "cann": "9.1.0",
+  "local_precision_executions": 33141,
+  "native_configuration_executions": 5604,
+  "b3_binary_model_cases": 5,
+  "physical_B3_tested": false,
+  "judge_score": 53.7,
+  "judge_rank": 270,
+  "judge_timestamp": "2026/12/12 00:30:49",
+  "judge_public_us": [
+    4.88,
+    3.8,
+    6.1,
+    4.43,
+    4.39
+  ],
+  "judge_source": "User screenshot and explicit score correction: 53.70, not 53.07. Version attribution follows the latest V7.14 submission context."
+}

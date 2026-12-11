@@ -1,0 +1,20 @@
+--- v7.13/op_host/confusion_transpose_d_tiling.cpp
++++ r05_batch/op_host/confusion_transpose_d_tiling.cpp
+@@ -176,7 +176,7 @@
+                      uint32_t cores, CTDSmall& t)
+ {
+     // Larger unaligned tensors must retain the existing parallel 512B owners.
+-    if (p.axisCount != 3 || p.totalBytes < 16384 || p.totalBytes > 131072 || p.extent[0] < 2 ||
++    if (p.axisCount != 3 || p.totalBytes < 16384 || p.totalBytes > 81920 || p.extent[0] < 2 ||
+         p.extent[0] > cores || p.extent[0] >= 32768 ||
+         (p.runBytes != 2 && p.runBytes != 4 && p.runBytes != 8)) return false;
+     const uint64_t rows = p.extent[2], cols = p.extent[1];
+@@ -214,6 +214,8 @@
+     if (small && SmallGatherHeight(*small, static_cast<uint32_t>(p.extent[p.axisCount - 1]),
+                                    static_cast<uint32_t>(p.extent[p.axisCount - 2]))) return false;
+     // Preserve the established matrix/feature paths where A/B found them faster.
++    if(p.totalBytes>81920&&p.axisCount==3&&p.extent[2]>=16&&p.extent[2]<32&&p.extent[1]>=32&&p.extent[1]<=256&&
++       p.srcStride[0]==p.extent[1]*p.extent[2]*p.runBytes&&p.srcStride[1]==p.runBytes&&p.srcStride[2]==p.extent[1]*p.runBytes)return false;
+     const uint32_t last = p.axisCount - 1;
+     if (p.runBytes >= 128) return false;
+     if (p.totalBytes > 16384 && p.axisCount <= 3 && p.extent[last] >= 32 && p.extent[last - 1] >= 24 &&

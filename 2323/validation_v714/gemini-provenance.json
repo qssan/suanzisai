@@ -1,0 +1,24 @@
+{
+  "report_path_original": "C:\\Users\\LENOVO\\Downloads\\report.md",
+  "report_sha256": "6b71430212960981a4e37ae621792e50fce3145f7845c01e2f12431b293868c8",
+  "original_artifact_directory_present": false,
+  "original_patches_received": true,
+  "reconstruction_script": "rebuild_gemini_report.py",
+  "reconstructed_candidates": [
+    "r01_key1",
+    "r02_key2",
+    "r03_flat",
+    "r04_row",
+    "r05_batch"
+  ],
+  "claimed_gemini_software_test_count": 30545,
+  "claim_independently_verified": false,
+  "independent_reconstruction_software_main_count_each": 18632,
+  "important": "Reports are input evidence, not proof of locally available original candidate source. All r01..r05 results apply only to the independently reconstructed patches.",
+  "original_archive_received_at": "2026-12-12",
+  "original_archive_path": "E:\\gemini\\validation_v714_gemini.zip",
+  "original_archive_sha256": "5a8a313c13aa52213c503918cb52fe666ea74942456e721ae2e9d2abc6b51a14",
+  "original_archive_bytes": 330358,
+  "prior_report_only_state": "At V7.14 development/build time the original candidates were unavailable. Native measurements remain attributed to independent reconstructions.",
+  "original_candidate_validation": "38 paths, LF and declared changed-file hashes independently checked; no original CANN build or native replay this turn."
+}

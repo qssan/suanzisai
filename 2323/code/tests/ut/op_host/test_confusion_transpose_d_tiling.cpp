@@ -108,7 +108,7 @@ TEST(ConfusionTransposeDHost, FragmentedSmallReadUsesRawGather)
     TilingInfo info;
     ASSERT_TRUE(ExecuteTiling(args, info));
     ASSERT_EQ(info.tilingDataSize, sizeof(CTDFlat));
-    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_RAW));
+    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_SEED));
     EXPECT_EQ(info.blockNum, 1U);
     CTDFlat plan{};
     std::memcpy(&plan, info.tilingData.get(), sizeof(plan));
@@ -194,3 +194,15 @@ TEST(ConfusionTransposeDHost, RankChangeNegativeAxesAndInvalidAttributes)
 }
 }  // namespace
 
+
+TEST(ConfusionTransposeDHost, LargeBatchesUseIsolatedAlignmentFallback)
+{
+    Args args("ConfusionTransposeD", {Tensor<Args>({48, 20, 64}, ge::DT_FLOAT16)},
+              {Tensor<Args>({48, 64, 20}, ge::DT_FLOAT16)},
+              Attrs<Args>({0, 2, 1}, {48, 64, 20}, true), nullptr, 48, 196608, 4096);
+    TilingInfo info;
+    ASSERT_TRUE(ExecuteTiling(args, info));
+    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_BATCH_LARGE));
+    EXPECT_EQ(info.tilingDataSize, sizeof(CTDSmall));
+    EXPECT_EQ(info.blockNum, 48U);
+}

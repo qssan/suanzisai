@@ -39,12 +39,12 @@ void Run(const std::vector<uint8_t>& input, const Plan& plan,
 {
     ASSERT_EQ(input.size(), golden.size());
     uint32_t blocks = 1;
-    if constexpr (key == CTD_BATCH) {
+    if constexpr (key == CTD_BATCH || key == CTD_BATCH_LARGE) {
         blocks = plan.ubStride;
         ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
     } else if constexpr (key == CTD_SMALL || key == CTD_SMALL_GATHER) {
         ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
-    } else if constexpr (key == CTD_FLAT || key == CTD_ROW || key == CTD_SEED || key == CTD_BYTE || key == CTD_TINY || key == CTD_RAW) {
+    } else if constexpr (key == CTD_FLAT || key == CTD_ROW || key == CTD_SEED || key == CTD_BYTE) {
         ASSERT_EQ(input.size(), plan.totalBytes);
     } else if constexpr (key == CTD_GRID) {
         ASSERT_EQ(input.size(), plan.plan.totalBytes);
@@ -168,4 +168,3 @@ TEST(ConfusionTransposeDKernel, CompactByteTilesWithTailAndGridFallback)
     Run<CTD_GRID>(gx, CTDGrid{gPlan, gMeta}, gGolden, gActual);
 }
 }  // namespace
-

@@ -1,0 +1,50 @@
+{
+  "cand_01_key1_strided": {
+    "files": 38,
+    "lf_pass": true,
+    "declared_changed_hashes_verified": true,
+    "exact_match_to_reconstruction": false,
+    "differing_files_vs_reconstruction": [
+      "op_kernel/confusion_transpose_d.cpp"
+    ],
+    "original_native_tested": false
+  },
+  "cand_02_key2_compact": {
+    "files": 38,
+    "lf_pass": true,
+    "declared_changed_hashes_verified": true,
+    "exact_match_to_reconstruction": false,
+    "differing_files_vs_reconstruction": [
+      "op_kernel/confusion_transpose_d.h"
+    ],
+    "original_native_tested": false
+  },
+  "cand_03_p0_flat": {
+    "files": 38,
+    "lf_pass": true,
+    "declared_changed_hashes_verified": true,
+    "exact_match_to_reconstruction": true,
+    "differing_files_vs_reconstruction": [],
+    "original_native_tested": false
+  },
+  "cand_04_p0_row": {
+    "files": 38,
+    "lf_pass": true,
+    "declared_changed_hashes_verified": true,
+    "exact_match_to_reconstruction": false,
+    "differing_files_vs_reconstruction": [
+      "op_host/confusion_transpose_d_tiling.cpp"
+    ],
+    "original_native_tested": false
+  },
+  "cand_05_p0_batch": {
+    "files": 38,
+    "lf_pass": true,
+    "declared_changed_hashes_verified": true,
+    "exact_match_to_reconstruction": false,
+    "differing_files_vs_reconstruction": [
+      "op_host/confusion_transpose_d_tiling.cpp"
+    ],
+    "original_native_tested": false
+  }
+}

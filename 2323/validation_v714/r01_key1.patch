@@ -1,0 +1,35 @@
+--- v7.13/op_kernel/confusion_transpose_d.cpp
++++ r01_key1/op_kernel/confusion_transpose_d.cpp
+@@ -311,16 +311,22 @@
+     op.Process();
+ }
+ 
+-__aicore__ inline void DispatchStrided(GM_ADDR x, GM_ADDR y, const ConfusionTransposeDTilingData& p)
+-{
+-    Grid grid{};
+-    if (SelectGrid(p, y, grid)) {
+-        GridTranspose(x, y, p, grid);
+-    } else {
+-        ConfusionTransposeD<CTD_STRIDED, ConfusionTransposeDTilingData> op;
+-        op.Init(x, y, &p);
+-        op.Process();
+-    }
++static __aicore__ __attribute__((noinline)) void RunStridedGrid(
++    GM_ADDR x,GM_ADDR y,const ConfusionTransposeDTilingData& p,const Grid& g)
++{
++    GridTranspose(x,y,p,g);
++}
++static __aicore__ __attribute__((noinline)) void RunStridedFallback(
++    GM_ADDR x,GM_ADDR y,const ConfusionTransposeDTilingData& p)
++{
++    ConfusionTransposeD<CTD_STRIDED,ConfusionTransposeDTilingData> op;
++    op.Init(x,y,&p);op.Process();
++}
++__aicore__ inline void DispatchStrided(GM_ADDR x,GM_ADDR y,const ConfusionTransposeDTilingData& p)
++{
++    Grid g{};
++    if(SelectGrid(p,y,g))RunStridedGrid(x,y,p,g);
++    else RunStridedFallback(x,y,p);
+ }
+ 
+ __aicore__ inline void FlatRowOffsets(TPipe& pipe, LocalTensor<int32_t> index,

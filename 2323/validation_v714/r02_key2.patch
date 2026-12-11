@@ -1,0 +1,65 @@
+--- v7.13/op_kernel/confusion_transpose_d.h
++++ r02_key2/op_kernel/confusion_transpose_d.h
+@@ -59,6 +59,11 @@
+     q.FreeTensor(ready);
+ }
+ 
++template<uint32_t Mode,class Plan>class ConfusionTransposeD;
++template<class Plan>static __aicore__ __attribute__((noinline)) void RunCompactRect(ConfusionTransposeD<CTD_COMPACT,Plan>* op);
++template<class Plan>static __aicore__ __attribute__((noinline)) void RunCompactCopyRange(ConfusionTransposeD<CTD_COMPACT,Plan>* op,uint64_t first,uint64_t stop);
++template<class T,class Plan>static __aicore__ __attribute__((noinline)) void RunCompactRectTail(ConfusionTransposeD<CTD_COMPACT,Plan>* op,uint64_t first,uint64_t bytes);
++
+ template<uint32_t schMode, class Plan = ConfusionTransposeDTilingData>
+ class ConfusionTransposeD {
+ public:
+@@ -106,7 +111,7 @@
+             return;
+         }
+         if constexpr (schMode != CTD_SPANS && schMode != CTD_NLAST) {
+-            if (cols_) { RectRange(); return; }
++            if (cols_) { if constexpr(schMode==CTD_COMPACT)RunCompactRect(this);else RectRange();return; }
+             if (wholeRuns_) {
+                 const uint32_t run = static_cast<uint32_t>(p_->runBytes);
+                 Locate(0);
+@@ -114,9 +119,12 @@
+                 return;
+             }
+         }
+-        CopyRange(begin_, end_);
+-    }
+-
++        if constexpr(schMode==CTD_COMPACT)RunCompactCopyRange(this,begin_,end_);else CopyRange(begin_,end_);
++    }
++
++    __aicore__ inline void ExecRectRange(){RectRange();}
++    __aicore__ inline void ExecCopyRange(uint64_t pos,uint64_t stop){CopyRange(pos,stop);}
++    template<class T>__aicore__ inline void ExecRectTail(uint64_t pos,uint64_t bytes){RectTail<T>(pos,bytes);}
+ private:
+     __aicore__ inline void Locate(uint64_t index)
+     {
+@@ -427,12 +435,12 @@
+             } else {
+                 const uint64_t n = inside ? Minimum(left, rowBytes - inside) : (whole ? whole * rowBytes : left);
+                 if (!IsByteRun(run) && pos % run == 0 && n % run == 0) {
+-                    if constexpr (kPayloadBytes >= 4) RectTail<uint32_t>(pos, n);
+-                    else if (run == 2) RectTail<uint16_t>(pos, n);
+-                    else RectTail<uint32_t>(pos, n);
++                    if constexpr (kPayloadBytes >= 4) {if constexpr(schMode==CTD_COMPACT)RunCompactRectTail<uint32_t>(this,pos,n);else RectTail<uint32_t>(pos,n);}
++                    else if (run == 2) {if constexpr(schMode==CTD_COMPACT)RunCompactRectTail<uint16_t>(this,pos,n);else RectTail<uint16_t>(pos,n);}
++                    else {if constexpr(schMode==CTD_COMPACT)RunCompactRectTail<uint32_t>(this,pos,n);else RectTail<uint32_t>(pos,n);}
+                     indexed = false;
+                 } else {
+-                    CopyRange(pos, pos + n);
++                    if constexpr(schMode==CTD_COMPACT)RunCompactCopyRange(this,pos,pos+n);else CopyRange(pos,pos+n);
+                 }
+                 pos += n;
+             }
+@@ -451,5 +459,8 @@
+     uint32_t copyBytes_ = 0, slots_ = 1, wholeRuns_ = 0;
+     uint32_t cols_ = 0, rectRows_ = 0, rectWidth_ = 0;
+ };
++template<class Plan>static __aicore__ __attribute__((noinline)) void RunCompactRect(ConfusionTransposeD<CTD_COMPACT,Plan>* op){op->ExecRectRange();}
++template<class Plan>static __aicore__ __attribute__((noinline)) void RunCompactCopyRange(ConfusionTransposeD<CTD_COMPACT,Plan>* op,uint64_t first,uint64_t stop){op->ExecCopyRange(first,stop);}
++template<class T,class Plan>static __aicore__ __attribute__((noinline)) void RunCompactRectTail(ConfusionTransposeD<CTD_COMPACT,Plan>* op,uint64_t first,uint64_t bytes){op->template ExecRectTail<T>(first,bytes);}
+ }  // namespace NsConfusionTransposeD
+ #endif

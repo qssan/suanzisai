@@ -1,6 +1,6 @@
 # 2323 ConfusionTransposeD V7.13：裁剪热核与碎片读取微核
 
-2026-12-11，Asia/Shanghai。已应用到 `2323/code/`，真实 CANN 编译及回归通过；CANNJudge **Pending**。仅修改2323及共享优化日志。
+2026-12-11，Asia/Shanghai。已应用到 `2323/code/`，真实 CANN 编译及回归通过；CANNJudge **Pass / 53.06**（用户文字结果；附图为旧V7.11 RE页面）。仅修改2323及共享优化日志。
 
 ## 最终改动
 
@@ -96,7 +96,7 @@ raw目标对齐的前40次均值4.9608→3.6857 µs；512×512对齐前40次8.83
 - [hardware-evidence.tar.xz](hardware-evidence.tar.xz)：520360 B，SHA-256 `14007e1235899aad7beea9e9ce62862f40ff8ca072af7eedc94a3f3b0fa80989`。170个文件及逐文件校验清单，含原始样本、消融数据、构建日志、真实FP32对象、B3检查及脚本，不含SSH凭据。
 - [final-v712.patch](final-v712.patch)、[package.json](package.json)、[local-summary.json](local-summary.json)、[elf-comparison.json](elf-comparison.json)；软件回归及被拒绝候选patch单独保留。远端原始目录 `/workspace/ctd_v713_hw/`。
 
-V7.9/V7.10/V7.12正式ZIP哈希均保持原样。共享Scoreboard保留V7.12 51.50 PASS、V7.9 53.78 PASS；新V7.13为Pending，没有Judge结果或分数提升承诺。
+V7.9/V7.10/V7.12正式ZIP哈希均保持原样。共享Scoreboard保留V7.12 51.50 PASS、V7.9 53.78 PASS；V7.13按用户文字结果记为Pass/53.06，较V7.12增加1.56分，较V7.9低0.72分；未取得V7.13截图、排名或时间戳。
 
 ## 下一轮
 
