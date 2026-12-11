@@ -1,0 +1,46 @@
+[
+  {
+    "dtype": "float32",
+    "identical": true
+  },
+  {
+    "dtype": "bfloat16",
+    "identical": true
+  },
+  {
+    "dtype": "int8",
+    "identical": true
+  },
+  {
+    "dtype": "float16",
+    "identical": true
+  },
+  {
+    "dtype": "int16",
+    "identical": true
+  },
+  {
+    "dtype": "int32",
+    "identical": true
+  },
+  {
+    "dtype": "int64",
+    "identical": true
+  },
+  {
+    "dtype": "uint8",
+    "identical": true
+  },
+  {
+    "dtype": "uint16",
+    "identical": true
+  },
+  {
+    "dtype": "uint32",
+    "identical": true
+  },
+  {
+    "dtype": "uint64",
+    "identical": true
+  }
+]

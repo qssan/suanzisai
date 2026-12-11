@@ -1,0 +1,309 @@
+--- v7.10/code/op_host/confusion_transpose_d_tiling.cpp
++++ v7.11/code/op_host/confusion_transpose_d_tiling.cpp
+@@ -171,6 +171,33 @@
+     return need <= t.tile ? height : 0;
+ }
+ 
++// A batch of independent short matrices can use one bounded Gather per core.
++// CTD_BATCH uses the same 32B ABI; ubStride carries the independent batch count.
++bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
++              const CTDSmall* small, CTDFlat& f);
++
++bool BatchGatherPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
++                     uint32_t cores, const CTDSmall* small, CTDBatch& result)
++{
++    if (p.axisCount != 3 || p.totalBytes < 16384 || p.extent[0] < 2 ||
++        p.extent[0] > cores || p.extent[0] >= 32768 ||
++        (p.runBytes != 2 && p.runBytes != 4 && p.runBytes != 8)) return false;
++    const uint64_t rows = p.extent[2], cols = p.extent[1];
++    const uint64_t batch = rows * cols * p.runBytes;
++    if (rows < 16 || rows >= 32 || cols < 32 || cols > 256 ||
++        batch < 2048 || batch > 16384 || batch % 512 ||
++        p.srcStride[0] != batch || p.srcStride[1] != p.runBytes ||
++        p.srcStride[2] != cols * p.runBytes) return false;
++    if (!FlatPlan(p, ub, small, result.fallback)) return false;
++    auto& t = result.small;
++    const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
++    t.total = static_cast<uint32_t>(batch); t.run = static_cast<uint32_t>(p.runBytes);
++    t.tile = static_cast<uint32_t>(std::min<uint64_t>(ub - reserve, 188U * 1024U));
++    t.groups = 1; t.lines = static_cast<uint16_t>(rows); t.blocks = static_cast<uint16_t>(cols);
++    t.ubStride = static_cast<uint16_t>(p.extent[0]);
++    return SmallGatherHeight(t, static_cast<uint32_t>(rows), static_cast<uint32_t>(cols)) != 0;
++}
++
+ // Keep the established matrix kernel and dense-feature DMA paths unchanged.
+ // Flat Gather runs on its own dedicated key so its buffers and registers cannot
+ // enlarge CTD_SMALL, CTD_COMPACT, or CTD_STRIDED specializations.
+@@ -183,7 +210,7 @@
+                                    static_cast<uint32_t>(p.extent[p.axisCount - 2]))) return false;
+     // Preserve the established matrix/feature paths where A/B found them faster.
+     const uint32_t last = p.axisCount - 1;
+-    if (p.runBytes >= 64) return false;
++    if (p.runBytes >= 128) return false;
+     if (p.totalBytes > 16384 && p.axisCount <= 3 && p.extent[last] >= 32 && p.extent[last - 1] >= 24 &&
+         p.srcStride[last - 1] == p.runBytes &&
+         p.srcStride[last] == p.extent[last - 1] * p.runBytes) return false;
+@@ -216,9 +243,18 @@
+     }
+     const uint64_t row = p.extent[last] * p.runBytes;
+     const uint64_t out = p.totalBytes / row * ((row + 31) / 32 * 32);
+-    if (words > 1024 && row >= 32 && input + out + out / word * 4 <= available && p.totalBytes / row <= 4095) {
++    uint64_t rowSeed = p.runBytes / word;
++    while (rowSeed % 8) rowSeed *= 2;
++    const uint64_t validRow = row / word, rowGroups = validRow / rowSeed;
++    const uint64_t scalarEntries = (rowGroups > 1 ? rowSeed + validRow % rowSeed : validRow) +
++                                  ((row + 31) / 32 * 32 - row) / word;
++    const bool cheapRow = row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
++    if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= 192) &&
++        input + out + out / word * 4 <= available && p.totalBytes / row <= 4095) {
+         f.kind = 1; f.tileWords = static_cast<uint32_t>(out / word); return true;
+     }
++    // Wider feature runs may use cheap integer LUTs, never vector quotient Gather.
++    if (p.runBytes >= 64) return false;
+     const uint64_t chunk = std::min<uint64_t>(words, 1024);
+     const uint64_t scratch = 3 * ((chunk * 4 + 31) / 32 * 32);
+     if (available <= input + scratch + 2 * kAlign) return false;
+@@ -399,7 +435,12 @@
+     CTDSmall small{};
+     const bool useSmall = SmallPlan(plan, ub, small);
+     CTDFlat flat{};
+-    if (FlatPlan(plan, ub, useSmall ? &small : nullptr, flat)) {
++    CTDBatch batch{};
++    if (BatchGatherPlan(plan, ub, cores, useSmall ? &small : nullptr, batch)) {
++        context->SetBlockDim(batch.small.ubStride);
++        if (!Store(context, batch)) return ge::GRAPH_FAILED;
++        context->SetTilingKey(GET_TPL_TILING_KEY(CTD_BATCH));
++    } else if (FlatPlan(plan, ub, useSmall ? &small : nullptr, flat)) {
+         context->SetBlockDim(1);
+         if (!Store(context, flat)) return ge::GRAPH_FAILED;
+         context->SetTilingKey(flat.kind == 2 ? GET_TPL_TILING_KEY(CTD_SEED) :
+--- v7.10/code/op_kernel/confusion_transpose_d.cpp
++++ v7.11/code/op_kernel/confusion_transpose_d.cpp
+@@ -521,6 +521,37 @@
+     DataCopyPad(dst, b, DataCopyExtParams{1, total, 0, 0, 0});
+     output.FreeTensor(b); input.FreeTensor(a);
+ }
++__aicore__ inline void BatchGather(GM_ADDR x, GM_ADDR y, const CTDBatch& metadata)
++{
++    const auto& p = metadata.small;
++    const uint32_t batches = p.ubStride, id = GetBlockIdx();
++    const uint32_t rows = p.lines, cols = p.blocks;
++    const uint32_t height = SmallGatherAlignedRows(p.run, rows);
++    if ((reinterpret_cast<uint64_t>(y) & 511U) == 0U) {
++        const uint64_t offset = uint64_t(id) * p.total;
++        SmallGather(x + offset, y + offset, p, rows, cols, height);
++        return;
++    }
++    if (id) return;
++    const auto& fallback = metadata.fallback;
++    if (fallback.kind == 2) { FlatSeedGather(x, y, fallback); return; }
++    if (fallback.kind == 1) { FlatRowGather(x, y, fallback); return; }
++    if (fallback.tileWords * fallback.wordBytes >= fallback.totalBytes) {
++        FlatGather(x, y, fallback); return;
++    }
++    // Unaligned output stays on core0. Group as many matrices as the full UB
++    // and output descriptor budget allow, rather than serializing one at a time.
++    const uint32_t outBytes = height * cols * p.run, word = WordBytes(p.run);
++    const uint32_t perBatch = Align32(p.total) + Align32(outBytes) + Align32(outBytes / word * 4);
++    const uint32_t groupLimit = static_cast<uint32_t>(Minimum(p.tile / perBatch, 4095U / cols));
++    for (uint32_t batch = 0; batch < batches; batch += groupLimit) {
++        CTDSmall group = p;
++        group.groups = static_cast<uint16_t>(Minimum(groupLimit, batches - batch));
++        group.total = p.total * group.groups;
++        const uint64_t offset = uint64_t(batch) * p.total;
++        SmallGather(x + offset, y + offset, group, rows, cols, height);
++    }
++}
+ }  // namespace NsConfusionTransposeD
+ 
+ template<uint32_t schMode>
+@@ -535,6 +566,7 @@
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 8", CTDFlat);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 9", CTDFlat);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 10", CTDFlat);
++    REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 11", CTDBatch);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 7", CTDCompact);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 6", CTDGrid);
+     if constexpr (schMode == CTD_SMALL) {
+@@ -551,6 +583,9 @@
+         const uint32_t rows = data.srcGap ? data.blocks : data.lines;
+         const uint32_t cols = data.srcGap ? data.lines : data.blocks;
+         SmallGather(x, y, data, rows, cols, SmallGatherAlignedRows(data.run, rows));
++    } else if constexpr (schMode == CTD_BATCH) {
++        GET_TILING_DATA_WITH_STRUCT(CTDBatch, data, tiling);
++        BatchGather(x, y, data);
+     } else if constexpr (schMode == CTD_ROW) {
+         GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling); FlatRowGather(x,y,data);
+     } else if constexpr (schMode == CTD_SEED) {
+--- v7.10/code/op_kernel/confusion_transpose_d_tiling_data.h
++++ v7.11/code/op_kernel/confusion_transpose_d_tiling_data.h
+@@ -25,7 +25,8 @@
+ // Single-core DMA schedule for a complete small tensor. GM steps use bytes.
+ struct CTDSmall {
+     uint32_t total, tile, run, srcGap, srcLine, ubLine;
+-    uint16_t groups, lines, blocks, ubStride; // ubStride is the gap in 32-byte blocks.
++    // DMA: ubStride is a 32B-block gap; CTD_BATCH: independent batch count.
++    uint16_t groups, lines, blocks, ubStride;
+ };
+ static_assert(sizeof(CTDCompact) == 64 && sizeof(CTDSmall) == 32, "Host/kernel short tiling ABI");
+ 
+@@ -48,6 +49,12 @@
+     uint32_t extent[16], srcStride[16];
+ };
+ static_assert(sizeof(CTDFlat) == 296, "Host/kernel dense Gather ABI");
++
++struct CTDBatch {
++    CTDSmall small;
++    CTDFlat fallback;
++};
++static_assert(sizeof(CTDBatch) == 328, "Host/kernel independent batch ABI");
+ 
+ #endif
+ 
+--- v7.10/code/op_kernel/confusion_transpose_d_tiling_key.h
++++ v7.11/code/op_kernel/confusion_transpose_d_tiling_key.h
+@@ -13,14 +13,15 @@
+ #define CTD_ROW 8
+ #define CTD_SEED 9
+ #define CTD_BYTE 10
++#define CTD_BATCH 11
+ ASCENDC_TPL_ARGS_DECL(ConfusionTransposeD,
+     ASCENDC_TPL_UINT_DECL(schMode, 4, ASCENDC_TPL_UI_LIST,
+         CTD_SPANS, CTD_STRIDED, CTD_COMPACT, CTD_SMALL,
+-        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE));
++        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH));
+ ASCENDC_TPL_SEL(ASCENDC_TPL_ARGS_SEL(
+     ASCENDC_TPL_KERNEL_TYPE_SEL(ASCENDC_TPL_AIV_ONLY),
+     ASCENDC_TPL_UINT_SEL(schMode, ASCENDC_TPL_UI_LIST,
+         CTD_SPANS, CTD_STRIDED, CTD_COMPACT, CTD_SMALL,
+-        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE)));
++        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH)));
+ #endif
+ 
+--- v7.10/code/tests/ut/op_host/test_confusion_transpose_d_tiling.cpp
++++ v7.11/code/tests/ut/op_host/test_confusion_transpose_d_tiling.cpp
+@@ -30,7 +30,7 @@
+                 Attrs<Args>({0, 2, 1, 3}, {2, 4, 3, 5}, first), nullptr, 64, 262144, 4096);
+ }
+ 
+-TEST(ConfusionTransposeDHost, PublicTilingRoutesToIsolatedFlat)
++TEST(ConfusionTransposeDHost, PublicTilingRoutesToIntegerRow)
+ {
+     for (const bool first : {true, false}) {
+         const auto output = first ? Tensor<Args>({2, 4, 3, 5}) : Tensor<Args>({2, 3, 4, 5});
+@@ -39,12 +39,13 @@
+         ASSERT_EQ(info.tilingDataSize, sizeof(CTDFlat));
+         CTDFlat plan{};
+         std::memcpy(&plan, info.tilingData.get(), sizeof(plan));
+-        EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_FLAT));
++        EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_ROW));
+         EXPECT_EQ(info.workspaceSizes, std::vector<int64_t>({0}));
+         EXPECT_EQ(info.blockNum, 1U);
+         EXPECT_EQ(plan.totalBytes, 480U);
+         EXPECT_EQ(plan.wordBytes, 4U);
+-        EXPECT_EQ(plan.axisCount, 3U);
++        EXPECT_EQ(plan.rank, 3U);
++        EXPECT_EQ(plan.kind, 1U);
+     }
+ }
+ 
+@@ -124,6 +125,42 @@
+     EXPECT_EQ(plan.rank, 2U);
+ }
+ 
++TEST(ConfusionTransposeDHost, WideFeatureOnlyUsesIntegerGather)
++{
++    Args args("ConfusionTransposeD", {Tensor<Args>({2, 7, 11, 80}, ge::DT_UINT8)},
++              {Tensor<Args>({2, 11, 7, 80}, ge::DT_UINT8)},
++              Attrs<Args>({0, 2, 1, 3}, {2, 11, 7, 80}, true), nullptr, 32, 196608, 4096);
++    TilingInfo info;
++    ASSERT_TRUE(ExecuteTiling(args, info));
++    ASSERT_EQ(info.tilingDataSize, sizeof(CTDFlat));
++    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_ROW));
++    CTDFlat plan{};
++    std::memcpy(&plan, info.tilingData.get(), sizeof(plan));
++    EXPECT_EQ(plan.kind, 1U);
++    EXPECT_EQ(plan.runBytes, 80U);
++    Args large("ConfusionTransposeD", {Tensor<Args>({2, 7, 11, 100})},
++               {Tensor<Args>({2, 11, 7, 100})},
++               Attrs<Args>({0, 2, 1, 3}, {2, 11, 7, 100}, true), nullptr, 32, 196608, 4096);
++    ASSERT_TRUE(ExecuteTiling(large, info));
++    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_COMPACT));
++}
++
++TEST(ConfusionTransposeDHost, IndependentShortBatchesUseSeparateCores)
++{
++    Args args("ConfusionTransposeD", {Tensor<Args>({7, 20, 64})}, {Tensor<Args>({7, 64, 20})},
++              Attrs<Args>({0, 2, 1}, {7, 64, 20}, true), nullptr, 32, 196608, 4096);
++    TilingInfo info;
++    ASSERT_TRUE(ExecuteTiling(args, info));
++    ASSERT_EQ(info.tilingDataSize, sizeof(CTDBatch));
++    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_BATCH));
++    EXPECT_EQ(info.blockNum, 7U);
++    CTDBatch plan{};
++    std::memcpy(&plan, info.tilingData.get(), sizeof(plan));
++    EXPECT_EQ(plan.small.total, 5120U);
++    EXPECT_EQ(plan.small.ubStride, 7U);
++    EXPECT_EQ(plan.fallback.totalBytes, 35840U);
++}
++
+ TEST(ConfusionTransposeDHost, RankChangeNegativeAxesAndInvalidAttributes)
+ {
+     Infer first("ConfusionTransposeD", {Tensor<Infer>({2, 3, 4})}, {Tensor<Infer>({4, 6})},
+--- v7.10/code/tests/ut/op_kernel/test_confusion_transpose_d.cpp
++++ v7.11/code/tests/ut/op_kernel/test_confusion_transpose_d.cpp
+@@ -39,8 +39,11 @@
+ {
+     ASSERT_EQ(input.size(), golden.size());
+     uint32_t blocks = 1;
+-    if constexpr (key == CTD_SMALL || key == CTD_SMALL_GATHER) {
+-        ASSERT_EQ(input.size(), plan.total);
++    if constexpr (key == CTD_BATCH) {
++        blocks = plan.small.ubStride;
++        ASSERT_EQ(input.size(), uint64_t(plan.small.total) * blocks);
++    } else if constexpr (key == CTD_SMALL || key == CTD_SMALL_GATHER) {
++        ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
+     } else if constexpr (key == CTD_FLAT || key == CTD_ROW || key == CTD_SEED || key == CTD_BYTE) {
+         ASSERT_EQ(input.size(), plan.totalBytes);
+     } else if constexpr (key == CTD_GRID) {
+@@ -76,6 +79,12 @@
+     Run<CTD_STRIDED>(x, plan, golden, actual);
+     const CTDFlat flat{480, 4, 3, 120, {60, -220, 160}, {1.0f/5, 1.0f/15, 1.0f/60}};
+     Run<CTD_FLAT>(x, flat, golden, actual);
++    CTDFlat row{};
++    row.totalBytes = 480; row.wordBytes = 4; row.tileWords = 128;
++    row.kind = 1; row.rank = 3; row.runBytes = 20;
++    row.extent[0] = 2; row.extent[1] = 4; row.extent[2] = 3;
++    row.srcStride[0] = 240; row.srcStride[1] = 20; row.srcStride[2] = 80;
++    Run<CTD_ROW>(x, row, golden, actual);
+     const CTDSmall small{480, 768, 20, 0, 80, 32, 2, 3, 4, 2};
+     Run<CTD_SMALL>(x, small, golden, actual);
+     std::ofstream file(root + "/output/y.bin", std::ios::binary);
+@@ -95,6 +104,27 @@
+     const ConfusionTransposeDTilingData plan{x.size(), 1, 2, 1024, 3, 32, {cols, rows}, {1, cols}};
+     Run<CTD_SPANS>(x, plan, golden, actual);
+     Run<CTD_STRIDED>(x, plan, golden, actual);
++}
++
++TEST(ConfusionTransposeDKernel, BatchedSmallGatherUnalignedOwnershipFallback)
++{
++    constexpr uint32_t batches = 7, rows = 20, cols = 64, word = 4;
++    std::vector<uint8_t> x(batches * rows * cols * word), golden(x.size()), actual;
++    for (uint32_t i = 0; i < x.size(); ++i) x[i] = static_cast<uint8_t>(i * 73 + i / 256);
++    for (uint32_t b = 0; b < batches; ++b)
++        for (uint32_t r = 0; r < rows; ++r)
++            for (uint32_t c = 0; c < cols; ++c)
++                std::memcpy(golden.data() + ((b * cols + c) * rows + r) * word,
++                            x.data() + ((b * rows + r) * cols + c) * word, word);
++    CTDBatch plan{};
++    plan.small = CTDSmall{rows * cols * word, 188 * 1024, word, 0, 0, 0,
++                          1, rows, cols, batches};
++    plan.fallback.totalBytes = x.size(); plan.fallback.wordBytes = word;
++    plan.fallback.kind = 1; plan.fallback.rank = 3; plan.fallback.runBytes = word;
++    plan.fallback.extent[0] = batches; plan.fallback.extent[1] = cols; plan.fallback.extent[2] = rows;
++    plan.fallback.srcStride[0] = rows * cols * word;
++    plan.fallback.srcStride[1] = word; plan.fallback.srcStride[2] = cols * word;
++    Run<CTD_BATCH>(x, plan, golden, actual);
+ }
+ 
+ TEST(ConfusionTransposeDKernel, ByteGatherPreservesEveryPayloadValue)

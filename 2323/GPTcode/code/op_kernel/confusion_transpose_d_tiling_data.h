@@ -25,7 +25,8 @@ struct CTDCompact {
 // Single-core DMA schedule for a complete small tensor. GM steps use bytes.
 struct CTDSmall {
     uint32_t total, tile, run, srcGap, srcLine, ubLine;
-    uint16_t groups, lines, blocks, ubStride; // ubStride is the gap in 32-byte blocks.
+    // DMA: ubStride is a 32B-block gap; CTD_BATCH: independent batch count.
+    uint16_t groups, lines, blocks, ubStride;
 };
 static_assert(sizeof(CTDCompact) == 64 && sizeof(CTDSmall) == 32, "Host/kernel short tiling ABI");
 
@@ -48,6 +49,12 @@ struct CTDFlat {
     uint32_t extent[16], srcStride[16];
 };
 static_assert(sizeof(CTDFlat) == 296, "Host/kernel dense Gather ABI");
+
+struct CTDBatch {
+    CTDSmall small;
+    CTDFlat fallback;
+};
+static_assert(sizeof(CTDBatch) == 328, "Host/kernel independent batch ABI");
 
 #endif
 

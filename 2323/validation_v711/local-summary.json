@@ -1,0 +1,10 @@
+{
+  "compiler": "g++ -O3 -std=c++17",
+  "passed": 18632,
+  "previous_cases": 13988,
+  "new_row_cases": 2244,
+  "new_batch_cases": 2400,
+  "quotient_checks": 1310720,
+  "max_ub_bytes": 192512,
+  "max_dma_blocks": 4095
+}

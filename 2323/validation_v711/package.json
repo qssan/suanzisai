@@ -1,0 +1,20 @@
+{
+  "bytes": 55781,
+  "sha256": "e448413b3cf46bd7a6f182cd84aec4c1b8da601a8841f0f5602ae494078be16c",
+  "entries": 38,
+  "source_38_sha256": "0ebcc84bba259a81462f20bb4d6c6588726dc43a4708e867c086c13b96b2f015",
+  "manifest_hash_format": "SHA256 of UTF-8 compact sorted JSON mapping relative path to file SHA256",
+  "changed_files": [
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "op_kernel/confusion_transpose_d.cpp",
+    "op_kernel/confusion_transpose_d_tiling_data.h",
+    "op_kernel/confusion_transpose_d_tiling_key.h",
+    "tests/ut/op_host/test_confusion_transpose_d_tiling.cpp",
+    "tests/ut/op_kernel/test_confusion_transpose_d.cpp"
+  ],
+  "native_case_executions": 3817,
+  "local_cases": 18632,
+  "hardware": "Ascend 910B4",
+  "geomean_vs_v710": 1.0518444653601826,
+  "geomean_vs_v79": 1.3592128371229217
+}
