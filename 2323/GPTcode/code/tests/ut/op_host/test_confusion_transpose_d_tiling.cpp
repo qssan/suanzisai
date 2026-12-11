@@ -107,6 +107,23 @@ TEST(ConfusionTransposeDHost, RejectsWrongOutputAndWrongType)
     EXPECT_FALSE(ExecuteTiling(Public(true, Tensor<Args>({2, 4, 3, 5}, ge::DT_INT32)), info));
 }
 
+TEST(ConfusionTransposeDHost, OddByteMatrixUsesIsolatedCastGather)
+{
+    Args args("ConfusionTransposeD", {Tensor<Args>({13, 65}, ge::DT_UINT8)},
+              {Tensor<Args>({65, 13}, ge::DT_UINT8)},
+              Attrs<Args>({1, 0}, {65, 13}, true), nullptr, 32, 196608, 4096);
+    TilingInfo info;
+    ASSERT_TRUE(ExecuteTiling(args, info));
+    ASSERT_EQ(info.tilingDataSize, sizeof(CTDFlat));
+    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_BYTE));
+    EXPECT_EQ(info.blockNum, 1U);
+    CTDFlat plan{};
+    std::memcpy(&plan, info.tilingData.get(), sizeof(plan));
+    EXPECT_EQ(plan.totalBytes, 845U);
+    EXPECT_EQ(plan.wordBytes, 1U);
+    EXPECT_EQ(plan.rank, 2U);
+}
+
 TEST(ConfusionTransposeDHost, RankChangeNegativeAxesAndInvalidAttributes)
 {
     Infer first("ConfusionTransposeD", {Tensor<Infer>({2, 3, 4})}, {Tensor<Infer>({4, 6})},

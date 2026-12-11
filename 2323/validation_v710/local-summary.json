@@ -1,0 +1,15 @@
+{
+  "compiler": "g++ -O3 -std=c++17",
+  "passed": 13988,
+  "baseline_cases": 11560,
+  "new_byte_cases": 2428,
+  "byte_key_cases": 2458,
+  "quotient_checks": 1310720,
+  "max_ub_bytes": 192512,
+  "max_dma_blocks": 4095,
+  "stages": {
+    "byte": 13988,
+    "rect_whole_rows": 13988,
+    "rect_dense_tail": 13988
+  }
+}

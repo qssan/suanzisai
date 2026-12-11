@@ -236,7 +236,7 @@ private:
         const uint64_t whole = Minimum(p_->extent[d - 1], end_ / row - firstFull);
         const uint32_t word = run == 2 ? 2 : 4, budget = slots_ * copyBytes_;
         for (uint32_t w = 128; w >= 32; w /= 2) {
-            const uint32_t minCols = w == 32 ? 4U : static_cast<uint32_t>(3 * w / (4 * run));
+            const uint32_t minCols = w == 32 ? 1U : static_cast<uint32_t>(3 * w / (4 * run));
             if (whole < minCols) continue;
             for (uint32_t h = 128; h >= 32; h /= 2) {
                 const uint32_t size = h * w;
@@ -342,6 +342,49 @@ private:
         }
     }
 
+    // A partial output row otherwise drains one tiny GM segment per element.
+    // Reuse the already-budgeted Rect queues/LUT and write dense bounded chunks.
+    template<class T>
+    __aicore__ inline void RectTail(uint64_t pos, uint64_t bytes)
+    {
+        const uint32_t d = p_->axisCount - 1;
+        const uint32_t run = static_cast<uint32_t>(p_->runBytes), lanes = run / sizeof(T);
+        const uint32_t limit = rectRows_ * rectWidth_ / 32;
+        const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
+        // The same LUT is also used by Band. Finish its vector reads before
+        // scalar stores, build this stride-32 table once, then reuse every chunk.
+        const auto vs = pipe_.FetchEventID(HardEvent::V_S);
+        SetFlag<HardEvent::V_S>(vs); WaitFlag<HardEvent::V_S>(vs);
+        auto index = index_.Get<int32_t>();
+        const uint32_t tableEntries = limit * lanes;
+        for (uint32_t i = 0; i < 8; ++i)
+            index.SetValue(i, static_cast<int32_t>(i / lanes * 32 + i % lanes * sizeof(T)));
+        const auto sv = pipe_.FetchEventID(HardEvent::S_V);
+        SetFlag<HardEvent::S_V>(sv); WaitFlag<HardEvent::S_V>(sv);
+        for (uint32_t count = 8; count < tableEntries; count *= 2) {
+            const uint32_t more = static_cast<uint32_t>(Minimum(count, tableEntries - count));
+            Adds(index[count], index, static_cast<int32_t>(count / lanes * 32), more);
+            PipeBarrier<PIPE_V>();
+        }
+        Locate(pos / run);
+        while (bytes) {
+            const uint32_t n = static_cast<uint32_t>(Minimum(bytes / run, limit));
+            auto a = in_.AllocTensor<uint8_t>();
+            DataCopyPad(a, x_[src_], DataCopyExtParams{static_cast<uint16_t>(n), run,
+                static_cast<uint32_t>(p_->srcStride[d] - run), 0, 0}, pad);
+            in_.EnQue(a); a = in_.DeQue<uint8_t>();
+            auto b = out_.AllocTensor<uint8_t>();
+            Gather(b.template ReinterpretCast<T>(), a.template ReinterpretCast<T>(),
+                   index_.Get<uint32_t>(), 0, n * lanes);
+            out_.EnQue(b); in_.FreeTensor(a); b = out_.DeQue<uint8_t>();
+            DataCopyPad(y_[pos], b, DataCopyExtParams{1, n * run, 0, 0, 0});
+            out_.FreeTensor(b);
+            pos += n * run; bytes -= n * run;
+            Advance(d, n);
+        }
+        SetFlag<HardEvent::V_S>(vs); WaitFlag<HardEvent::V_S>(vs);
+    }
+
     __aicore__ inline void RectRange()
     {
         const uint32_t d = p_->axisCount - 1;
@@ -352,7 +395,7 @@ private:
             const uint64_t left = end_ - pos, inside = pos % rowBytes;
             const uint64_t col = (pos / rowBytes) % p_->extent[d - 1];
             const uint64_t whole = Minimum(left / rowBytes, p_->extent[d - 1] - col);
-            if (!inside && whole >= 4) {
+            if (!inside && whole >= 1) {
                 const uint32_t cols = static_cast<uint32_t>(Minimum(whole, cols_));
                 if (run != 1 && !indexed) { BuildIndex(); indexed = true; }
                 Locate(pos / run);
@@ -362,7 +405,13 @@ private:
                 pos += cols * rowBytes;
             } else {
                 const uint64_t n = inside ? Minimum(left, rowBytes - inside) : (whole ? whole * rowBytes : left);
-                CopyRange(pos, pos + n);
+                if (run != 1 && pos % run == 0 && n % run == 0) {
+                    if (run == 2) RectTail<uint16_t>(pos, n);
+                    else RectTail<uint32_t>(pos, n);
+                    indexed = false;
+                } else {
+                    CopyRange(pos, pos + n);
+                }
                 pos += n;
             }
         }

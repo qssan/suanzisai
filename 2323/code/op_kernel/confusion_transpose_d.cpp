@@ -444,6 +444,83 @@ __aicore__ inline void FlatGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
     }
     input.FreeTensor(a);
 }
+// uint8 payload -> exact half integers -> 16-bit Gather -> original bytes.
+// This specialization never performs floating-point arithmetic on payloads.
+__aicore__ inline void ByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
+{
+    if (GetBlockIdx()) return;
+    const uint32_t total = p.totalBytes;
+    const uint32_t scratchWords = static_cast<uint32_t>(Minimum(total, 1024));
+    TPipe pipe;
+    TQue<QuePosition::VECIN, 1> input;
+    TQue<QuePosition::VECOUT, 1> output;
+    TBuf<TPosition::VECCALC> widened, gathered, table, position, quotient, integer;
+    pipe.InitBuffer(input, 1, Align32(total));
+    pipe.InitBuffer(output, 1, Align32(total));
+    pipe.InitBuffer(widened, Align32(total * 2));
+    pipe.InitBuffer(gathered, Align32(total * 2));
+    pipe.InitBuffer(table, Align32(total * 4));
+    if (p.kind != 2) {
+        pipe.InitBuffer(position, Align32(scratchWords * 4));
+        pipe.InitBuffer(quotient, Align32(scratchWords * 4));
+        pipe.InitBuffer(integer, Align32(scratchWords * 4));
+    }
+    GlobalTensor<uint8_t> src, dst;
+    src.SetGlobalBuffer(x, total); dst.SetGlobalBuffer(y, total);
+    auto a = input.AllocTensor<uint8_t>();
+    DataCopyPad(a, src, DataCopyExtParams{1, total, 0, 0, 0},
+                DataCopyPadExtParams<uint8_t>{false, 0, 0, 0});
+    input.EnQue(a); a = input.DeQue<uint8_t>();
+    auto wide = widened.Get<half>();
+    Cast(wide, a, RoundMode::CAST_NONE, total);
+    PipeBarrier<PIPE_V>();
+    auto index = table.Get<int32_t>();
+    if (p.kind == 2) {
+        for (uint32_t i = 0; i < p.seedWords; ++i) {
+            uint32_t linear = i / p.runBytes, offset = i % p.runBytes;
+            for (uint32_t d = p.rank; d && linear; --d) {
+                offset += (linear % p.extent[d - 1]) * p.srcStride[d - 1];
+                linear /= p.extent[d - 1];
+            }
+            index.SetValue(i, static_cast<int32_t>(2 * offset));
+        }
+        const auto event = pipe.FetchEventID(HardEvent::S_V);
+        SetFlag<HardEvent::S_V>(event); WaitFlag<HardEvent::S_V>(event);
+        uint32_t entries = p.seedWords;
+        if (p.seedAxis < p.rank) {
+            const uint32_t n = p.extent[p.seedAxis] / p.seedGroup;
+            RepeatOffsets(index, entries, n, 2 * p.seedGroup * p.srcStride[p.seedAxis]);
+            entries *= n;
+        }
+        for (uint32_t d = p.seedAxis; d > 0; --d) {
+            RepeatOffsets(index, entries, p.extent[d - 1], 2 * p.srcStride[d - 1]);
+            entries *= p.extent[d - 1];
+        }
+    } else {
+        auto pos = position.Get<float>(), q = quotient.Get<float>();
+        auto iq = integer.Get<int32_t>();
+        for (uint32_t start = 0; start < total; start += scratchWords) {
+            const uint32_t n = static_cast<uint32_t>(Minimum(scratchWords, total - start));
+            CreateVecIndex(index[start], static_cast<int32_t>(start), n);
+            CreateVecIndex(pos, static_cast<float>(static_cast<int32_t>(start)) + 0.5f, n);
+            PipeBarrier<PIPE_V>();
+            Muls(index[start], index[start], 2, n); PipeBarrier<PIPE_V>();
+            for (uint32_t d = 0; d < p.axisCount; ++d) {
+                Muls(q, pos, p.inverse[d], n); PipeBarrier<PIPE_V>();
+                Cast(iq, q, RoundMode::CAST_FLOOR, n); PipeBarrier<PIPE_V>();
+                Muls(iq, iq, p.coefficient[d], n); PipeBarrier<PIPE_V>();
+                Add(index[start], index[start], iq, n); PipeBarrier<PIPE_V>();
+            }
+        }
+    }
+    Reorder(gathered.Get<uint8_t>(), widened.Get<uint8_t>(), table.Get<uint32_t>(), 2, total * 2);
+    PipeBarrier<PIPE_V>();
+    auto b = output.AllocTensor<uint8_t>();
+    Cast(b, gathered.Get<half>(), RoundMode::CAST_NONE, total);
+    output.EnQue(b); b = output.DeQue<uint8_t>();
+    DataCopyPad(dst, b, DataCopyExtParams{1, total, 0, 0, 0});
+    output.FreeTensor(b); input.FreeTensor(a);
+}
 }  // namespace NsConfusionTransposeD
 
 template<uint32_t schMode>
@@ -457,6 +534,7 @@ __global__ __aicore__ void confusion_transpose_d(GM_ADDR x, GM_ADDR y, GM_ADDR w
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 5", CTDFlat);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 8", CTDFlat);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 9", CTDFlat);
+    REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 10", CTDFlat);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 7", CTDCompact);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 6", CTDGrid);
     if constexpr (schMode == CTD_SMALL) {
@@ -480,6 +558,9 @@ __global__ __aicore__ void confusion_transpose_d(GM_ADDR x, GM_ADDR y, GM_ADDR w
     } else if constexpr (schMode == CTD_FLAT) {
         GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling);
         FlatGather(x, y, data);
+    } else if constexpr (schMode == CTD_BYTE) {
+        GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling);
+        ByteGather(x, y, data);
     } else if constexpr (schMode == CTD_GRID) {
         GET_TILING_DATA_WITH_STRUCT(CTDGrid, data, tiling);
         if (data.plan.blockCount > 1 && (reinterpret_cast<uint64_t>(y) & 511U) != 0U) {

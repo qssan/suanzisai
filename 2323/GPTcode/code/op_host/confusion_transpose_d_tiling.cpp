@@ -243,6 +243,60 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
     return true;
 }
 
+// Byte payloads widen losslessly to half so the existing 16-bit Gather can
+// reorder odd feature widths. Keep proven-fast byte DMA/Rect shapes unchanged.
+bool BytePlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
+              const CTDSmall* small, CTDFlat& f)
+{
+    if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 128 || p.totalBytes > 16384 ||
+        p.runBytes >= 32 || !(p.runBytes & 1U)) return false;
+    if (small && uint64_t(small->groups) * small->lines <= 4) return false;
+    const uint32_t last = p.axisCount - 1;
+    if (p.runBytes == 1 && p.axisCount <= 3 && p.extent[last] >= 16 &&
+        p.extent[last - 1] >= 32 && p.srcStride[last - 1] == 1 &&
+        p.srcStride[last] == p.extent[last - 1]) return false;
+    const uint64_t total = p.totalBytes;
+    const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
+    const uint64_t available = std::min<uint64_t>(ub - reserve, 188U * 1024U);
+    const uint64_t bytes = (total + 31) / 32 * 32;
+    const uint64_t halfBytes = (total * 2 + 31) / 32 * 32;
+    const uint64_t lutBytes = (total * 4 + 31) / 32 * 32;
+    const uint64_t buffers = 2 * bytes + 2 * halfBytes + lutBytes;
+    uint64_t seed = p.runBytes;
+    uint32_t axis = p.axisCount, group = 1;
+    while (seed % 8 && axis) {
+        --axis;
+        const uint32_t need = 8 / static_cast<uint32_t>(seed & (0U - seed));
+        group = p.extent[axis] % need == 0 ? need : static_cast<uint32_t>(p.extent[axis]);
+        seed *= group;
+    }
+    const bool useSeed = seed % 8 == 0 && seed <= 64;
+    const uint64_t scratch = useSeed ? 0 : 3 * ((std::min<uint64_t>(total, 1024) * 4 + 31) / 32 * 32);
+    if (buffers + scratch > available) return false;
+    f.totalBytes = static_cast<uint32_t>(total); f.wordBytes = 1;
+    f.tileWords = static_cast<uint32_t>(total); f.rank = p.axisCount;
+    f.runBytes = static_cast<uint32_t>(p.runBytes); f.kind = useSeed ? 2 : 0;
+    f.seedWords = useSeed ? static_cast<uint32_t>(seed) : 0;
+    f.seedAxis = axis; f.seedGroup = group;
+    for (uint32_t d = 0; d < p.axisCount; ++d) {
+        f.extent[d] = static_cast<uint32_t>(p.extent[d]);
+        f.srcStride[d] = static_cast<uint32_t>(p.srcStride[d]);
+    }
+    uint64_t divisor = p.runBytes, previous = p.runBytes;
+    for (uint32_t d = p.axisCount; d > 0; --d) {
+        const int64_t coefficient = 2 * (static_cast<int64_t>(p.srcStride[d - 1]) -
+                                         static_cast<int64_t>(previous));
+        if (coefficient) {
+            f.coefficient[f.axisCount] = static_cast<int32_t>(coefficient);
+            f.inverse[f.axisCount] = 1.0f / static_cast<float>(divisor);
+            ++f.axisCount;
+        }
+        divisor *= p.extent[d - 1];
+        previous = p.extent[d - 1] * p.srcStride[d - 1];
+    }
+    return true;
+}
+
 // Exact host-side port of v7.8 SelectGrid for CTDCompact (axisCount <= 4, <= 4GB).
 // Runtime y % 512 ownership check remains on device in CTD_GRID.
 bool SelectGridHost(const CTDCompact& p, CTDGridMeta& g)
@@ -350,6 +404,10 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
         if (!Store(context, flat)) return ge::GRAPH_FAILED;
         context->SetTilingKey(flat.kind == 2 ? GET_TPL_TILING_KEY(CTD_SEED) :
                               flat.kind == 1 ? GET_TPL_TILING_KEY(CTD_ROW) : GET_TPL_TILING_KEY(CTD_FLAT));
+    } else if (BytePlan(plan, ub, useSmall ? &small : nullptr, flat)) {
+        context->SetBlockDim(1);
+        if (!Store(context, flat)) return ge::GRAPH_FAILED;
+        context->SetTilingKey(GET_TPL_TILING_KEY(CTD_BYTE));
     } else if (useSmall) {
         const uint32_t gatherHeight = (small.total && plan.axisCount >= 2)
             ? SmallGatherHeight(small,
