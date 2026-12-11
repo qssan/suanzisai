@@ -1,0 +1,354 @@
+[WARN]  The option "--application" will be deprecated in future version. It is recommended to specify <app> [arguments] instead.
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+[WARN]  Currently, the root permission is used, which is unrecommended. Please ensure the security of the execution environment and programs.
+[INFO]  Op profiling analysis start.
+[INFO]  Running simulation task: Binary Simulation Running, use simulator Ascend910B3 by --soc-version
+[INFO] Config file [config_stars.json] from environment variable [CAMODEL_CONFIG_PATH]. Path: /workspace/ctd_v713_hw/final-b3-profile/OPPROF_20261211101642_EXGIGMCOZZQJEDKD/device0/tmp_dump/config/config_stars.json
+[INFO] Config file is found, path is /workspace/ctd_v713_hw/final-b3-profile/OPPROF_20261211101642_EXGIGMCOZZQJEDKD/device0/tmp_dump/config/config_stars.json.
+[FuncCache]: size:0x20000, line_size:128, way_num:16, line_num:1024, idx_num:64
+             idx_lsb:7, idx_mask:0x3f, tag_lsb:13, tag_mask:0xffffffffffffffff, ofst_mask:0x7f
+
+[TmSim]: Run in parallel worker mode, core num is: 24
+
+[INFO] Config file [config.json] from environment variable [CAMODEL_CONFIG_PATH]. Path: /workspace/ctd_v713_hw/final-b3-profile/OPPROF_20261211101642_EXGIGMCOZZQJEDKD/device0/tmp_dump/config/config.json
+[INFO] AicWrapper attach AIC 0, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 1, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 2, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 3, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 4, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 5, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 6, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 7, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 8, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 9, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 10, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 11, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 12, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 13, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 14, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 15, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 16, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 17, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 18, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 19, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 20, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 21, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 22, num_vec_core=2, num_subcore=3
+[INFO] AicWrapper attach AIC 23, num_vec_core=2, num_subcore=3
+[INFO] Chip 0 AIC / Scheduler / Soc periods: 200.0000 / 200.0000 / 105.0000
+[INFO] chip 0 die 0 device created
+>> Start ModelParsim with 24 threads for 25 thread units, mode is 0
+================================================================================
+>>>>                                                                        
+>>>>                             " PEM MODEL "                                
+>>>>             Total no. of 1 chip(s) Model Init Success!                
+>>>>                                                                        
+================================================================================
+[INFO] Model Start Time: 2026-12-11 10:16:42
+[DRVSTUB_LOG] driver_api.c:521 sendSwapBuf:swapbuf_base_addr:10000000
+[DRVSTUB_LOG] driver_api.c:522 sendSwapBuf:sq:0 swapbuf_addr:10000000
+[DRVSTUB_LOG] driver_api.c:521 sendSwapBuf:swapbuf_base_addr:10000000
+[DRVSTUB_LOG] driver_api.c:522 sendSwapBuf:sq:1 swapbuf_addr:10000040
+[DRVSTUB_LOG] driver_api.c:521 sendSwapBuf:swapbuf_base_addr:10000000
+[DRVSTUB_LOG] driver_api.c:522 sendSwapBuf:sq:2 swapbuf_addr:10000080
+case /workspace/ctd_v713_hw/final-b3-model/all11_d0_s8_b0
+[INFO] <ProfInit> Start profiling on kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13
+[INFO]  Extract 271 relations from kernel
+[WARN]  Failed to parse pc to code, maybe kernel missed debug_line information. If you need code call stack, please recompile kernel with -g option
+case /workspace/ctd_v713_hw/final-b3-model/all11_d4_s8_b511
+[WARN]  Code call stack is empty
+[WARN]  Lack of code info of files
+[INFO]  Core operator results run in simulator as follow:
+core_name           duration_time(us)   running_time(us)    
+core0.veccore0      2.14                2.13                
+case /workspace/ctd_v713_hw/final-b3-model/all11_d0_s3_b32
+[INFO] Model Stop Time: 2026-12-11 10:16:53
+Model RUN TIME: 11185.9 ms
+[INFO] Total tick: 81685
+[INFO] Model stopped successfully.
+[INFO]  Profiling running finished. All task success.
+[INFO]  Start parse dump file
+[INFO]  Profiling results saved in /workspace/ctd_v713_hw/final-b3-profile/OPPROF_20261211101642_EXGIGMCOZZQJEDKD
+[INFO]  Profiling data parse finished.
+[INFO]  Op profiling finish. Welcome to next use.
+FINAL_B3_MODEL_PASS 3
+[WARN]  The option "--application" will be deprecated in future version. It is recommended to specify <app> [arguments] instead.
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+[WARN]  Currently, the root permission is used, which is unrecommended. Please ensure the security of the execution environment and programs.
+[INFO]  Op profiling analysis start.
+[INFO]  Running device task: DeviceProf
+case /workspace/ctd_v713_hw/final/verify_all11/all11_d0_s8_b0
+[INFO] <ProfData> Start profiling on device 1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3
+[ERROR] <StartTSFWTask> Profiling channel start failed, channel is 47.
+[WARN] <Start> Profiling l2 channel start failed!.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 1
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 1
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 2
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 3
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 4
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 5
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 6
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 7
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 8
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 9
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 10
+[INFO]  Profiling running finished. All task success.
+[INFO]  Start analyze kernel on device: device1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3, name is: 0
+[WARN]  Access [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/op_basic_info.txt] failed. Maybe do not contain this file or it is not readable. Please check.
+[WARN]  Failed to analyze op basic info
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/L2Cache.bin] failed, maybe do not contain this file or it is not readable. Failed to collect l2Cache evict.
+[WARN]  Failed to parse L2Cache evict value
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/DeviceProf1.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/DeviceProf2.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/DeviceProf3.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/DeviceProf4.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/DeviceProf5.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/DeviceProf6.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/DeviceProf7.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/DeviceProf8.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/DeviceProf9.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/DeviceProf10.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Failed to analyze metric data.
+[WARN]  Access [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3/0/dump/duration.bin] failed. Maybe do not contain this file or it is not readable. Please check.
+[INFO]  Operator Basic Information:
+
+	Op Name: 
+	Op Type: vector
+	Task Duration(us): 0.000000
+	Block Dim: 
+	Mix Block Dim: 
+	Device Id: 
+	Pid: 
+	Current Freq: 
+	Rated Freq: 
+
+[ERROR] Analyzing kernel data failed, device: device1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_3, name is: 0
+[INFO]  Profiling results saved in /workspace/ctd_v713_hw/pmu-v712-all11_d0_s8_b0/OPPROF_20261211101657_EWPOULKVFDWGBKRI
+[WARN]  Profiling kernels result is: 0 success, 1 failed. Please check
+[ERROR] Profiling data parse failed. Please check
+[INFO]  Op profiling finish. Welcome to next use.
+[WARN]  The option "--application" will be deprecated in future version. It is recommended to specify <app> [arguments] instead.
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+[WARN]  Currently, the root permission is used, which is unrecommended. Please ensure the security of the execution environment and programs.
+[INFO]  Op profiling analysis start.
+[INFO]  Running device task: DeviceProf
+case /workspace/ctd_v713_hw/final/verify_all11/all11_d0_s3_b32
+[INFO] <ProfData> Start profiling on device 1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6
+[ERROR] <StartTSFWTask> Profiling channel start failed, channel is 47.
+[WARN] <Start> Profiling l2 channel start failed!.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 1
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 1
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 2
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 3
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 4
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 5
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 6
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 7
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 8
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 9
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 10
+[INFO]  Profiling running finished. All task success.
+[INFO]  Start analyze kernel on device: device1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6, name is: 0
+[WARN]  Access [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/op_basic_info.txt] failed. Maybe do not contain this file or it is not readable. Please check.
+[WARN]  Failed to analyze op basic info
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/L2Cache.bin] failed, maybe do not contain this file or it is not readable. Failed to collect l2Cache evict.
+[WARN]  Failed to parse L2Cache evict value
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf1.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf2.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf3.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf4.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf5.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf6.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf7.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf8.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf9.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf10.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Failed to analyze metric data.
+[WARN]  Access [/workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/duration.bin] failed. Maybe do not contain this file or it is not readable. Please check.
+[INFO]  Operator Basic Information:
+
+	Op Name: 
+	Op Type: vector
+	Task Duration(us): 0.000000
+	Block Dim: 
+	Mix Block Dim: 
+	Device Id: 
+	Pid: 
+	Current Freq: 
+	Rated Freq: 
+
+[ERROR] Analyzing kernel data failed, device: device1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6, name is: 0
+[INFO]  Profiling results saved in /workspace/ctd_v713_hw/pmu-v712-all11_d0_s3_b32/OPPROF_20261211101726_IBHWLUUBLRTZEAPU
+[WARN]  Profiling kernels result is: 0 success, 1 failed. Please check
+[ERROR] Profiling data parse failed. Please check
+[INFO]  Op profiling finish. Welcome to next use.
+[WARN]  The option "--application" will be deprecated in future version. It is recommended to specify <app> [arguments] instead.
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+[WARN]  Currently, the root permission is used, which is unrecommended. Please ensure the security of the execution environment and programs.
+[INFO]  Op profiling analysis start.
+[INFO]  Running device task: DeviceProf
+case /workspace/ctd_v713_hw/final/verify_all11/all11_d0_s8_b0
+[INFO] <ProfData> Start profiling on device 1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13
+[ERROR] <StartTSFWTask> Profiling channel start failed, channel is 47.
+[WARN] <Start> Profiling l2 channel start failed!.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 1
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 1
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 2
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 3
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 4
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 5
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 6
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 7
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 8
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 9
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 10
+[INFO]  Profiling running finished. All task success.
+[INFO]  Start analyze kernel on device: device1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13, name is: 0
+[WARN]  Access [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/op_basic_info.txt] failed. Maybe do not contain this file or it is not readable. Please check.
+[WARN]  Failed to analyze op basic info
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/L2Cache.bin] failed, maybe do not contain this file or it is not readable. Failed to collect l2Cache evict.
+[WARN]  Failed to parse L2Cache evict value
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/DeviceProf1.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/DeviceProf2.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/DeviceProf3.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/DeviceProf4.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/DeviceProf5.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/DeviceProf6.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/DeviceProf7.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/DeviceProf8.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/DeviceProf9.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/DeviceProf10.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Failed to analyze metric data.
+[WARN]  Access [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13/0/dump/duration.bin] failed. Maybe do not contain this file or it is not readable. Please check.
+[INFO]  Operator Basic Information:
+
+	Op Name: 
+	Op Type: vector
+	Task Duration(us): 0.000000
+	Block Dim: 
+	Mix Block Dim: 
+	Device Id: 
+	Pid: 
+	Current Freq: 
+	Rated Freq: 
+
+[ERROR] Analyzing kernel data failed, device: device1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_13, name is: 0
+[INFO]  Profiling results saved in /workspace/ctd_v713_hw/pmu-v713-all11_d0_s8_b0/OPPROF_20261211101755_UFEIGMHASZRRFFUV
+[WARN]  Profiling kernels result is: 0 success, 1 failed. Please check
+[ERROR] Profiling data parse failed. Please check
+[INFO]  Op profiling finish. Welcome to next use.
+[WARN]  The option "--application" will be deprecated in future version. It is recommended to specify <app> [arguments] instead.
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+[WARN]  Currently, the root permission is used, which is unrecommended. Please ensure the security of the execution environment and programs.
+[INFO]  Op profiling analysis start.
+[INFO]  Running device task: DeviceProf
+case /workspace/ctd_v713_hw/final/verify_all11/all11_d0_s3_b32
+[INFO] <ProfData> Start profiling on device 1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6
+[ERROR] <StartTSFWTask> Profiling channel start failed, channel is 47.
+[WARN] <Start> Profiling l2 channel start failed!.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 1
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 1
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 2
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 3
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 4
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 5
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 6
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 7
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 8
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 9
+[ERROR] <StartFFTSTask> Profiling channel start failed.
+[WARN] <ReplayOnce> Start profiling failed. Skipping 10
+[INFO]  Profiling running finished. All task success.
+[INFO]  Start analyze kernel on device: device1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6, name is: 0
+[WARN]  Access [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/op_basic_info.txt] failed. Maybe do not contain this file or it is not readable. Please check.
+[WARN]  Failed to analyze op basic info
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/L2Cache.bin] failed, maybe do not contain this file or it is not readable. Failed to collect l2Cache evict.
+[WARN]  Failed to parse L2Cache evict value
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf1.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf2.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf3.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf4.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf5.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf6.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf7.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf8.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf9.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Access profiling data file [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/DeviceProf10.bin] failed, maybe do not contain this file or it is not readable. Some indicators of [pipeutilization] failed to be collected.
+[WARN]  Failed to analyze metric data.
+[WARN]  Access [/workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB/device1/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6/0/dump/duration.bin] failed. Maybe do not contain this file or it is not readable. Please check.
+[INFO]  Operator Basic Information:
+
+	Op Name: 
+	Op Type: vector
+	Task Duration(us): 0.000000
+	Block Dim: 
+	Mix Block Dim: 
+	Device Id: 
+	Pid: 
+	Current Freq: 
+	Rated Freq: 
+
+[ERROR] Analyzing kernel data failed, device: device1, kernel: ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45_6, name is: 0
+[INFO]  Profiling results saved in /workspace/ctd_v713_hw/pmu-v713-all11_d0_s3_b32/OPPROF_20261211101824_VPGQLHLWABBHGEBB
+[WARN]  Profiling kernels result is: 0 success, 1 failed. Please check
+[ERROR] Profiling data parse failed. Please check
+[INFO]  Op profiling finish. Welcome to next use.

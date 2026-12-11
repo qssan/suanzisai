@@ -1,0 +1,25 @@
+{
+  "supplemental_shapes": 528,
+  "families": {
+    "feature": 282,
+    "rect": 150,
+    "batch": 96
+  },
+  "main_suite_shapes": 500,
+  "comparators": [
+    "v7.9",
+    "v7.12"
+  ],
+  "variants": [
+    "final: dtype pruning + internal cold fallback + restricted raw32"
+  ],
+  "rounds": 2,
+  "discard_warmups": 5,
+  "samples_per_round": 15,
+  "report": "per family/alignment/size bucket; not claimed Judge weights",
+  "hardware_status": "complete: Ascend910B2/CANN9.1.0; 4436 configurations and 3 B3 model cases PASS",
+  "cold_measurement": "3 rounds,28 cases,128 calls; report prefix40 and tail50 separately; not strict cold-cache attribution",
+  "holdout_shapes": 400,
+  "package": "ConfusionTransposeD_2323_v7.13.zip",
+  "judge": "Pending"
+}

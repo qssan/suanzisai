@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**本地回归、最终原生 CANN 编译与真机复测均通过，正式 ZIP 已生成；CANNJudge 待提交验证。** 现有 V7.9、V7.10、V7.11 ZIP 均保留且哈希未变。
+**本地回归、最终原生 CANN 编译与真机复测均通过，正式 ZIP 已生成；用户提供的CANNJudge截图确认50/50 Pass、51.50分、Rank274（2026/12/11 14:53:07）。** 现有 V7.9、V7.10、V7.11 ZIP 均保留且哈希未变。
 
 提交包：[ConfusionTransposeD_2323_v7.12.zip](../ConfusionTransposeD_2323_v7.12.zip)，**55878 B**，38个常规文件，LF及末尾LF检查通过，`testzip() is None`。SHA-256：`e8aeba48360416cd1c4b13d337b6ad74f7d89cfef1960c9f2861d8f9b7a359da`。
 
@@ -60,6 +60,6 @@ V7.10 / V7.11 / 最终V7.12各两轮交错500-case，每轮15次调用、丢弃�
 
 远端 `/workspace/ctd_v712_hw/selected/` 保留最终源码、构建和各例目录。源码指纹（38文件哈希映射，UTF-8紧凑排序JSON的SHA-256）：`6e29a9bfba852181c95f306b6ce7bcab07f1c98103f479716e08c513df9b4145`。两个已有UT文件随元数据更新；本轮实际执行的是归档中的严格g++软件mock回归及上述CANN真机/模型套件，没有把它们冒充成已跑完的官方GTest UT。
 
-下一步提交这个精确ZIP验证Judge隐藏点。后续优化优先核查public8的实际Host路由和LUT初始化成本；继续评估大批次未对齐输出的并行512 B分工，避免重新引入core0长串行。保留Gather分段和单TPipe检查。
+该精确ZIP已通过Judge50/50；本轮组合修复通过这套隐藏集，但不能据此分离三个防护各自的因果贡献。后续优化优先核查public8的实际Host路由和LUT初始化成本；继续评估大批次未对齐输出的并行512 B分工，避免重新引入core0长串行。保留Gather分段和单TPipe检查。
 
 本地证据：`package.json`、`status.json`、`hardware-summary.json`、`elf-compare.json`、`b3-model-check.json`、`local-summary.json`、`local-final*.log`、`repro-old.log`、`changes-vs-v711.patch`、本地/设备manifest和`regression-suite.zip`。临时工作目录在冻结证据后清理。

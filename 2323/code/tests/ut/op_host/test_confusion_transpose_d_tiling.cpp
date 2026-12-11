@@ -101,6 +101,21 @@ TEST(ConfusionTransposeDHost, HostSolvedGridAndCompactFallback)
     }
 }
 
+TEST(ConfusionTransposeDHost, FragmentedSmallReadUsesRawGather)
+{
+    Args args("ConfusionTransposeD", {Tensor<Args>({4, 16, 4, 8})}, {Tensor<Args>({4, 4, 16, 8})},
+              Attrs<Args>({0, 2, 1, 3}, {4, 4, 16, 8}, true), nullptr, 32, 196608, 4096);
+    TilingInfo info;
+    ASSERT_TRUE(ExecuteTiling(args, info));
+    ASSERT_EQ(info.tilingDataSize, sizeof(CTDFlat));
+    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_RAW));
+    EXPECT_EQ(info.blockNum, 1U);
+    CTDFlat plan{};
+    std::memcpy(&plan, info.tilingData.get(), sizeof(plan));
+    EXPECT_EQ(plan.wordBytes, 4U);
+    EXPECT_EQ(plan.runBytes, 32U);
+}
+
 TEST(ConfusionTransposeDHost, RejectsWrongOutputAndWrongType)
 {
     TilingInfo info;

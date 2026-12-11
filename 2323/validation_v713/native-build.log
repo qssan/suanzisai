@@ -1,0 +1,249 @@
+----------------------------------------------------------------
+[INFO] Configuring project...
+[INFO] CMAKE_ARGS: -DASCEND_COMPUTE_UNIT=ascend910b -DCANNJUDGE_COMPILE_JOBS=4
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- set package config: INSTALL_PATH;/workspace/ctd_v713_hw/final/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /workspace/ctd_v713_hw/final/code/build
+----------------------------------------------------------------
+[INFO] Building project with 4 threads...
+[  6%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/confusion_transpose_d_def.cpp.o
+[ 13%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_confusion_transpose_d.cpp.o
+[ 20%] Generating scripts/install.sh, scripts/upgrade.sh, scripts/uninstall.sh
+[ 20%] Built target gen_version_info
+[ 26%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/confusion_transpose_d_def.cpp.o
+[ 26%] Built target modify_vendor
+[ 33%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/confusion_transpose_d_infershape.cpp.o
+[ 33%] Built target cust_opapi
+[ 40%] Generating ../autogen/copy_kernel_src.timestamp
+[ 40%] Built target ascendc_kernels_copy_kernel_srcs
+[ 46%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+/workspace/ctd_v713_hw/final/code/build/autogen /workspace/ctd_v713_hw/final/code/build/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core
+[INFO] Succeeded generated /workspace/ctd_v713_hw/final/code/build/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+[ 46%] Built target confusion_transpose_d_custom_npu_supported_ops
+[ 53%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/confusion_transpose_d_tiling.cpp.o
+[ 60%] Linking CXX shared library libcust_opapi.so
+[ 66%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/confusion_transpose_d_infershape.cpp.o
+[ 66%] Built target confusion_transpose_d_custom_ascendc_cust_opapi
+[ 66%] Built target confusion_transpose_d_custom_update_so_names
+[ 73%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/confusion_transpose_d_tiling.cpp.o
+[ 80%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/ascend910b/aic-ascend910b-ops-info.json
+
+
+==============check valid for ops info start==============
+==============check valid for ops info end================
+
+
+Compile op info cfg successfully.
+[ 80%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 86%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/__/autogen/op_proto.cc.o
+[ 86%] Built target cust_op_proto
+[ 93%] Linking CXX shared library libcust_opsproto_rt2.0.so
+[ 93%] Built target confusion_transpose_d_custom_ascendc_cust_op_proto
+[ 93%] Built target cust_optiling
+[100%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Built target confusion_transpose_d_custom_ascendc_cust_optiling
+[100%] Built target optiling_compat
+Consolidate compiler generated dependencies of target cust_optiling
+[ 16%] Built target ascendc_kernels_copy_kernel_srcs
+[ 66%] Built target cust_optiling
+[ 83%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[100%] Built target confusion_transpose_d_custom_ascendc_cust_optiling
+[ascend910b] Generating ConfusionTransposeD_644ccd86d38dab8719230745de7404c1 ...
+[ascend910b] Generating ConfusionTransposeD_ea7f35aa0ba9fb267f236670b9eb1cec ...
+[ascend910b] Generating ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45 ...
+[ascend910b] Generating ConfusionTransposeD_969b5416b90174eba15eb726b8c4fb65 ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45 Done
+[ascend910b] Generating ConfusionTransposeD_b46dad417c60878e6482c17a31d6dd5f ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating ConfusionTransposeD_644ccd86d38dab8719230745de7404c1 Done
+[ascend910b] Generating ConfusionTransposeD_fa249fc957dbd50a55bf2c53dab874ab ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating ConfusionTransposeD_ea7f35aa0ba9fb267f236670b9eb1cec Done
+[ascend910b] Generating ConfusionTransposeD_13213515851a44d884c154d72787bb9a ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating ConfusionTransposeD_969b5416b90174eba15eb726b8c4fb65 Done
+[ascend910b] Generating ConfusionTransposeD_3900730a4a1444ee60064a3f190e5d48 ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating ConfusionTransposeD_fa249fc957dbd50a55bf2c53dab874ab Done
+[ascend910b] Generating ConfusionTransposeD_5379110a4062b31a8cf82e51049f7f2f ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating ConfusionTransposeD_13213515851a44d884c154d72787bb9a Done
+[ascend910b] Generating ConfusionTransposeD_d26e4410ef10755323df762c5db69c82 ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating ConfusionTransposeD_3900730a4a1444ee60064a3f190e5d48 Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating ConfusionTransposeD_b46dad417c60878e6482c17a31d6dd5f Done
+[ascend910b] Generating ConfusionTransposeD_a7caa7ce760fb64fc3da4738ec8bab81 ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating ConfusionTransposeD_5379110a4062b31a8cf82e51049f7f2f Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating ConfusionTransposeD_a7caa7ce760fb64fc3da4738ec8bab81 Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating ConfusionTransposeD_d26e4410ef10755323df762c5db69c82 Done
+[100%] Built target ConfusionTransposeD_ascend910b
+[100%] Built target ascendc_kernels_ascendc_bin_ascend910b_gen_ops_config
+[100%] Built target binary
+Consolidate compiler generated dependencies of target cust_opapi
+[  6%] Built target cust_opapi
+[ 26%] Built target cust_optiling
+[ 26%] Built target gen_version_info
+[ 33%] Built target modify_vendor
+Consolidate compiler generated dependencies of target cust_op_proto
+[ 46%] Built target confusion_transpose_d_custom_ascendc_cust_opapi
+[ 46%] Built target ascendc_kernels_copy_kernel_srcs
+[ 73%] Built target cust_op_proto
+[ 80%] Built target confusion_transpose_d_custom_npu_supported_ops
+[ 86%] Built target confusion_transpose_d_custom_ascendc_cust_optiling
+[ 93%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 93%] Built target confusion_transpose_d_custom_update_so_names
+[100%] Built target confusion_transpose_d_custom_ascendc_cust_op_proto
+[100%] Built target optiling_compat
+Run CPack packaging tool...
+CPack: Create package using External
+CPack: Install projects
+CPack: - Run preinstall target for: confusion_transpose_d_op_prj
+CPack: - Install project: confusion_transpose_d_op_prj []
+CPack: Create package
+
+About to compress 3176 KB of data...
+Adding files to archive named "custom_opp_ubuntu_aarch64.run"...
+./help.info
+./install.sh
+./packages/vendors/confusion_transpose_d_custom/framework/tensorflow/npu_supported_ops.json
+./packages/vendors/confusion_transpose_d_custom/op_api/include/aclnn_confusion_transpose_d.h
+./packages/vendors/confusion_transpose_d_custom/op_api/lib/libcust_opapi.so
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/config/ascend910b/aic-ascend910b-ops-info.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/confusion_transpose_d_custom_impl/dynamic/confusion_transpose_d.cpp
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/confusion_transpose_d_custom_impl/dynamic/confusion_transpose_d.h
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/confusion_transpose_d_custom_impl/dynamic/confusion_transpose_d.py
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/confusion_transpose_d_custom_impl/dynamic/confusion_transpose_d_tiling_data.h
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/confusion_transpose_d_custom_impl/dynamic/confusion_transpose_d_tiling_key.h
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_13213515851a44d884c154d72787bb9a.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_13213515851a44d884c154d72787bb9a.o
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_3900730a4a1444ee60064a3f190e5d48.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_3900730a4a1444ee60064a3f190e5d48.o
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_5379110a4062b31a8cf82e51049f7f2f.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_5379110a4062b31a8cf82e51049f7f2f.o
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_644ccd86d38dab8719230745de7404c1.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_644ccd86d38dab8719230745de7404c1.o
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_969b5416b90174eba15eb726b8c4fb65.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_969b5416b90174eba15eb726b8c4fb65.o
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_a7caa7ce760fb64fc3da4738ec8bab81.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_a7caa7ce760fb64fc3da4738ec8bab81.o
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45.o
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_b46dad417c60878e6482c17a31d6dd5f.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_b46dad417c60878e6482c17a31d6dd5f.o
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_d26e4410ef10755323df762c5db69c82.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_d26e4410ef10755323df762c5db69c82.o
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_ea7f35aa0ba9fb267f236670b9eb1cec.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_ea7f35aa0ba9fb267f236670b9eb1cec.o
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_fa249fc957dbd50a55bf2c53dab874ab.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/ascend910b/confusion_transpose_d/ConfusionTransposeD_fa249fc957dbd50a55bf2c53dab874ab.o
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/config/ascend910b/binary_info_config.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/kernel/config/ascend910b/confusion_transpose_d.json
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so
+./packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/op_tiling/liboptiling.so
+./packages/vendors/confusion_transpose_d_custom/op_proto/inc/op_proto.h
+./packages/vendors/confusion_transpose_d_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so
+./packages/vendors/confusion_transpose_d_custom/version.info
+./uninstall.sh
+./upgrade.sh
+CRC: 632413989
+SHA256: dc57d504f0cb7e08cda789fbe7c84022ec60ca4989f86db5797aa105182637f7
+Skipping md5sum at user request
+
+Self-extractable archive "custom_opp_ubuntu_aarch64.run" successfully created.
+Copy /workspace/ctd_v713_hw/final/code/build/_CPack_Packages/Linux/External/custom_opp_ubuntu_aarch64.run/custom_opp_ubuntu_aarch64.run to /workspace/ctd_v713_hw/final/code/build/
+CPack: - package: /workspace/ctd_v713_hw/final/code/build/custom_opp_ubuntu_aarch64.run.json generated.
+CPack: - package: /workspace/ctd_v713_hw/final/code/build/custom_opp_ubuntu_aarch64.run generated.
+[  6%] Built target cust_opapi
+[ 26%] Built target cust_optiling
+[ 26%] Built target gen_version_info
+[ 33%] Built target modify_vendor
+[ 40%] Built target confusion_transpose_d_custom_ascendc_cust_opapi
+[ 66%] Built target cust_op_proto
+[ 73%] Built target ascendc_kernels_copy_kernel_srcs
+[ 80%] Built target confusion_transpose_d_custom_npu_supported_ops
+[ 86%] Built target confusion_transpose_d_custom_ascendc_cust_optiling
+[ 93%] Built target confusion_transpose_d_custom_ascendc_cust_op_proto
+[ 93%] Built target confusion_transpose_d_custom_update_so_names
+[100%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[100%] Built target optiling_compat
+Install the project...
+-- Install configuration: ""
+-- Up-to-date: /workspace/ctd_v713_hw/final/code/build/.
+-- Installing: /workspace/ctd_v713_hw/final/code/build/./help.info
+-- Installing: /workspace/ctd_v713_hw/final/code/build/./install.sh
+-- Installing: /workspace/ctd_v713_hw/final/code/build/./uninstall.sh
+-- Installing: /workspace/ctd_v713_hw/final/code/build/./upgrade.sh
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/version.info
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so
+-- Set runtime path of "/workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so" to ""
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/op_tiling/liboptiling.so
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so
+-- Set runtime path of "/workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so" to ""
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_proto/inc/op_proto.h
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_api/lib/libcust_opapi.so
+-- Set runtime path of "/workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_api/lib/libcust_opapi.so" to ""
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_api/include/aclnn_confusion_transpose_d.h
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/confusion_transpose_d_custom_impl/dynamic/
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/confusion_transpose_d_custom_impl/dynamic//confusion_transpose_d.cpp
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/confusion_transpose_d_custom_impl/dynamic//confusion_transpose_d.h
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/confusion_transpose_d_custom_impl/dynamic//confusion_transpose_d_tiling_data.h
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/confusion_transpose_d_custom_impl/dynamic//confusion_transpose_d_tiling_key.h
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/confusion_transpose_d_custom_impl/dynamic//confusion_transpose_d.py
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b/
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45.o
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_644ccd86d38dab8719230745de7404c1.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_644ccd86d38dab8719230745de7404c1.o
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_ea7f35aa0ba9fb267f236670b9eb1cec.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_ea7f35aa0ba9fb267f236670b9eb1cec.o
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_969b5416b90174eba15eb726b8c4fb65.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_969b5416b90174eba15eb726b8c4fb65.o
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_fa249fc957dbd50a55bf2c53dab874ab.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_fa249fc957dbd50a55bf2c53dab874ab.o
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_13213515851a44d884c154d72787bb9a.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_13213515851a44d884c154d72787bb9a.o
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_3900730a4a1444ee60064a3f190e5d48.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_3900730a4a1444ee60064a3f190e5d48.o
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_b46dad417c60878e6482c17a31d6dd5f.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_b46dad417c60878e6482c17a31d6dd5f.o
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_5379110a4062b31a8cf82e51049f7f2f.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_5379110a4062b31a8cf82e51049f7f2f.o
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_a7caa7ce760fb64fc3da4738ec8bab81.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_a7caa7ce760fb64fc3da4738ec8bab81.o
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_d26e4410ef10755323df762c5db69c82.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/ascend910b//confusion_transpose_d/ConfusionTransposeD_d26e4410ef10755323df762c5db69c82.o
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/config/
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/config//ascend910b
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/config//ascend910b/binary_info_config.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe//kernel/config//ascend910b/confusion_transpose_d.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/op_impl/ai_core/tbe/config/ascend910b/aic-ascend910b-ops-info.json
+-- Installing: /workspace/ctd_v713_hw/final/code/build/packages/vendors/confusion_transpose_d_custom/framework/tensorflow/npu_supported_ops.json
+----------------------------------------------------------------
+[INFO] Build completed successfully!
+[INFO] Kernel binary: /workspace/ctd_v713_hw/final/code/build/op_kernel/ascendc_kernels/binary/ascend910b/confusion_transpose_d/ConfusionTransposeD_b2dc7cd23b5334655a62140a073cbc45.o
+[INFO] Package: /workspace/ctd_v713_hw/final/code/build/custom_opp_ubuntu_aarch64.run

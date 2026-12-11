@@ -1,0 +1,12 @@
+{
+  "file_count": 38,
+  "lf_only": true,
+  "trailing_lf": true,
+  "zip_crc": true,
+  "source_package_device_manifest_equal": true,
+  "prior_packages_unchanged": true,
+  "evidence_integrity": true,
+  "credential_scan": true,
+  "local_links": true,
+  "package_sha256": "05a57c29916ec67e5d5c50090e63045019de1a9fd381676e955e0534fe7c6201"
+}

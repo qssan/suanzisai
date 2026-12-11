@@ -1,0 +1,33 @@
+{
+  "version": "v7.13",
+  "problem": "2323 ConfusionTransposeD",
+  "judge_status": "Pending",
+  "path": "C:\\Users\\LENOVO\\Desktop\\算子赛\\2323\\ConfusionTransposeD_2323_v7.13.zip",
+  "bytes": 57362,
+  "sha256": "05a57c29916ec67e5d5c50090e63045019de1a9fd381676e955e0534fe7c6201",
+  "regular_files": 38,
+  "directory_entries": 0,
+  "testzip": null,
+  "cr_bytes": 0,
+  "trailing_lf": true,
+  "source_manifest_sha256": "de8acabe333be658630858da9c71dff48e74ea0a9aff3410fa4e077a9cb29801",
+  "modified_files": [
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "op_kernel/confusion_transpose_d.cpp",
+    "op_kernel/confusion_transpose_d.h",
+    "op_kernel/confusion_transpose_d_tiling_key.h",
+    "tests/ut/op_host/test_confusion_transpose_d_tiling.cpp",
+    "tests/ut/op_kernel/test_confusion_transpose_d.cpp"
+  ],
+  "hardware_board": "Ascend910B2",
+  "cann": "9.1.0",
+  "native_configurations": 4436,
+  "b3_model_cases": 3,
+  "hardware_evidence_bytes": 520360,
+  "hardware_evidence_sha256": "14007e1235899aad7beea9e9ce62862f40ff8ca072af7eedc94a3f3b0fa80989",
+  "prior_package_hashes": {
+    "v7.9": "07403a47519f748d3824fd61466b35f2a36dd89a93eb829386078cb64c1a4959",
+    "v7.10": "92bd40029beed4d5ad2ecbd2ff5bff8e30626fbf6c8619cd9766e820e909e865",
+    "v7.12": "e8aeba48360416cd1c4b13d337b6ad74f7d89cfef1960c9f2861d8f9b7a359da"
+  }
+}

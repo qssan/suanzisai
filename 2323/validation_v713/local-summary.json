@@ -1,0 +1,15 @@
+{
+  "compiler": "g++ -O3 -std=c++17",
+  "main": 18632,
+  "extended": 10080,
+  "stratified": 528,
+  "dtype_specialized": 1287,
+  "precision_total": 30527,
+  "idle_guards": 5,
+  "quotient_checks": 1310720,
+  "failures": 0,
+  "max_ub_bytes": 192512,
+  "max_dma_block_count": 4095,
+  "raw_mock_limitation": "Host/LUT/high-level equivalent only; raw instructions verified natively and in B3 model",
+  "official_gtest_run": false
+}

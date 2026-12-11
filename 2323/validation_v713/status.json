@@ -1,0 +1,9 @@
+{
+  "source": "applied frozen final",
+  "local": "PASS",
+  "cann_build": "PASS",
+  "native": "4436 configurations PASS on Ascend910B2",
+  "b3_model": "3 fresh-output cases PASS",
+  "pmu": "unavailable: profiling channel start failed; CLI exit zero is not success",
+  "judge": "Pending"
+}

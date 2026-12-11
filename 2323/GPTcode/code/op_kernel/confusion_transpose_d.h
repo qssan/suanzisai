@@ -8,6 +8,26 @@
 namespace NsConfusionTransposeD {
 using namespace AscendC;
 
+// The standalone mock has no DTYPE_X and tests runtime dtypes in one binary.
+// Every native CANN specialization supplies the actual input element type.
+#ifdef DTYPE_X
+constexpr uint32_t kPayloadBytes = sizeof(DTYPE_X);
+#else
+constexpr uint32_t kPayloadBytes = 0;
+#endif
+
+__aicore__ inline bool IsByteRun(uint64_t run)
+{
+    if constexpr (kPayloadBytes >= 2) return false;
+    return run == 1;
+}
+
+__aicore__ inline uint32_t PackedWord(uint32_t run)
+{
+    if constexpr (kPayloadBytes >= 4) return 4;
+    return run % 4 == 0 ? 4 : 2;
+}
+
 __aicore__ inline uint64_t Minimum(uint64_t a, uint64_t b) { return a < b ? a : b; }
 __aicore__ inline uint32_t Align32(uint32_t n) { return (n + 31U) / 32U * 32U; }
 
@@ -234,13 +254,13 @@ private:
         const uint64_t firstFull = begin_ / row + (begin_ % row != 0);
         if (end_ / row <= firstFull) return;
         const uint64_t whole = Minimum(p_->extent[d - 1], end_ / row - firstFull);
-        const uint32_t word = run == 2 ? 2 : 4, budget = slots_ * copyBytes_;
+        const uint32_t word = kPayloadBytes >= 4 ? 4 : (run == 2 ? 2 : 4), budget = slots_ * copyBytes_;
         for (uint32_t w = 128; w >= 32; w /= 2) {
             const uint32_t minCols = w == 32 ? 1U : static_cast<uint32_t>(3 * w / (4 * run));
             if (whole < minCols) continue;
             for (uint32_t h = 128; h >= 32; h /= 2) {
                 const uint32_t size = h * w;
-                const uint32_t indexBytes = run == 1 ? 0 : size / word * sizeof(uint32_t);
+                const uint32_t indexBytes = IsByteRun(run) ? 0 : size / word * sizeof(uint32_t);
                 const uint32_t reserved = 4 * size + indexBytes;
                 if (h > (rows < 32 ? 32 : rows) || budget < reserved + slots_ * 1024) continue;
                 cols_ = static_cast<uint32_t>(w / run);
@@ -259,7 +279,7 @@ private:
     __aicore__ inline void BuildIndex()
     {
         auto index = index_.Get<int32_t>();
-        const uint32_t run = static_cast<uint32_t>(p_->runBytes), word = run == 2 ? 2 : 4;
+        const uint32_t run = static_cast<uint32_t>(p_->runBytes), word = kPayloadBytes >= 4 ? 4 : (run == 2 ? 2 : 4);
         const uint32_t lanes = run / word, perCol = rectRows_ * lanes;
         for (uint32_t i = 0; i < 8; ++i) {
             index.SetValue(i, static_cast<int32_t>(i / lanes * rectWidth_ + i % lanes * word));
@@ -397,16 +417,18 @@ private:
             const uint64_t whole = Minimum(left / rowBytes, p_->extent[d - 1] - col);
             if (!inside && whole >= 1) {
                 const uint32_t cols = static_cast<uint32_t>(Minimum(whole, cols_));
-                if (run != 1 && !indexed) { BuildIndex(); indexed = true; }
+                if (!IsByteRun(run) && !indexed) { BuildIndex(); indexed = true; }
                 Locate(pos / run);
-                if (run == 1) Band<uint8_t>(src_, pos, rows, p_->srcStride[d], cols);
+                if constexpr (kPayloadBytes >= 4) Band<uint32_t>(src_, pos, rows, p_->srcStride[d], cols);
+                else if (IsByteRun(run)) Band<uint8_t>(src_, pos, rows, p_->srcStride[d], cols);
                 else if (run == 2) Band<uint16_t>(src_, pos, rows, p_->srcStride[d], cols);
                 else Band<uint32_t>(src_, pos, rows, p_->srcStride[d], cols);
                 pos += cols * rowBytes;
             } else {
                 const uint64_t n = inside ? Minimum(left, rowBytes - inside) : (whole ? whole * rowBytes : left);
-                if (run != 1 && pos % run == 0 && n % run == 0) {
-                    if (run == 2) RectTail<uint16_t>(pos, n);
+                if (!IsByteRun(run) && pos % run == 0 && n % run == 0) {
+                    if constexpr (kPayloadBytes >= 4) RectTail<uint32_t>(pos, n);
+                    else if (run == 2) RectTail<uint16_t>(pos, n);
                     else RectTail<uint32_t>(pos, n);
                     indexed = false;
                 } else {

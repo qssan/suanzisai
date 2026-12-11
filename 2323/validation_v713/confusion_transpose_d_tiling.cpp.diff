@@ -1,0 +1,170 @@
+--- v79/op_host/confusion_transpose_d_tiling.cpp
++++ v712/op_host/confusion_transpose_d_tiling.cpp
+@@ -171,6 +171,38 @@
+     return need <= t.tile ? height : 0;
+ }
+ 
++// A batch of independent short matrices can use one bounded Gather per core.
++bool BatchGatherPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
++                     uint32_t cores, CTDSmall& t)
++{
++    // Larger unaligned tensors must retain the existing parallel 512B owners.
++    if (p.axisCount != 3 || p.totalBytes < 16384 || p.totalBytes > 131072 || p.extent[0] < 2 ||
++        p.extent[0] > cores || p.extent[0] >= 32768 ||
++        (p.runBytes != 2 && p.runBytes != 4 && p.runBytes != 8)) return false;
++    const uint64_t rows = p.extent[2], cols = p.extent[1];
++    const uint64_t batch = rows * cols * p.runBytes;
++    if (rows < 16 || rows >= 32 || cols < 32 || cols > 256 ||
++        batch < 2048 || batch > 16384 || batch % 512 ||
++        p.srcStride[0] != batch || p.srcStride[1] != p.runBytes ||
++        p.srcStride[2] != cols * p.runBytes) return false;
++    if (ub <= 8192) return false;
++    const uint64_t available = std::min<uint64_t>(ub - 8192, 184U * 1024U);
++    const uint32_t word = p.runBytes % 4 == 0 ? 4U : 2U;
++    const uint64_t perBatch = 2 * batch + batch / word * 4;
++    if (perBatch > available) return false;
++    uint32_t seedCols = 1;
++    while ((rows * (p.runBytes / word) * seedCols) % 8) seedCols *= 2;
++    if (cols % seedCols) return false;
++    t.total = static_cast<uint32_t>(batch); t.run = static_cast<uint32_t>(p.runBytes);
++    t.tile = static_cast<uint32_t>(available);
++    t.srcGap = static_cast<uint32_t>(rows * (p.runBytes / word) * seedCols);
++    t.srcLine = seedCols; t.ubLine = word;
++    t.groups = static_cast<uint16_t>(std::min<uint64_t>(p.extent[0], available / perBatch));
++    t.lines = static_cast<uint16_t>(rows); t.blocks = static_cast<uint16_t>(cols);
++    t.ubStride = static_cast<uint16_t>(p.extent[0]);
++    return t.groups != 0;
++}
++
+ // Keep the established matrix kernel and dense-feature DMA paths unchanged.
+ // Flat Gather runs on its own dedicated key so its buffers and registers cannot
+ // enlarge CTD_SMALL, CTD_COMPACT, or CTD_STRIDED specializations.
+@@ -183,7 +215,7 @@
+                                    static_cast<uint32_t>(p.extent[p.axisCount - 2]))) return false;
+     // Preserve the established matrix/feature paths where A/B found them faster.
+     const uint32_t last = p.axisCount - 1;
+-    if (p.runBytes >= 64) return false;
++    if (p.runBytes >= 128) return false;
+     if (p.totalBytes > 16384 && p.axisCount <= 3 && p.extent[last] >= 32 && p.extent[last - 1] >= 24 &&
+         p.srcStride[last - 1] == p.runBytes &&
+         p.srcStride[last] == p.extent[last - 1] * p.runBytes) return false;
+@@ -195,6 +227,7 @@
+     if (words * maxStride + p.totalBytes > INT32_MAX) return false;
+     const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
+     const uint64_t available = std::min<uint64_t>(ub - reserve, 188U * 1024U);
++    const uint64_t newBudget = ub > 8192 ? std::min<uint64_t>(ub - 8192, 184U * 1024U) : 0;
+     f.totalBytes = static_cast<uint32_t>(p.totalBytes); f.wordBytes = static_cast<uint32_t>(word);
+     f.rank = p.axisCount; f.runBytes = static_cast<uint32_t>(p.runBytes);
+     for (uint32_t d = 0; d < p.axisCount; ++d) {
+@@ -210,15 +243,26 @@
+         seed *= group;
+     }
+     const uint64_t input = (p.totalBytes + 31) / 32 * 32;
+-    if (seed % 8 == 0 && seed <= 64 && 2 * input + ((words * 4 + 31) / 32 * 32) <= available) {
++    if (seed % 8 == 0 && seed <= 64 && 2 * input + ((words * 4 + 31) / 32 * 32) <=
++        (p.runBytes >= 64 ? newBudget : available)) {
+         f.kind = 2; f.seedWords = static_cast<uint32_t>(seed); f.seedAxis = axis;
+         f.seedGroup = group; f.tileWords = static_cast<uint32_t>(words); return true;
+     }
+     const uint64_t row = p.extent[last] * p.runBytes;
+     const uint64_t out = p.totalBytes / row * ((row + 31) / 32 * 32);
+-    if (words > 1024 && row >= 32 && input + out + out / word * 4 <= available && p.totalBytes / row <= 4095) {
++    uint64_t rowSeed = p.runBytes / word;
++    while (rowSeed % 8) rowSeed *= 2;
++    const uint64_t validRow = row / word, rowGroups = validRow / rowSeed;
++    const uint64_t scalarEntries = (rowGroups > 1 ? rowSeed + validRow % rowSeed : validRow) +
++                                  ((row + 31) / 32 * 32 - row) / word;
++    const bool cheapRow = row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
++    const uint64_t rowBudget = p.runBytes < 64 && words > 1024 && row >= 32 ? available : newBudget;
++    if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= 192) &&
++        input + out + out / word * 4 <= rowBudget && p.totalBytes / row <= 4095) {
+         f.kind = 1; f.tileWords = static_cast<uint32_t>(out / word); return true;
+     }
++    // Wider feature runs may use cheap integer LUTs, never vector quotient Gather.
++    if (p.runBytes >= 64) return false;
+     const uint64_t chunk = std::min<uint64_t>(words, 1024);
+     const uint64_t scratch = 3 * ((chunk * 4 + 31) / 32 * 32);
+     if (available <= input + scratch + 2 * kAlign) return false;
+@@ -239,6 +283,60 @@
+         }
+         divisor *= p.extent[d - 1];
+         previous = p.srcStride[d - 1] * p.extent[d - 1];
++    }
++    return true;
++}
++
++// Byte payloads widen losslessly to half so the existing 16-bit Gather can
++// reorder odd feature widths. Keep proven-fast byte DMA/Rect shapes unchanged.
++bool BytePlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
++              const CTDSmall* small, CTDFlat& f)
++{
++    if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 128 || p.totalBytes > 16384 ||
++        p.runBytes >= 32 || !(p.runBytes & 1U)) return false;
++    if (small && uint64_t(small->groups) * small->lines <= 4) return false;
++    const uint32_t last = p.axisCount - 1;
++    if (p.runBytes == 1 && p.axisCount <= 3 && p.extent[last] >= 16 &&
++        p.extent[last - 1] >= 32 && p.srcStride[last - 1] == 1 &&
++        p.srcStride[last] == p.extent[last - 1]) return false;
++    const uint64_t total = p.totalBytes;
++    const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
++    const uint64_t available = std::min<uint64_t>(ub - reserve, 188U * 1024U);
++    const uint64_t bytes = (total + 31) / 32 * 32;
++    const uint64_t halfBytes = (total * 2 + 31) / 32 * 32;
++    const uint64_t lutBytes = (total * 4 + 31) / 32 * 32;
++    const uint64_t buffers = 2 * bytes + 2 * halfBytes + lutBytes;
++    uint64_t seed = p.runBytes;
++    uint32_t axis = p.axisCount, group = 1;
++    while (seed % 8 && axis) {
++        --axis;
++        const uint32_t need = 8 / static_cast<uint32_t>(seed & (0U - seed));
++        group = p.extent[axis] % need == 0 ? need : static_cast<uint32_t>(p.extent[axis]);
++        seed *= group;
++    }
++    const bool useSeed = seed % 8 == 0 && seed <= 64;
++    const uint64_t scratch = useSeed ? 0 : 3 * ((std::min<uint64_t>(total, 1024) * 4 + 31) / 32 * 32);
++    if (buffers + scratch > available) return false;
++    f.totalBytes = static_cast<uint32_t>(total); f.wordBytes = 1;
++    f.tileWords = static_cast<uint32_t>(total); f.rank = p.axisCount;
++    f.runBytes = static_cast<uint32_t>(p.runBytes); f.kind = useSeed ? 2 : 0;
++    f.seedWords = useSeed ? static_cast<uint32_t>(seed) : 0;
++    f.seedAxis = axis; f.seedGroup = group;
++    for (uint32_t d = 0; d < p.axisCount; ++d) {
++        f.extent[d] = static_cast<uint32_t>(p.extent[d]);
++        f.srcStride[d] = static_cast<uint32_t>(p.srcStride[d]);
++    }
++    uint64_t divisor = p.runBytes, previous = p.runBytes;
++    for (uint32_t d = p.axisCount; d > 0; --d) {
++        const int64_t coefficient = 2 * (static_cast<int64_t>(p.srcStride[d - 1]) -
++                                         static_cast<int64_t>(previous));
++        if (coefficient) {
++            f.coefficient[f.axisCount] = static_cast<int32_t>(coefficient);
++            f.inverse[f.axisCount] = 1.0f / static_cast<float>(divisor);
++            ++f.axisCount;
++        }
++        divisor *= p.extent[d - 1];
++        previous = p.extent[d - 1] * p.srcStride[d - 1];
+     }
+     return true;
+ }
+@@ -345,11 +443,20 @@
+     CTDSmall small{};
+     const bool useSmall = SmallPlan(plan, ub, small);
+     CTDFlat flat{};
+-    if (FlatPlan(plan, ub, useSmall ? &small : nullptr, flat)) {
++    CTDSmall batch{};
++    if (BatchGatherPlan(plan, ub, cores, batch)) {
++        context->SetBlockDim(batch.ubStride);
++        if (!Store(context, batch)) return ge::GRAPH_FAILED;
++        context->SetTilingKey(GET_TPL_TILING_KEY(CTD_BATCH));
++    } else if (FlatPlan(plan, ub, useSmall ? &small : nullptr, flat)) {
+         context->SetBlockDim(1);
+         if (!Store(context, flat)) return ge::GRAPH_FAILED;
+         context->SetTilingKey(flat.kind == 2 ? GET_TPL_TILING_KEY(CTD_SEED) :
+                               flat.kind == 1 ? GET_TPL_TILING_KEY(CTD_ROW) : GET_TPL_TILING_KEY(CTD_FLAT));
++    } else if (BytePlan(plan, ub, useSmall ? &small : nullptr, flat)) {
++        context->SetBlockDim(1);
++        if (!Store(context, flat)) return ge::GRAPH_FAILED;
++        context->SetTilingKey(GET_TPL_TILING_KEY(CTD_BYTE));
+     } else if (useSmall) {
+         const uint32_t gatherHeight = (small.total && plan.axisCount >= 2)
+             ? SmallGatherHeight(small,

@@ -1,0 +1,87 @@
+--- v7.12/op_host/confusion_transpose_d_tiling.cpp
++++ p0_routes/op_host/confusion_transpose_d_tiling.cpp
+@@ -176,7 +176,7 @@
+                      uint32_t cores, CTDSmall& t)
+ {
+     // Larger unaligned tensors must retain the existing parallel 512B owners.
+-    if (p.axisCount != 3 || p.totalBytes < 16384 || p.totalBytes > 131072 || p.extent[0] < 2 ||
++    if (p.axisCount != 3 || p.totalBytes < 16384 || p.totalBytes > 65536 || p.extent[0] < 2 ||
+         p.extent[0] > cores || p.extent[0] >= 32768 ||
+         (p.runBytes != 2 && p.runBytes != 4 && p.runBytes != 8)) return false;
+     const uint64_t rows = p.extent[2], cols = p.extent[1];
+@@ -215,7 +215,7 @@
+                                    static_cast<uint32_t>(p.extent[p.axisCount - 2]))) return false;
+     // Preserve the established matrix/feature paths where A/B found them faster.
+     const uint32_t last = p.axisCount - 1;
+-    if (p.runBytes >= 128) return false;
++    if (p.runBytes >= 64) return false;
+     if (p.totalBytes > 16384 && p.axisCount <= 3 && p.extent[last] >= 32 && p.extent[last - 1] >= 24 &&
+         p.srcStride[last - 1] == p.runBytes &&
+         p.srcStride[last] == p.extent[last - 1] * p.runBytes) return false;
+@@ -257,7 +257,7 @@
+                                   ((row + 31) / 32 * 32 - row) / word;
+     const bool cheapRow = row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
+     const uint64_t rowBudget = p.runBytes < 64 && words > 1024 && row >= 32 ? available : newBudget;
+-    if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= 192) &&
++    if (words > 1024 && row >= 32 && (p.runBytes < 64 || scalarEntries <= 192) &&
+         input + out + out / word * 4 <= rowBudget && p.totalBytes / row <= 4095) {
+         f.kind = 1; f.tileWords = static_cast<uint32_t>(out / word); return true;
+     }
+--- v7.12/tests/ut/op_host/test_confusion_transpose_d_tiling.cpp
++++ p0_routes/tests/ut/op_host/test_confusion_transpose_d_tiling.cpp
+@@ -30,7 +30,7 @@
+                 Attrs<Args>({0, 2, 1, 3}, {2, 4, 3, 5}, first), nullptr, 64, 262144, 4096);
+ }
+ 
+-TEST(ConfusionTransposeDHost, PublicTilingRoutesToIntegerRow)
++TEST(ConfusionTransposeDHost, PublicTilingRoutesToGenericGather)
+ {
+     for (const bool first : {true, false}) {
+         const auto output = first ? Tensor<Args>({2, 4, 3, 5}) : Tensor<Args>({2, 3, 4, 5});
+@@ -39,13 +39,13 @@
+         ASSERT_EQ(info.tilingDataSize, sizeof(CTDFlat));
+         CTDFlat plan{};
+         std::memcpy(&plan, info.tilingData.get(), sizeof(plan));
+-        EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_ROW));
++        EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_FLAT));
+         EXPECT_EQ(info.workspaceSizes, std::vector<int64_t>({0}));
+         EXPECT_EQ(info.blockNum, 1U);
+         EXPECT_EQ(plan.totalBytes, 480U);
+         EXPECT_EQ(plan.wordBytes, 4U);
+         EXPECT_EQ(plan.rank, 3U);
+-        EXPECT_EQ(plan.kind, 1U);
++        EXPECT_EQ(plan.kind, 0U);
+     }
+ }
+ 
+@@ -125,24 +125,19 @@
+     EXPECT_EQ(plan.rank, 2U);
+ }
+ 
+-TEST(ConfusionTransposeDHost, WideFeatureOnlyUsesIntegerGather)
++TEST(ConfusionTransposeDHost, WideFeatureKeepsSmallDmaRoute)
+ {
+     Args args("ConfusionTransposeD", {Tensor<Args>({2, 7, 11, 80}, ge::DT_UINT8)},
+               {Tensor<Args>({2, 11, 7, 80}, ge::DT_UINT8)},
+               Attrs<Args>({0, 2, 1, 3}, {2, 11, 7, 80}, true), nullptr, 32, 196608, 4096);
+     TilingInfo info;
+     ASSERT_TRUE(ExecuteTiling(args, info));
+-    ASSERT_EQ(info.tilingDataSize, sizeof(CTDFlat));
+-    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_ROW));
+-    CTDFlat plan{};
++    ASSERT_EQ(info.tilingDataSize, sizeof(CTDSmall));
++    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_SMALL));
++    CTDSmall plan{};
+     std::memcpy(&plan, info.tilingData.get(), sizeof(plan));
+-    EXPECT_EQ(plan.kind, 1U);
+-    EXPECT_EQ(plan.runBytes, 80U);
+-    Args large("ConfusionTransposeD", {Tensor<Args>({2, 7, 11, 100})},
+-               {Tensor<Args>({2, 11, 7, 100})},
+-               Attrs<Args>({0, 2, 1, 3}, {2, 11, 7, 100}, true), nullptr, 32, 196608, 4096);
+-    ASSERT_TRUE(ExecuteTiling(large, info));
+-    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_COMPACT));
++    EXPECT_EQ(plan.run, 80U);
++    EXPECT_EQ(plan.total, 12320U);
+ }
+ 
+ TEST(ConfusionTransposeDHost, IndependentShortBatchesUseSeparateCores)

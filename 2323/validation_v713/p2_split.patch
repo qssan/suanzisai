@@ -1,0 +1,218 @@
+--- v7.12/op_host/confusion_transpose_d_tiling.cpp
++++ p2_split/op_host/confusion_transpose_d_tiling.cpp
+@@ -411,6 +411,24 @@
+         }
+     }
+     return best != UINT64_MAX;
++}
++
++// Prediction uses aligned 512B ownership boundaries. Unknown GM bias is
++// still handled correctly by either kernel; this is only a performance choice.
++bool DenseRectPlan(const CTDCompact& p)
++{
++    if (p.axisCount < 2 || (p.runBytes != 2 && p.runBytes != 4 && p.runBytes != 8)) return false;
++    const uint32_t d = p.axisCount - 1;
++    if (p.extent[d] < 16 || p.srcStride[d - 1] != p.runBytes ||
++        p.srcStride[d] < p.runBytes) return false;
++    const uint64_t row = uint64_t(p.extent[d]) * p.runBytes;
++    if (row > UINT32_MAX) return false;
++    const uint32_t tail = p.extent[d - 1] % (32U / p.runBytes);
++    if (p.extent[d - 1] < 4 || (tail && tail < 4)) return true;
++    if (p.blockCount <= 1) return false;
++    const uint64_t owners = (uint64_t(p.totalBytes) + 511) / 512;
++    const uint64_t whole = owners / p.blockCount, extra = owners % p.blockCount;
++    return whole * 512 % row || (extra && (whole + 1) * 512 % row);
+ }
+ 
+ template<class T>
+@@ -491,10 +509,12 @@
+         } else if (SelectGridHost(t, grid)) {
+             CTDGrid gt{t, grid};
+             if (!Store(context, gt)) return ge::GRAPH_FAILED;
+-            context->SetTilingKey(GET_TPL_TILING_KEY(CTD_GRID));
++            const uint64_t row = uint64_t(t.extent[t.axisCount - 1]) * t.runBytes;
++            const bool dense = DenseRectPlan(t) && (row & (row - 1));
++            context->SetTilingKey(dense ? GET_TPL_TILING_KEY(CTD_GRID_RECT) : GET_TPL_TILING_KEY(CTD_GRID));
+         } else {
+             if (!Store(context, t)) return ge::GRAPH_FAILED;
+-            context->SetTilingKey(GET_TPL_TILING_KEY(CTD_COMPACT));
++            context->SetTilingKey(DenseRectPlan(t) ? GET_TPL_TILING_KEY(CTD_RECT) : GET_TPL_TILING_KEY(CTD_COMPACT));
+         }
+     } else {
+         if (!Store(context, plan)) return ge::GRAPH_FAILED;
+--- v7.12/op_kernel/confusion_transpose_d.cpp
++++ p2_split/op_kernel/confusion_transpose_d.cpp
+@@ -307,6 +307,13 @@
+ static __aicore__ inline void RunCompactFallback(GM_ADDR x, GM_ADDR y, const CTDCompact& p)
+ {
+     ConfusionTransposeD<CTD_COMPACT, CTDCompact> op;
++    op.Init(x, y, &p);
++    op.Process();
++}
++
++static __aicore__ inline void RunRectFallback(GM_ADDR x, GM_ADDR y, const CTDCompact& p)
++{
++    ConfusionTransposeD<CTD_RECT, CTDCompact> op;
+     op.Init(x, y, &p);
+     op.Process();
+ }
+@@ -591,6 +598,8 @@
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 9", CTDFlat);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 10", CTDFlat);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 11", CTDSmall);
++    REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 12", CTDCompact);
++    REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 13", CTDGrid);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 7", CTDCompact);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 6", CTDGrid);
+     if constexpr (schMode == CTD_SMALL) {
+@@ -620,14 +629,15 @@
+     } else if constexpr (schMode == CTD_BYTE) {
+         GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling);
+         ByteGather(x, y, data);
+-    } else if constexpr (schMode == CTD_GRID) {
++    } else if constexpr (schMode == CTD_GRID || schMode == CTD_GRID_RECT) {
+         GET_TILING_DATA_WITH_STRUCT(CTDGrid, data, tiling);
+         if (data.plan.blockCount > 1 && (reinterpret_cast<uint64_t>(y) & 511U) != 0U) {
+-            RunCompactFallback(x, y, data.plan);
++            if constexpr (schMode == CTD_GRID_RECT) RunRectFallback(x, y, data.plan);
++            else RunCompactFallback(x, y, data.plan);
+         } else {
+             GridTranspose(x, y, data.plan, data.grid);
+         }
+-    } else if constexpr (schMode == CTD_COMPACT || schMode == CTD_NLAST) {
++    } else if constexpr (schMode == CTD_COMPACT || schMode == CTD_NLAST || schMode == CTD_RECT) {
+         GET_TILING_DATA_WITH_STRUCT(CTDCompact, data, tiling);
+         ConfusionTransposeD<schMode, CTDCompact> op;
+         op.Init(x, y, &data);
+--- v7.12/op_kernel/confusion_transpose_d.h
++++ p2_split/op_kernel/confusion_transpose_d.h
+@@ -60,7 +60,7 @@
+         }
+         copyBytes_ = p_->tileBytes;
+         const uint64_t padded = (uint64_t(p_->runBytes) + 31) / 32 * 32;
+-        if constexpr (schMode == CTD_COMPACT || schMode == CTD_NLAST) {
++        if constexpr (schMode == CTD_COMPACT || schMode == CTD_NLAST || schMode == CTD_RECT) {
+             slots_ = p_->slots;
+             wholeRuns_ = p_->packedRuns;
+         } else {
+@@ -236,7 +236,8 @@
+         const uint64_t whole = Minimum(p_->extent[d - 1], end_ / row - firstFull);
+         const uint32_t word = run == 2 ? 2 : 4, budget = slots_ * copyBytes_;
+         for (uint32_t w = 128; w >= 32; w /= 2) {
+-            const uint32_t minCols = w == 32 ? 1U : static_cast<uint32_t>(3 * w / (4 * run));
++            constexpr bool dense = schMode == CTD_RECT || schMode == CTD_STRIDED;
++            const uint32_t minCols = w == 32 ? (dense ? 1U : 4U) : static_cast<uint32_t>(3 * w / (4 * run));
+             if (whole < minCols) continue;
+             for (uint32_t h = 128; h >= 32; h /= 2) {
+                 const uint32_t size = h * w;
+@@ -395,7 +396,8 @@
+             const uint64_t left = end_ - pos, inside = pos % rowBytes;
+             const uint64_t col = (pos / rowBytes) % p_->extent[d - 1];
+             const uint64_t whole = Minimum(left / rowBytes, p_->extent[d - 1] - col);
+-            if (!inside && whole >= 1) {
++            constexpr bool dense = schMode == CTD_RECT || schMode == CTD_STRIDED;
++            if (!inside && whole >= (dense ? 1U : 4U)) {
+                 const uint32_t cols = static_cast<uint32_t>(Minimum(whole, cols_));
+                 if (run != 1 && !indexed) { BuildIndex(); indexed = true; }
+                 Locate(pos / run);
+@@ -405,10 +407,14 @@
+                 pos += cols * rowBytes;
+             } else {
+                 const uint64_t n = inside ? Minimum(left, rowBytes - inside) : (whole ? whole * rowBytes : left);
+-                if (run != 1 && pos % run == 0 && n % run == 0) {
+-                    if (run == 2) RectTail<uint16_t>(pos, n);
+-                    else RectTail<uint32_t>(pos, n);
+-                    indexed = false;
++                if constexpr (dense) {
++                    if (run != 1 && pos % run == 0 && n % run == 0) {
++                        if (run == 2) RectTail<uint16_t>(pos, n);
++                        else RectTail<uint32_t>(pos, n);
++                        indexed = false;
++                    } else {
++                        CopyRange(pos, pos + n);
++                    }
+                 } else {
+                     CopyRange(pos, pos + n);
+                 }
+--- v7.12/op_kernel/confusion_transpose_d_tiling_key.h
++++ p2_split/op_kernel/confusion_transpose_d_tiling_key.h
+@@ -14,14 +14,16 @@
+ #define CTD_SEED 9
+ #define CTD_BYTE 10
+ #define CTD_BATCH 11
++#define CTD_RECT 12
++#define CTD_GRID_RECT 13
+ ASCENDC_TPL_ARGS_DECL(ConfusionTransposeD,
+     ASCENDC_TPL_UINT_DECL(schMode, 4, ASCENDC_TPL_UI_LIST,
+         CTD_SPANS, CTD_STRIDED, CTD_COMPACT, CTD_SMALL,
+-        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH));
++        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH, CTD_RECT, CTD_GRID_RECT));
+ ASCENDC_TPL_SEL(ASCENDC_TPL_ARGS_SEL(
+     ASCENDC_TPL_KERNEL_TYPE_SEL(ASCENDC_TPL_AIV_ONLY),
+     ASCENDC_TPL_UINT_SEL(schMode, ASCENDC_TPL_UI_LIST,
+         CTD_SPANS, CTD_STRIDED, CTD_COMPACT, CTD_SMALL,
+-        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH)));
++        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH, CTD_RECT, CTD_GRID_RECT)));
+ #endif
+ 
+--- v7.12/tests/ut/op_host/test_confusion_transpose_d_tiling.cpp
++++ p2_split/tests/ut/op_host/test_confusion_transpose_d_tiling.cpp
+@@ -101,6 +101,16 @@
+     }
+ }
+ 
++TEST(ConfusionTransposeDHost, DenseRectUsesIsolatedCompactKey)
++{
++    Args args("ConfusionTransposeD", {Tensor<Args>({200, 100})}, {Tensor<Args>({100, 200})},
++              Attrs<Args>({1, 0}, {100, 200}, true), nullptr, 32, 196608, 4096);
++    TilingInfo info;
++    ASSERT_TRUE(ExecuteTiling(args, info));
++    ASSERT_EQ(info.tilingDataSize, sizeof(CTDCompact));
++    EXPECT_EQ(info.tilingKey, GET_TPL_TILING_KEY(CTD_RECT));
++}
++
+ TEST(ConfusionTransposeDHost, RejectsWrongOutputAndWrongType)
+ {
+     TilingInfo info;
+--- v7.12/tests/ut/op_kernel/test_confusion_transpose_d.cpp
++++ p2_split/tests/ut/op_kernel/test_confusion_transpose_d.cpp
+@@ -46,7 +46,7 @@
+         ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
+     } else if constexpr (key == CTD_FLAT || key == CTD_ROW || key == CTD_SEED || key == CTD_BYTE) {
+         ASSERT_EQ(input.size(), plan.totalBytes);
+-    } else if constexpr (key == CTD_GRID) {
++    } else if constexpr (key == CTD_GRID || key == CTD_GRID_RECT) {
+         ASSERT_EQ(input.size(), plan.plan.totalBytes);
+         blocks = plan.plan.blockCount;
+     } else {
+@@ -121,6 +121,30 @@
+     Run<CTD_BATCH>(x, plan, golden, actual);
+ }
+ 
++TEST(ConfusionTransposeDKernel, DenseRectAndGridFallbackKeepCompactAbi)
++{
++    constexpr uint32_t rows = 200, cols = 100, word = 4;
++    std::vector<uint8_t> x(rows * cols * word), golden(x.size()), actual;
++    for (uint32_t i = 0; i < x.size(); ++i) x[i] = static_cast<uint8_t>(i * 73 + i / 256);
++    for (uint32_t r = 0; r < rows; ++r)
++        for (uint32_t c = 0; c < cols; ++c)
++            std::memcpy(golden.data() + (c * rows + r) * word,
++                        x.data() + (r * cols + c) * word, word);
++    const CTDCompact rect{rows * cols * word, word, 2, 32768, 5, 1, 4, 0,
++                          {cols, rows}, {word, cols * word}};
++    Run<CTD_RECT>(x, rect, golden, actual);
++    constexpr uint32_t edge = 64;
++    x.resize(edge * edge * word); golden.resize(x.size());
++    for (uint32_t r = 0; r < edge; ++r)
++        for (uint32_t c = 0; c < edge; ++c)
++            std::memcpy(golden.data() + (c * edge + r) * word,
++                        x.data() + (r * edge + c) * word, word);
++    const CTDGrid grid{
++        {edge * edge * word, word, 2, 32768, 4, 1, 4, 0, {edge, edge}, {word, edge * word}},
++        {64, 16, 64, 64, 4, 4, 256, 1, 16, 1}};
++    Run<CTD_GRID_RECT>(x, grid, golden, actual);
++}
++
+ TEST(ConfusionTransposeDKernel, ByteGatherPreservesEveryPayloadValue)
+ {
+     constexpr uint32_t rows = 13, cols = 65;

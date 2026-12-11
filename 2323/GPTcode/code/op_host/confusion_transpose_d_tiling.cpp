@@ -287,6 +287,45 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
     return true;
 }
 
+// Experimental whole-UB path for existing SmallPlan DMA shapes only.
+bool TinyGatherPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
+                    const CTDSmall& small, CTDFlat& f)
+{
+    if (p.totalBytes < 8192 || p.totalBytes > 16384 || p.axisCount < 2 || p.axisCount > 16 ||
+        p.runBytes != 32 || ub <= 8192) return false;
+    if (SmallGatherHeight(small, static_cast<uint32_t>(p.extent[p.axisCount - 1]),
+                          static_cast<uint32_t>(p.extent[p.axisCount - 2]))) return false;
+    const uint32_t reads = small.groups > small.blocks ? uint32_t(small.lines) * small.blocks :
+                                                       uint32_t(small.groups) * small.lines;
+    const bool batchSource = small.groups > small.blocks;
+    const uint32_t sourceStep = batchSource ? uint32_t(small.lines) * small.blocks * small.run :
+                                             small.run + small.srcGap;
+    // Contiguous GM bursts and 512B-step reads already favor the DMA path.
+    if (reads < 12 || (!batchSource && !small.srcGap) || sourceStep % 512 == 0) return false;
+    const uint64_t word = p.runBytes % 4 == 0 ? 4 : 2, words = p.totalBytes / word;
+    const uint64_t capacity = ((p.totalBytes + 31) / 32 * 32);
+    const uint64_t budget = std::min<uint64_t>(ub - 8192, 184U * 1024U);
+    if (words > 8192 || 2 * capacity + ((words * 4 + 31) / 32 * 32) > budget) return false;
+    uint64_t seed = p.runBytes / word;
+    uint32_t axis = p.axisCount, group = 1;
+    while (seed % 8 && axis) {
+        --axis;
+        const uint32_t need = 8 / static_cast<uint32_t>(seed & (0U - seed));
+        group = p.extent[axis] % need == 0 ? need : static_cast<uint32_t>(p.extent[axis]);
+        seed *= group;
+    }
+    if (seed % 8 || seed > 64) return false;
+    f.totalBytes = static_cast<uint32_t>(p.totalBytes); f.wordBytes = static_cast<uint32_t>(word);
+    f.rank = p.axisCount; f.runBytes = static_cast<uint32_t>(p.runBytes);
+    f.kind = 2; f.seedWords = static_cast<uint32_t>(seed); f.seedAxis = axis;
+    f.seedGroup = group; f.tileWords = static_cast<uint32_t>(words);
+    for (uint32_t d = 0; d < p.axisCount; ++d) {
+        f.extent[d] = static_cast<uint32_t>(p.extent[d]);
+        f.srcStride[d] = static_cast<uint32_t>(p.srcStride[d]);
+    }
+    return true;
+}
+
 // Byte payloads widen losslessly to half so the existing 16-bit Gather can
 // reorder odd feature widths. Keep proven-fast byte DMA/Rect shapes unchanged.
 bool BytePlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
@@ -457,6 +496,10 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
         context->SetBlockDim(1);
         if (!Store(context, flat)) return ge::GRAPH_FAILED;
         context->SetTilingKey(GET_TPL_TILING_KEY(CTD_BYTE));
+    } else if (useSmall && TinyGatherPlan(plan, ub, small, flat)) {
+        context->SetBlockDim(1);
+        if (!Store(context, flat)) return ge::GRAPH_FAILED;
+        context->SetTilingKey(GET_TPL_TILING_KEY(CTD_RAW));
     } else if (useSmall) {
         const uint32_t gatherHeight = (small.total && plan.axisCount >= 2)
             ? SmallGatherHeight(small,
