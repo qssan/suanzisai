@@ -1,0 +1,58 @@
+{
+  "evidence_level": "Console summaries observed before SSH disconnect; complete raw hardware reports remain on remote host and have NOT yet been fetched",
+  "board": "Ascend910B2",
+  "cann": "9.1.0",
+  "remote_root": "/workspace/ctd_v715_hw",
+  "native_build_pass_tags": [
+    "c01",
+    "c02",
+    "fold",
+    "split",
+    "mix"
+  ],
+  "original_comparison": {
+    "c01": {
+      "configuration_executions": 2757,
+      "geo500": 1.0015807774311398,
+      "geo_key5_340": 1.0590502408411535,
+      "geo_holdout400": 0.9980335605837942,
+      "key5_entry_fp32_bytes": 3356,
+      "key5_entry_fp16_bytes": 3580
+    },
+    "c02": {
+      "configuration_executions": 2757,
+      "geo500": 0.9942243143550064,
+      "geo_key5_340": 1.06000348647719,
+      "geo_holdout400": 1.0000861928868798,
+      "key5_entry_fp32_bytes": 3040,
+      "key5_entry_fp16_bytes": 3200
+    },
+    "fold": {
+      "configuration_executions": 2757,
+      "geo500": 0.9973453102756894,
+      "geo_key5_340": 1.1019481792264656,
+      "geo_holdout400": 1.0013423813369775,
+      "key5_entry_fp32_bytes": 1808,
+      "key5_entry_fp16_bytes": 1920
+    },
+    "split": {
+      "configuration_executions": 2757,
+      "geo500": 0.9929367451047327,
+      "geo_key5_340": 1.0337887005436588,
+      "geo_holdout400": 0.9983602105569956,
+      "key5_entry_fp32_bytes": 1736,
+      "key13_entry_fp32_bytes": 2012
+    }
+  },
+  "fresh_comparison500_observed": {
+    "baseline_tags": [
+      "final715a",
+      "final715b"
+    ],
+    "mix_geo500": 0.9994227536531478,
+    "fold_geo500": 1.0027182313565928
+  },
+  "fresh_key5_holdout_cold_results": "Pending retrieval; nohup run-mix.sh was running at disconnect",
+  "root_access": "Existing persistent SSH forcibly closed by jump host; reconnect explicitly returned platform authorization denied",
+  "safe_sources": "fold_safe/mix_safe are NOT native-built or timed yet; do not relabel old results as safe-version measurements"
+}

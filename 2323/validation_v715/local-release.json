@@ -1,0 +1,17 @@
+{
+  "compiler": "g++ -O3 -std=c++17",
+  "regression": 18632,
+  "extended": 10080,
+  "stratified": 528,
+  "typed_high_level": 1287,
+  "raw_v714": 2614,
+  "raw_direct": 899,
+  "raw_typed_replay": 899,
+  "raw_stripe_boundaries": 2130,
+  "byte_exact_executions": 37069,
+  "additional_tiling_only": 522,
+  "distinct_shapes": false,
+  "raw_peak_ub": 188416,
+  "legacy_peak_ub": 192512,
+  "max_dma_blocks": 4095
+}

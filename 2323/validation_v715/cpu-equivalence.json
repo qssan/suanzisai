@@ -1,0 +1,16 @@
+{
+  "fold_safe": {
+    "reference": "fold",
+    "preprocessed_cpu_path_identical": true,
+    "normalization": "Only candidate include-directory strings in __FILE__ assertions normalized",
+    "bytes": 2344207,
+    "sha256": "0a9252bd611e2bbc3fe59b187b3cd0c289a9fb27dc52b5d854685e3bc76d5f03"
+  },
+  "mix_safe": {
+    "reference": "mix",
+    "preprocessed_cpu_path_identical": true,
+    "normalization": "Only candidate include-directory strings in __FILE__ assertions normalized",
+    "bytes": 2344207,
+    "sha256": "0a9252bd611e2bbc3fe59b187b3cd0c289a9fb27dc52b5d854685e3bc76d5f03"
+  }
+}

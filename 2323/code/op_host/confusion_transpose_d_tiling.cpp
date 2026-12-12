@@ -266,9 +266,12 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
     const uint64_t chunk = 1024;
     const uint64_t scratch = 3 * ((chunk * 4 + 31) / 32 * 32);
     if (available <= input + scratch + 2 * kAlign) return false;
-    uint64_t tile = std::min(words, (available - input - scratch) / (word + 4));
-    tile -= tile % (32 / word);
-    if (tile < 32 / word) return false;
+    // Reserve whole DMA blocks, but keep the exact number of valid words when
+    // the final partial block fits. Rounding down first forces a tiny second Gather.
+    const uint64_t capacity = (available - input - scratch) / (word + 4);
+    const uint64_t aligned = capacity - capacity % (32 / word);
+    if (!aligned) return false;
+    const uint64_t tile = std::min(words, aligned);
     f.totalBytes = static_cast<uint32_t>(p.totalBytes);
     f.wordBytes = static_cast<uint32_t>(word);
     f.tileWords = static_cast<uint32_t>(tile);
@@ -489,7 +492,18 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
         if (!Store(context, batch)) return ge::GRAPH_FAILED;
         context->SetTilingKey(plan.totalBytes>81920?GET_TPL_TILING_KEY(CTD_BATCH_LARGE):GET_TPL_TILING_KEY(CTD_BATCH));
     } else if (FlatPlan(plan, ub, useSmall ? &small : nullptr, flat, wordHint)) {
-        context->SetBlockDim(1);
+        // Key 5 alone uses seedWords as its output stripe length. Budget room for
+        // the initial GM bias so that interior boundaries are physical 512 B lines.
+        uint32_t blocks = 1;
+        if (flat.kind == 0 && flat.totalBytes > 1024U * flat.wordBytes && cores > 1) {
+            const uint32_t limit = std::min(cores, 32U);
+            const uint32_t span = flat.totalBytes + 511U;
+            const uint32_t pitch = std::max(1024U * flat.wordBytes,
+                ((span + limit * 512U - 1U) / (limit * 512U)) * 512U);
+            flat.seedWords = pitch / flat.wordBytes;
+            blocks = (span + pitch - 1U) / pitch;
+        }
+        context->SetBlockDim(blocks);
         if (!Store(context, flat)) return ge::GRAPH_FAILED;
         context->SetTilingKey(flat.kind == 2 ? GET_TPL_TILING_KEY(CTD_SEED) :
                               flat.kind == 1 ? GET_TPL_TILING_KEY(CTD_ROW) : GET_TPL_TILING_KEY(CTD_FLAT));

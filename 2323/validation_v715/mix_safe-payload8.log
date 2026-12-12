@@ -1,0 +1,16 @@
+PROBE fp32_2x3x4x5x6_p02143 key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE int64_2x3x4x5x7_p42031 key=5 blk=1 totalB=6720 word=4 tileW=1680 rank=5 axisCnt=5 vec=16(adds=16,muls=0,add=0,cast=0) gather=4 pipeV=18 sv=1 vs=0 mte2v=1 dmaR=1 dmaW=1 peakUB=29376
+PROBE fp32_2x3x4x5x7_p42031 key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE fp16_2x3x4x5x7_p42031 key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE int8_2x3x4x5x7_p42031 key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE fp32_2pow12_rev key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE fp16_2pow12_rev key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE fp32_odd_3x5x7x3_p3120 key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE fp32_odd_3x3x3x5x7_p42031 key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE fp32_tile_split_32kUB key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE int64_tile_split_32kUB key=5 blk=1 totalB=6720 word=4 tileW=1464 rank=5 axisCnt=5 vec=96(adds=36,muls=30,add=15,cast=15) gather=4 pipeV=80 sv=3 vs=1 mte2v=1 dmaR=1 dmaW=2 peakUB=30976
+PROBE fp32_large_flat_3x5x7x9x3 key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE fp32_row24_5x7x3x3_p2031 key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE fp32_row20_3x7x5x5_p1302 key=0 blk=0 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+SUMMARY totalChecked=216 totalRawExecuted=195 key5Executed=67 key5ZeroCast=19 key5PeakUB=188416 globalPeakUB=188416 globalGathers=528
+BY_KEY 1:5 2:16 3:3 4:9 5:67 8:95 9:21 

@@ -1,0 +1,24 @@
+BYTE_EXTRA_CASES=2428 BYTE_KEY_CASES=2458
+ROW_EXTRA_CASES=2244
+BATCH_EXTRA_CASES=2400
+PASSED_CASES=18632
+BENCH|public3_fp32|host_us=0.59|sim910b_us=2.77|blocks=1|key=8|dmaR=1|dmaW=1|5hd=0|gather=1|sv=1|qDepth=1|ubKB=1.19
+BENCH|public4_fp32|host_us=0.61|sim910b_us=2.75|blocks=1|key=8|dmaR=1|dmaW=1|5hd=0|gather=1|sv=1|qDepth=1|ubKB=1.00
+BENCH|public1_fp32|host_us=0.56|sim910b_us=2.73|blocks=1|key=8|dmaR=1|dmaW=1|5hd=0|gather=1|sv=1|qDepth=1|ubKB=1.47
+BENCH|nhwc_c3_fp32|host_us=1.31|sim910b_us=2.78|blocks=1|key=8|dmaR=1|dmaW=1|5hd=0|gather=1|sv=1|qDepth=1|ubKB=5.94
+BENCH|nhwc_c12_fp32|host_us=3.77|sim910b_us=2.89|blocks=1|key=8|dmaR=1|dmaW=1|5hd=0|gather=1|sv=1|qDepth=1|ubKB=22.22
+BENCH|nhwc_c24_fp32|host_us=1.32|sim910b_us=3.15|blocks=1|key=3|dmaR=14|dmaW=1|5hd=0|gather=0|sv=0|qDepth=1|ubKB=14.44
+BENCH|transformer_h6_d8_fp32|host_us=0.77|sim910b_us=3.02|blocks=1|key=3|dmaR=12|dmaW=1|5hd=0|gather=0|sv=0|qDepth=1|ubKB=6.38
+BENCH|5d_i64_bias64|host_us=16.97|sim910b_us=3.50|blocks=1|key=5|dmaR=1|dmaW=1|5hd=0|gather=1|sv=0|qDepth=1|ubKB=31.69
+BENCH|mat_32x32_fp32_4KB|host_us=1.41|sim910b_us=2.83|blocks=1|key=9|dmaR=1|dmaW=1|5hd=0|gather=1|sv=1|qDepth=1|ubKB=12.00
+BENCH|mat_64x64_fp16_8KB|host_us=5.76|sim910b_us=2.89|blocks=1|key=9|dmaR=1|dmaW=1|5hd=0|gather=1|sv=1|qDepth=1|ubKB=32.00
+BENCH|small_32x64_fp16|host_us=2.46|sim910b_us=2.85|blocks=1|key=9|dmaR=1|dmaW=1|5hd=0|gather=1|sv=1|qDepth=1|ubKB=16.00
+BENCH|small_20x64_fp32|host_us=2.72|sim910b_us=2.82|blocks=1|key=4|dmaR=1|dmaW=1|5hd=0|gather=1|sv=1|qDepth=1|ubKB=17.00
+BENCH|rect_200x100_fp32_bias64|host_us=85.01|sim910b_us=4.83|blocks=10|key=2|dmaR=61|dmaW=61|5hd=0|gather=61|sv=64|qDepth=4|ubKB=188.00
+BENCH|grid_256x256_fp16|host_us=89.38|sim910b_us=3.84|blocks=16|key=6|dmaR=16|dmaW=16|5hd=0|gather=16|sv=16|qDepth=1|ubKB=32.00
+BENCH|grid_256x512_fp16|host_us=165.32|sim910b_us=4.24|blocks=32|key=6|dmaR=32|dmaW=32|5hd=0|gather=32|sv=32|qDepth=1|ubKB=32.00
+BENCH|grid_128x256_fp32|host_us=46.37|sim910b_us=3.82|blocks=16|key=6|dmaR=16|dmaW=16|5hd=0|gather=16|sv=16|qDepth=1|ubKB=24.00
+BENCH|grid_4d_8x16x64x64_fp16|host_us=290.46|sim910b_us=4.78|blocks=48|key=7|dmaR=544|dmaW=48|5hd=0|gather=0|sv=0|qDepth=4|ubKB=188.00
+BENCH|grid_512x512_fp32|host_us=366.49|sim910b_us=4.69|blocks=48|key=6|dmaR=44|dmaW=44|5hd=0|gather=44|sv=44|qDepth=1|ubKB=72.00
+MAX_UB=192512 MAX_DMA_BLOCKS=4095
+KEY_CASES 1:162 2:2655 3:2377 4:1928 5:2538 6:146 7:255 8:2311 9:3344 10:2470 11:412 12:52

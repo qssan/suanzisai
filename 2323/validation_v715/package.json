@@ -1,0 +1,21 @@
+{
+  "problem": "2323 ConfusionTransposeD",
+  "version": "v7.15",
+  "judge_status": "Pending",
+  "file": "ConfusionTransposeD_2323_v7.15.zip",
+  "bytes": 60323,
+  "sha256": "41e11d934dd8856d93e4c3d35d90837233071ce74715ba9c978de4db8f51de31",
+  "regular_files": 38,
+  "cr_bytes": 0,
+  "trailing_lf": true,
+  "testzip": null,
+  "modified_files": [
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "op_kernel/confusion_transpose_d.cpp"
+  ],
+  "source_manifest_sha256": "ec7e3d1f3bcbaa6a79637cd208aea683900f222d26ef802eef383afb8778f307",
+  "hardware": "Ascend910B2",
+  "simulator": "Ascend910B3",
+  "config_executions": 3605,
+  "supplemental_holdout_rechecks": 2
+}

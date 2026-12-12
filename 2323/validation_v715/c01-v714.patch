@@ -1,0 +1,73 @@
+--- v7.14/op_kernel/confusion_transpose_d.cpp
++++ c01/op_kernel/confusion_transpose_d.cpp
+@@ -727,9 +727,60 @@
+     const uint32_t total=p.totalBytes,word=kPayloadBytes?(kPayloadBytes>=4?4U:2U):p.wordBytes,words=total/word,scratch=1024;
+     const uint32_t outAt=256+Align32(total),indexAt=outAt+Align32(p.tileWords*word),posAt=indexAt+Align32(p.tileWords*4);
+     auto in=(__ubuf__ uint8_t*)uint64_t(256);auto out=(__ubuf__ uint8_t*)uint64_t(outAt);
+-    auto index=(__ubuf__ int32_t*)uint64_t(indexAt);auto pos=(__ubuf__ float*)uint64_t(posAt);
++    auto index=(__ubuf__ int32_t*)uint64_t(indexAt);
++    RawRead(in,x,total);
++    // Exact integer LUT: pad innermost row to 8 words, expand outer axes via RawRepeat,
++    // and compact to dense index with one uint32 Gather (reusing out as pack when word==4).
++    if(p.tileWords>=words&&p.rank>=2){
++        const uint32_t last=p.rank-1,lanes=p.runBytes/word,rows=p.extent[last],rowWords=rows*lanes;
++        const uint32_t pitchWords=(rowWords+7U)&~7U,rowCount=words/rowWords;
++        const uint32_t g=(rowWords&1U)?1U:((rowWords&2U)?2U:((rowWords&4U)?4U:8U));
++        const uint32_t rowsPerLcm=8U/g,lcmUnit=rowsPerLcm*rowWords;
++        const uint32_t paddedWords=rowCount*pitchWords;
++        const uint32_t tmpBytes=Align32(paddedWords*4U),packBytes=Align32(words*4U);
++        const bool packInOut=packBytes<=Align32(total);
++        const bool fitsBudget=packInOut?(tmpBytes<=12288U):(tmpBytes+packBytes<=12288U);
++        if(rowWords<=32U&&lcmUnit<=64U&&fitsBudget){
++            auto tmp=(__ubuf__ int32_t*)uint64_t(posAt);
++            auto pack=packInOut?(__ubuf__ int32_t*)uint64_t(outAt):(__ubuf__ int32_t*)uint64_t(posAt+tmpBytes);
++            const uint32_t sLast=p.srcStride[last];
++            uint32_t t=0;
++            for(uint32_t r=0;r<rows;++r){
++                const uint32_t base=r*sLast;
++                for(uint32_t l=0;l<lanes;++l)tmp[t++]=static_cast<int32_t>(base+l*word);
++            }
++            while(t<pitchWords)tmp[t++]=0;
++            const uint32_t seedRows=static_cast<uint32_t>(Minimum(rowCount,rowsPerLcm));
++            uint32_t pk=0;
++            for(uint32_t r=0;r<seedRows;++r){
++                const uint32_t base=r*pitchWords*4U;
++                for(uint32_t c=0;c<rowWords;++c)pack[pk++]=static_cast<int32_t>(base+c*4U);
++            }
++            RawScalarReady();
++            uint32_t entries=pitchWords;
++            for(uint32_t d=last;d>0;--d){
++                RawRepeat(tmp,entries,p.extent[d-1],p.srcStride[d-1]);
++                entries*=p.extent[d-1];
++            }
++            if(rowCount>rowsPerLcm){
++                const uint32_t fullGroups=rowCount/rowsPerLcm,remRows=rowCount%rowsPerLcm;
++                if(fullGroups>1)RawRepeat(pack,lcmUnit,fullGroups,rowsPerLcm*pitchWords*4U);
++                if(remRows){
++                    AddsImpl<int32_t>(pack+fullGroups*lcmUnit,pack,
++                        static_cast<int32_t>(fullGroups*rowsPerLcm*pitchWords*4U),
++                        static_cast<int32_t>(remRows*rowWords));
++                    pipe_barrier(PIPE_V);
++                }
++            }
++            RawReorder<uint32_t>((__ubuf__ uint8_t*)index,(__ubuf__ uint8_t*)tmp,pack,words*4U,paddedWords*4U);
++            wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
++            RawReorderWord(out,in,index,word,total,total);
++            RawWrite(y,out,1,total);
++            return;
++        }
++    }
++    auto pos=(__ubuf__ float*)uint64_t(posAt);
+     auto q=(__ubuf__ float*)uint64_t(posAt+Align32(scratch*4));auto iq=(__ubuf__ int32_t*)uint64_t(posAt+2*Align32(scratch*4));
+-    RawRead(in,x,total);wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
+     for(uint32_t first=0;first<words;first+=p.tileWords){
+         const uint32_t active=static_cast<uint32_t>(Minimum(p.tileWords,words-first));
+         for(uint32_t start=0;start<active;start+=scratch){
+@@ -749,6 +800,7 @@
+                 AddImpl<int32_t>(index+start,index+start,iq,static_cast<int32_t>(n));pipe_barrier(PIPE_V);
+             }
+         }
++        if(!first)wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
+         RawReorderWord(out,in,index,word,active*word,total);RawWrite(y+first*word,out,1,active*word);
+         // RawWrite waits MTE3->S, after its V->MTE3 dependency: no live LUT reads remain.
+     }

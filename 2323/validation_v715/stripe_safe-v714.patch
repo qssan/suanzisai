@@ -1,0 +1,81 @@
+--- a/op_kernel/confusion_transpose_d.cpp
++++ b/op_kernel/confusion_transpose_d.cpp
+@@ -723,32 +723,48 @@
+ }
+ __aicore__ inline void RawFlat(GM_ADDR x,GM_ADDR y,const CTDFlat& p)
+ {
+-    if(GetBlockIdx())return;
+     const uint32_t total=p.totalBytes,word=kPayloadBytes?(kPayloadBytes>=4?4U:2U):p.wordBytes,words=total/word,scratch=1024;
++    const uint32_t id=GetBlockIdx(), bias=reinterpret_cast<uint64_t>(y)&511U;
++    uint32_t begin=0, end=words;
++    if (p.seedWords && bias%word==0) {
++        // Each internal cut is aligned in physical GM. A spare tail core may be idle.
++        begin=id ? id*p.seedWords-bias/word : 0U;
++        if (begin>=words) return;
++        end=static_cast<uint32_t>(Minimum(words,(id+1U)*p.seedWords-bias/word));
++    } else if (id) {
++        // An unaligned word would straddle a cut. Let core 0 handle the entire output.
++        return;
++    }
+     const uint32_t outAt=256+Align32(total),indexAt=outAt+Align32(p.tileWords*word),posAt=indexAt+Align32(p.tileWords*4);
+     auto in=(__ubuf__ uint8_t*)uint64_t(256);auto out=(__ubuf__ uint8_t*)uint64_t(outAt);
+-    auto index=(__ubuf__ int32_t*)uint64_t(indexAt);auto pos=(__ubuf__ float*)uint64_t(posAt);
++    auto index=(__ubuf__ int32_t*)uint64_t(indexAt);
++    RawRead(in,x,total);
++    auto pos=(__ubuf__ float*)uint64_t(posAt);
+     auto q=(__ubuf__ float*)uint64_t(posAt+Align32(scratch*4));auto iq=(__ubuf__ int32_t*)uint64_t(posAt+2*Align32(scratch*4));
+-    RawRead(in,x,total);wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
+-    for(uint32_t first=0;first<words;first+=p.tileWords){
+-        const uint32_t active=static_cast<uint32_t>(Minimum(p.tileWords,words-first));
++    // When inverse[0]==1.0f (divisor==1), floor((i+0.5)*1)==i: fold d=0 directly into initial iota step.
++    const bool foldFirst=p.axisCount>0&&p.inverse[0]==1.0f;
++    const int32_t step=foldFirst?(static_cast<int32_t>(word)+p.coefficient[0]):static_cast<int32_t>(word);
++    const uint32_t startAxis=foldFirst?1U:0U;
++    for(uint32_t first=begin;first<end;first+=p.tileWords){
++        const uint32_t active=static_cast<uint32_t>(Minimum(p.tileWords,end-first));
+         for(uint32_t start=0;start<active;start+=scratch){
+             if(start){set_flag(PIPE_V,PIPE_S,EVENT_ID0);wait_flag(PIPE_V,PIPE_S,EVENT_ID0);}
+             const uint32_t n=static_cast<uint32_t>(Minimum(scratch,active-start));
+-            for(uint32_t i=0;i<8;++i){index[start+i]=static_cast<int32_t>((first+start+i)*word);pos[i]=static_cast<float>(static_cast<int32_t>(first+start+i))+0.5f;}
++            for(uint32_t i=0;i<8;++i){index[start+i]=static_cast<int32_t>(uint32_t(first+start+i)*static_cast<uint32_t>(step));pos[i]=static_cast<float>(static_cast<int32_t>(first+start+i))+0.5f;}
+             RawScalarReady();
+             for(uint32_t at=8;at<n;at*=2){
+                 const int32_t more=static_cast<int32_t>(Minimum(at,n-at));
+-                AddsImpl<int32_t>(index+start+at,index+start,static_cast<int32_t>(at*word),more);
++                AddsImpl<int32_t>(index+start+at,index+start,static_cast<int32_t>(at)*step,more);
+                 AddsImpl<float>(pos+at,pos,static_cast<float>(static_cast<int32_t>(at)),more);pipe_barrier(PIPE_V);
+             }
+-            for(uint32_t d=0;d<p.axisCount;++d){
++            for(uint32_t d=startAxis;d<p.axisCount;++d){
+                 MulsImpl<float>(q,pos,p.inverse[d],static_cast<int32_t>(n));pipe_barrier(PIPE_V);
+                 CastImpl<int32_t,float>(iq,q,RoundMode::CAST_FLOOR,n);pipe_barrier(PIPE_V);
+                 MulsImpl<int32_t>(iq,iq,p.coefficient[d],static_cast<int32_t>(n));pipe_barrier(PIPE_V);
+                 AddImpl<int32_t>(index+start,index+start,iq,static_cast<int32_t>(n));pipe_barrier(PIPE_V);
+             }
+         }
++        if(first==begin)wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
+         RawReorderWord(out,in,index,word,active*word,total);RawWrite(y+first*word,out,1,active*word);
+         // RawWrite waits MTE3->S, after its V->MTE3 dependency: no live LUT reads remain.
+     }
+--- a/op_host/confusion_transpose_d_tiling.cpp
++++ b/op_host/confusion_transpose_d_tiling.cpp
+@@ -489,7 +489,18 @@
+         if (!Store(context, batch)) return ge::GRAPH_FAILED;
+         context->SetTilingKey(plan.totalBytes>81920?GET_TPL_TILING_KEY(CTD_BATCH_LARGE):GET_TPL_TILING_KEY(CTD_BATCH));
+     } else if (FlatPlan(plan, ub, useSmall ? &small : nullptr, flat, wordHint)) {
+-        context->SetBlockDim(1);
++        // Key 5 alone uses seedWords as its output stripe length. Budget room for
++        // the initial GM bias so that interior boundaries are physical 512 B lines.
++        uint32_t blocks = 1;
++        if (flat.kind == 0 && flat.totalBytes > 1024U * flat.wordBytes && cores > 1) {
++            const uint32_t limit = std::min(cores, 32U);
++            const uint32_t span = flat.totalBytes + 511U;
++            const uint32_t pitch = std::max(1024U * flat.wordBytes,
++                ((span + limit * 512U - 1U) / (limit * 512U)) * 512U);
++            flat.seedWords = pitch / flat.wordBytes;
++            blocks = (span + pitch - 1U) / pitch;
++        }
++        context->SetBlockDim(blocks);
+         if (!Store(context, flat)) return ge::GRAPH_FAILED;
+         context->SetTilingKey(flat.kind == 2 ? GET_TPL_TILING_KEY(CTD_SEED) :
+                               flat.kind == 1 ? GET_TPL_TILING_KEY(CTD_ROW) : GET_TPL_TILING_KEY(CTD_FLAT));

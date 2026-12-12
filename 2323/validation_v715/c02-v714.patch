@@ -1,0 +1,84 @@
+--- v7.14/op_kernel/confusion_transpose_d.cpp
++++ c02/op_kernel/confusion_transpose_d.cpp
+@@ -727,28 +727,76 @@
+     const uint32_t total=p.totalBytes,word=kPayloadBytes?(kPayloadBytes>=4?4U:2U):p.wordBytes,words=total/word,scratch=1024;
+     const uint32_t outAt=256+Align32(total),indexAt=outAt+Align32(p.tileWords*word),posAt=indexAt+Align32(p.tileWords*4);
+     auto in=(__ubuf__ uint8_t*)uint64_t(256);auto out=(__ubuf__ uint8_t*)uint64_t(outAt);
+-    auto index=(__ubuf__ int32_t*)uint64_t(indexAt);auto pos=(__ubuf__ float*)uint64_t(posAt);
++    auto index=(__ubuf__ int32_t*)uint64_t(indexAt);
++    RawRead(in,x,total);
++    // Exact grouped-seed expansion: when an 8-aligned inner suffix is compact (<=160 words, <=1/4 of words),
++    // build the seed incrementally without div/mod and expand all outer axes via RawRepeat (0 float/Cast/scratch).
++    if(p.tileWords>=words&&p.rank>=2){
++        const uint32_t lanes=p.runBytes/word;
++        uint32_t seed=lanes,axis=p.rank,group=1;
++        while((seed&7U)&&axis){
++            --axis;
++            const uint32_t need=8U/(seed&(0U-seed));
++            group=(p.extent[axis]%need==0)?need:p.extent[axis];
++            seed*=group;
++        }
++        if((seed&7U)==0&&seed<=160U&&seed*4U<=words){
++            uint32_t coord[16]{};
++            uint32_t off=0,at=0;
++            const uint32_t seedRuns=seed/lanes;
++            for(uint32_t s=0;s<seedRuns;++s){
++                for(uint32_t l=0;l<lanes;++l)index[at++]=static_cast<int32_t>(off+l*word);
++                if(s+1<seedRuns){
++                    for(uint32_t d=p.rank;d-->axis;){
++                        if(++coord[d]<p.extent[d]){off+=p.srcStride[d];break;}
++                        off-=(p.extent[d]-1U)*p.srcStride[d];
++                        coord[d]=0;
++                    }
++                }
++            }
++            RawScalarReady();
++            uint32_t entries=seed;
++            if(axis<p.rank){
++                const uint32_t n=p.extent[axis]/group;
++                RawRepeat(index,entries,n,group*p.srcStride[axis]);
++                entries*=n;
++            }
++            for(uint32_t d=axis;d>0;--d){
++                RawRepeat(index,entries,p.extent[d-1],p.srcStride[d-1]);
++                entries*=p.extent[d-1];
++            }
++            wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
++            RawReorderWord(out,in,index,word,total,total);
++            RawWrite(y,out,1,total);
++            return;
++        }
++    }
++    auto pos=(__ubuf__ float*)uint64_t(posAt);
+     auto q=(__ubuf__ float*)uint64_t(posAt+Align32(scratch*4));auto iq=(__ubuf__ int32_t*)uint64_t(posAt+2*Align32(scratch*4));
+-    RawRead(in,x,total);wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
++    // When inverse[0]==1.0f (divisor==1), floor((i+0.5)*1)==i: fold d=0 directly into initial iota step.
++    const bool foldFirst=p.axisCount>0&&p.inverse[0]==1.0f;
++    const int32_t step=foldFirst?(static_cast<int32_t>(word)+p.coefficient[0]):static_cast<int32_t>(word);
++    const uint32_t startAxis=foldFirst?1U:0U;
+     for(uint32_t first=0;first<words;first+=p.tileWords){
+         const uint32_t active=static_cast<uint32_t>(Minimum(p.tileWords,words-first));
+         for(uint32_t start=0;start<active;start+=scratch){
+             if(start){set_flag(PIPE_V,PIPE_S,EVENT_ID0);wait_flag(PIPE_V,PIPE_S,EVENT_ID0);}
+             const uint32_t n=static_cast<uint32_t>(Minimum(scratch,active-start));
+-            for(uint32_t i=0;i<8;++i){index[start+i]=static_cast<int32_t>((first+start+i)*word);pos[i]=static_cast<float>(static_cast<int32_t>(first+start+i))+0.5f;}
++            for(uint32_t i=0;i<8;++i){index[start+i]=static_cast<int32_t>(first+start+i)*step;pos[i]=static_cast<float>(static_cast<int32_t>(first+start+i))+0.5f;}
+             RawScalarReady();
+             for(uint32_t at=8;at<n;at*=2){
+                 const int32_t more=static_cast<int32_t>(Minimum(at,n-at));
+-                AddsImpl<int32_t>(index+start+at,index+start,static_cast<int32_t>(at*word),more);
++                AddsImpl<int32_t>(index+start+at,index+start,static_cast<int32_t>(at)*step,more);
+                 AddsImpl<float>(pos+at,pos,static_cast<float>(static_cast<int32_t>(at)),more);pipe_barrier(PIPE_V);
+             }
+-            for(uint32_t d=0;d<p.axisCount;++d){
++            for(uint32_t d=startAxis;d<p.axisCount;++d){
+                 MulsImpl<float>(q,pos,p.inverse[d],static_cast<int32_t>(n));pipe_barrier(PIPE_V);
+                 CastImpl<int32_t,float>(iq,q,RoundMode::CAST_FLOOR,n);pipe_barrier(PIPE_V);
+                 MulsImpl<int32_t>(iq,iq,p.coefficient[d],static_cast<int32_t>(n));pipe_barrier(PIPE_V);
+                 AddImpl<int32_t>(index+start,index+start,iq,static_cast<int32_t>(n));pipe_barrier(PIPE_V);
+             }
+         }
++        if(!first)wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
+         RawReorderWord(out,in,index,word,active*word,total);RawWrite(y+first*word,out,1,active*word);
+         // RawWrite waits MTE3->S, after its V->MTE3 dependency: no live LUT reads remain.
+     }

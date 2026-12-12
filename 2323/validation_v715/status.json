@@ -1,0 +1,49 @@
+{
+  "state": "packaged_pending_judge",
+  "main_code": "v7.15",
+  "official_v715_zip_created": true,
+  "selected": "dense_safe",
+  "hardware": "Ascend910B2",
+  "simulator": "Ascend910B3",
+  "raw_hardware_evidence_downloaded": true,
+  "package": {
+    "problem": "2323 ConfusionTransposeD",
+    "version": "v7.15",
+    "judge_status": "Pending",
+    "file": "ConfusionTransposeD_2323_v7.15.zip",
+    "bytes": 60323,
+    "sha256": "41e11d934dd8856d93e4c3d35d90837233071ce74715ba9c978de4db8f51de31",
+    "regular_files": 38,
+    "cr_bytes": 0,
+    "trailing_lf": true,
+    "testzip": null,
+    "modified_files": [
+      "op_host/confusion_transpose_d_tiling.cpp",
+      "op_kernel/confusion_transpose_d.cpp"
+    ],
+    "source_manifest_sha256": "ec7e3d1f3bcbaa6a79637cd208aea683900f222d26ef802eef383afb8778f307",
+    "hardware": "Ascend910B2",
+    "simulator": "Ascend910B3",
+    "config_executions": 3605,
+    "supplemental_holdout_rechecks": 2
+  },
+  "local": {
+    "compiler": "g++ -O3 -std=c++17",
+    "regression": 18632,
+    "extended": 10080,
+    "stratified": 528,
+    "typed_high_level": 1287,
+    "raw_v714": 2614,
+    "raw_direct": 899,
+    "raw_typed_replay": 899,
+    "raw_stripe_boundaries": 2130,
+    "byte_exact_executions": 37069,
+    "additional_tiling_only": 522,
+    "distinct_shapes": false,
+    "raw_peak_ub": 188416,
+    "legacy_peak_ub": 192512,
+    "max_dma_blocks": 4095
+  },
+  "ab": "hardware-summary.json",
+  "supplement": "rehold-ab.json"
+}

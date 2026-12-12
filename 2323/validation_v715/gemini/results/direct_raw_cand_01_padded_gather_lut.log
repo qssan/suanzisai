@@ -1,0 +1,16 @@
+PROBE fp32_2x3x4x5x6_p02143 key=5 blk=1 totalB=2880 word=4 tileW=720 rank=5 axisCnt=5 vec=13(adds=13,muls=0,add=0,cast=0) gather=4 pipeV=15 sv=1 vs=0 mte2v=1 dmaR=1 dmaW=1 peakUB=13504
+PROBE int64_2x3x4x5x7_p42031 key=5 blk=1 totalB=6720 word=4 tileW=1680 rank=5 axisCnt=5 vec=16(adds=16,muls=0,add=0,cast=0) gather=4 pipeV=18 sv=1 vs=0 mte2v=1 dmaR=1 dmaW=1 peakUB=29376
+PROBE fp32_2x3x4x5x7_p42031 key=5 blk=1 totalB=3360 word=4 tileW=840 rank=5 axisCnt=5 vec=15(adds=15,muls=0,add=0,cast=0) gather=4 pipeV=17 sv=1 vs=0 mte2v=1 dmaR=1 dmaW=1 peakUB=19296
+PROBE fp16_2x3x4x5x7_p42031 key=5 blk=1 totalB=1680 word=2 tileW=832 rank=5 axisCnt=5 vec=54(adds=14,muls=20,add=10,cast=10) gather=3 pipeV=49 sv=2 vs=0 mte2v=1 dmaR=1 dmaW=2 peakUB=18464
+PROBE int8_2x3x4x5x7_p42031 key=10 blk=1 totalB=0 word=0 tileW=0 rank=0 axisCnt=0 vec=0(adds=0,muls=0,add=0,cast=0) gather=0 pipeV=0 sv=0 vs=0 mte2v=0 dmaR=0 dmaW=0 peakUB=0
+PROBE fp32_2pow12_rev key=9 blk=1 totalB=16384 word=4 tileW=4096 rank=12 axisCnt=0 vec=9(adds=9,muls=0,add=0,cast=0) gather=1 pipeV=10 sv=1 vs=0 mte2v=1 dmaR=1 dmaW=1 peakUB=49408
+PROBE fp16_2pow12_rev key=9 blk=1 totalB=8192 word=2 tileW=4096 rank=12 axisCnt=0 vec=9(adds=9,muls=0,add=0,cast=0) gather=1 pipeV=10 sv=1 vs=0 mte2v=1 dmaR=1 dmaW=1 peakUB=33024
+PROBE fp32_odd_3x5x7x3_p3120 key=5 blk=1 totalB=1260 word=4 tileW=312 rank=3 axisCnt=3 vec=36(adds=12,muls=12,add=6,cast=6) gather=3 pipeV=32 sv=2 vs=0 mte2v=1 dmaR=1 dmaW=2 peakUB=13472
+PROBE fp32_odd_3x3x3x5x7_p42031 key=5 blk=1 totalB=3780 word=4 tileW=944 rank=5 axisCnt=5 vec=54(adds=14,muls=20,add=10,cast=10) gather=3 pipeV=49 sv=2 vs=0 mte2v=1 dmaR=1 dmaW=2 peakUB=23584
+PROBE fp32_tile_split_32kUB key=5 blk=1 totalB=3360 word=4 tileW=840 rank=5 axisCnt=5 vec=15(adds=15,muls=0,add=0,cast=0) gather=4 pipeV=17 sv=1 vs=0 mte2v=1 dmaR=1 dmaW=1 peakUB=19296
+PROBE int64_tile_split_32kUB key=5 blk=1 totalB=6720 word=4 tileW=1464 rank=5 axisCnt=5 vec=96(adds=36,muls=30,add=15,cast=15) gather=4 pipeV=80 sv=3 vs=1 mte2v=1 dmaR=1 dmaW=2 peakUB=30976
+PROBE fp32_large_flat_3x5x7x9x3 key=5 blk=1 totalB=11340 word=4 tileW=2832 rank=5 axisCnt=5 vec=122(adds=42,muls=40,add=20,cast=20) gather=3 pipeV=103 sv=4 vs=2 mte2v=1 dmaR=1 dmaW=2 peakUB=46560
+PROBE fp32_row24_5x7x3x3_p2031 key=5 blk=1 totalB=1260 word=4 tileW=312 rank=4 axisCnt=4 vec=44(adds=12,muls=16,add=8,cast=8) gather=3 pipeV=40 sv=2 vs=0 mte2v=1 dmaR=1 dmaW=2 peakUB=13472
+PROBE fp32_row20_3x7x5x5_p1302 key=5 blk=1 totalB=2100 word=4 tileW=520 rank=4 axisCnt=4 vec=46(adds=14,muls=16,add=8,cast=8) gather=3 pipeV=41 sv=2 vs=0 mte2v=1 dmaR=1 dmaW=2 peakUB=16800
+SUMMARY totalChecked=1155 totalRawExecuted=898 key5Executed=536 key5ZeroCast=202 key5PeakUB=188416 globalPeakUB=188416 globalGathers=2862
+BY_KEY 1:72 2:55 3:23 4:60 5:536 8:217 9:62 10:130 

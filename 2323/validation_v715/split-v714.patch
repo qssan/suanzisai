@@ -1,0 +1,145 @@
+--- v7.14/op_kernel/confusion_transpose_d.cpp
++++ split/op_kernel/confusion_transpose_d.cpp
+@@ -721,6 +721,55 @@
+         AddsImpl<T>(dst+at,dst,static_cast<T>(static_cast<int32_t>(at))*step,static_cast<int32_t>(Minimum(at,n-at)));pipe_barrier(PIPE_V);
+     }
+ }
++__aicore__ inline void RawPadded(GM_ADDR x,GM_ADDR y,const CTDFlat& p)
++{
++    if(GetBlockIdx())return;
++    const uint32_t total=p.totalBytes,word=kPayloadBytes?(kPayloadBytes>=4?4U:2U):p.wordBytes,words=total/word;
++    const uint32_t last=p.rank-1,lanes=p.runBytes/word,rows=p.extent[last],rowWords=p.seedWords;
++    const uint32_t pitchWords=(rowWords+7U)&~7U,rowCount=words/rowWords;
++    const uint32_t rowsPerLcm=p.seedGroup,lcmUnit=p.seedAxis;
++    const uint32_t paddedWords=rowCount*pitchWords,tmpBytes=Align32(paddedWords*4U);
++    const bool packInOut=Align32(words*4U)<=Align32(total);
++    const uint32_t outAt=256+Align32(total),indexAt=outAt+Align32(p.tileWords*word),posAt=indexAt+Align32(p.tileWords*4);
++    auto in=(__ubuf__ uint8_t*)uint64_t(256);auto out=(__ubuf__ uint8_t*)uint64_t(outAt);auto index=(__ubuf__ int32_t*)uint64_t(indexAt);
++    RawRead(in,x,total);
++    auto tmp=(__ubuf__ int32_t*)uint64_t(posAt);
++    auto pack=packInOut?(__ubuf__ int32_t*)uint64_t(outAt):(__ubuf__ int32_t*)uint64_t(posAt+tmpBytes);
++    const uint32_t sLast=p.srcStride[last];
++    uint32_t t=0;
++    for(uint32_t r=0;r<rows;++r){
++        const uint32_t base=r*sLast;
++        for(uint32_t l=0;l<lanes;++l)tmp[t++]=static_cast<int32_t>(base+l*word);
++    }
++    while(t<pitchWords)tmp[t++]=0;
++    const uint32_t seedRows=static_cast<uint32_t>(Minimum(rowCount,rowsPerLcm));
++    uint32_t pk=0;
++    for(uint32_t r=0;r<seedRows;++r){
++        const uint32_t base=r*pitchWords*4U;
++        for(uint32_t c=0;c<rowWords;++c)pack[pk++]=static_cast<int32_t>(base+c*4U);
++    }
++    RawScalarReady();
++    uint32_t entries=pitchWords;
++    for(uint32_t d=last;d>0;--d){
++        RawRepeat(tmp,entries,p.extent[d-1],p.srcStride[d-1]);
++        entries*=p.extent[d-1];
++    }
++    if(rowCount>rowsPerLcm){
++        const uint32_t fullGroups=rowCount/rowsPerLcm,remRows=rowCount%rowsPerLcm;
++        if(fullGroups>1)RawRepeat(pack,lcmUnit,fullGroups,rowsPerLcm*pitchWords*4U);
++        if(remRows){
++            AddsImpl<int32_t>(pack+fullGroups*lcmUnit,pack,
++                static_cast<int32_t>(fullGroups*rowsPerLcm*pitchWords*4U),
++                static_cast<int32_t>(remRows*rowWords));
++            pipe_barrier(PIPE_V);
++        }
++    }
++    RawReorder<uint32_t>((__ubuf__ uint8_t*)index,(__ubuf__ uint8_t*)tmp,pack,words*4U,paddedWords*4U);
++    wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
++    RawReorderWord(out,in,index,word,total,total);
++    RawWrite(y,out,1,total);
++}
++
+ __aicore__ inline void RawFlat(GM_ADDR x,GM_ADDR y,const CTDFlat& p)
+ {
+     if(GetBlockIdx())return;
+@@ -825,9 +874,17 @@
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 10", CTDFlat);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 11", CTDSmall);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 12", CTDSmall);
++    REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 13", CTDFlat);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 7", CTDCompact);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 6", CTDGrid);
+-    if constexpr (schMode == CTD_SMALL) {
++    if constexpr (schMode == CTD_PADDED) {
++        GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling);
++#if defined(CTD_SOFT_MOCK) || (defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1)
++        FlatGather(x,y,data);
++#else
++        RawPadded(x,y,data);
++#endif
++    } else if constexpr (schMode == CTD_SMALL) {
+         GET_TILING_DATA_WITH_STRUCT(CTDSmall, data, tiling);
+         if (!data.total) return;
+ #if defined(CTD_SOFT_MOCK) || (defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1)
+--- v7.14/op_kernel/confusion_transpose_d_tiling_key.h
++++ split/op_kernel/confusion_transpose_d_tiling_key.h
+@@ -15,13 +15,14 @@
+ #define CTD_BYTE 10
+ #define CTD_BATCH 11
+ #define CTD_BATCH_LARGE 12
++#define CTD_PADDED 13
+ ASCENDC_TPL_ARGS_DECL(ConfusionTransposeD,
+     ASCENDC_TPL_UINT_DECL(schMode, 4, ASCENDC_TPL_UI_LIST,
+         CTD_SPANS, CTD_STRIDED, CTD_COMPACT, CTD_SMALL,
+-        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH, CTD_BATCH_LARGE));
++        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH, CTD_BATCH_LARGE, CTD_PADDED));
+ ASCENDC_TPL_SEL(ASCENDC_TPL_ARGS_SEL(
+     ASCENDC_TPL_KERNEL_TYPE_SEL(ASCENDC_TPL_AIV_ONLY),
+     ASCENDC_TPL_UINT_SEL(schMode, ASCENDC_TPL_UI_LIST,
+         CTD_SPANS, CTD_STRIDED, CTD_COMPACT, CTD_SMALL,
+-        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH, CTD_BATCH_LARGE)));
++        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH, CTD_BATCH_LARGE, CTD_PADDED)));
+ #endif
+--- v7.14/op_host/confusion_transpose_d_tiling.cpp
++++ split/op_host/confusion_transpose_d_tiling.cpp
+@@ -285,6 +285,24 @@
+         previous = p.srcStride[d - 1] * p.extent[d - 1];
+     }
+     return true;
++}
++
++// Only an already valid generic Flat plan is promoted; ABI and budget are unchanged.
++bool PaddedPlan(CTDFlat& f)
++{
++    if(f.kind!=0||f.rank<2||f.rank>16||!f.wordBytes)return false;
++    const uint64_t words=f.totalBytes/f.wordBytes;
++    if(f.tileWords<words)return false;
++    const uint64_t row=uint64_t(f.extent[f.rank-1])*f.runBytes/f.wordBytes;
++    if(!row||row>32)return false;
++    const uint64_t gcd=(row&1)?1:((row&2)?2:((row&4)?4:8));
++    const uint64_t group=8/gcd,lcm=group*row;
++    if(lcm>64)return false;
++    const uint64_t pitch=(row+7)/8*8,padded=words/row*pitch;
++    const uint64_t tmp=(padded*4+31)/32*32,pack=(words*4+31)/32*32;
++    const uint64_t input=(uint64_t(f.totalBytes)+31)/32*32;
++    if(pack<=input?tmp>12288:tmp+pack>12288)return false;
++    f.seedWords=static_cast<uint32_t>(row);f.seedAxis=static_cast<uint32_t>(lcm);f.seedGroup=static_cast<uint32_t>(group);f.kind=3;return true;
+ }
+ 
+ // Experimental whole-UB path for existing SmallPlan DMA shapes only.
+@@ -490,8 +508,9 @@
+         context->SetTilingKey(plan.totalBytes>81920?GET_TPL_TILING_KEY(CTD_BATCH_LARGE):GET_TPL_TILING_KEY(CTD_BATCH));
+     } else if (FlatPlan(plan, ub, useSmall ? &small : nullptr, flat, wordHint)) {
+         context->SetBlockDim(1);
++        PaddedPlan(flat);
+         if (!Store(context, flat)) return ge::GRAPH_FAILED;
+-        context->SetTilingKey(flat.kind == 2 ? GET_TPL_TILING_KEY(CTD_SEED) :
++        context->SetTilingKey(flat.kind == 3 ? GET_TPL_TILING_KEY(CTD_PADDED) : flat.kind == 2 ? GET_TPL_TILING_KEY(CTD_SEED) :
+                               flat.kind == 1 ? GET_TPL_TILING_KEY(CTD_ROW) : GET_TPL_TILING_KEY(CTD_FLAT));
+     } else if (BytePlan(plan, ub, useSmall ? &small : nullptr, flat)) {
+         context->SetBlockDim(1);
+--- v7.14/tests/ut/op_kernel/test_confusion_transpose_d.cpp
++++ split/tests/ut/op_kernel/test_confusion_transpose_d.cpp
+@@ -44,7 +44,7 @@
+         ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
+     } else if constexpr (key == CTD_SMALL || key == CTD_SMALL_GATHER) {
+         ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
+-    } else if constexpr (key == CTD_FLAT || key == CTD_ROW || key == CTD_SEED || key == CTD_BYTE) {
++    } else if constexpr (key == CTD_FLAT || key == CTD_PADDED || key == CTD_ROW || key == CTD_SEED || key == CTD_BYTE) {
+         ASSERT_EQ(input.size(), plan.totalBytes);
+     } else if constexpr (key == CTD_GRID) {
+         ASSERT_EQ(input.size(), plan.plan.totalBytes);
