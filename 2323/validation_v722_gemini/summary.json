@@ -1,0 +1,38 @@
+{
+  "operator": "2323_ConfusionTransposeD",
+  "target_hardware": "Atlas A2 (Ascend 910B / dav_c220, CANN 9.1.0)",
+  "campaign_date": "2026-12-15",
+  "historical_best": {
+    "version": "v7.9",
+    "score": 53.78,
+    "rank": 260,
+    "tests_1_to_5_us": [4.78, 3.91, 6.10, 14.72, 4.52]
+  },
+  "tbest_tests_1_to_5_us": [3.54, 3.28, 3.30, 3.32, 3.24],
+  "submissions": [
+    {"version": "v7.15", "status": "RE", "score": 0.0, "rank": 752, "tests_1_to_5_us": [4.87, 3.90, 5.77, 4.29, 4.20]},
+    {"version": "v7.16", "status": "Pass", "score": 52.34, "rank": 300, "tests_1_to_5_us": [4.95, 3.94, 6.13, 4.39, 4.18]},
+    {"version": "V23_ARCH3_v1", "base": "v7.16", "status": "CE", "score": 0.0, "root_cause": "C++11 lambdas in __aicore__ compiled as __host__ by BiSheng CCE"},
+    {"version": "V23_ARCH3_v2", "base": "v7.16", "status": "Pass", "score": 51.35, "rank": 307, "tests_1_to_5_us": [5.07, 4.13, 6.06, 4.57, 4.37]},
+    {"version": "V79_ARCH1_5HD16_32", "base": "v7.9", "status": "Pass", "score": 52.20, "rank": 305, "tests_1_to_5_us": [4.79, 3.84, 6.22, 14.46, 4.35]},
+    {"version": "V79_ARCH2_5HD16_32_PP", "base": "v7.9", "status": "Pass", "score": 53.30, "rank": 298, "tests_1_to_5_us": [4.87, 3.99, 6.28, 14.65, 4.36]},
+    {"version": "V79_B1_PURE_PP", "base": "v7.9", "status": "Pass", "score": 52.28, "rank": 302, "tests_1_to_5_us": [4.78, 3.99, 6.24, 14.61, 4.59]},
+    {"version": "V79_B2_PP_PACK_FULLUB", "base": "v7.9", "submission_id": 1969359, "status": "RE", "score": 0.0, "tests_1_to_5_us": [4.84, 4.19, 6.11, 13.48, 4.42], "root_cause": "kMaxTile=96KB UB overflow"},
+    {"version": "V79_C1_BLOCK32_2D", "base": "v7.9", "submission_id": 1969848, "status": "RE", "score": 0.0, "tests_1_to_5_us": [4.68, 3.88, 6.01, 14.49, 4.35], "root_cause": "GM<->UB DataCopy RE on CANN 9.1.0"},
+    {"version": "V79_C2_BLOCK32_2D_MULTICORE", "base": "v7.9", "submission_id": 1969961, "status": "RE", "score": 0.0, "tests_1_to_5_us": [4.68, 4.25, 6.01, 13.51, 4.53], "root_cause": "GM<->UB DataCopy RE on CANN 9.1.0"},
+    {"version": "V79_C2_MULTICORE_ONLY", "base": "v7.9", "status": "Pass", "score": 52.09, "rank": 305, "tests_1_to_5_us": [4.79, 4.06, 6.44, 14.56, 4.57]},
+    {"version": "V79_C1_FIX_PAD", "base": "v7.9", "status": "Pass", "score": 50.54, "rank": 316, "tests_1_to_5_us": [4.74, 4.05, 6.00, 13.62, 4.64]}
+  ],
+  "verified_910b_redlines": [
+    "Zero C++11 lambdas in op_kernel/ (BiSheng CCE compiles lambdas as __host__)",
+    "NEVER use DataCopy for GM<->UB on 910B CANN 9.1.0; always use DataCopyPad",
+    "NEVER raise kMaxTile above 64 KB when slots=2 (192 KB physical UB limit)"
+  ],
+  "ab_factor_attribution_vs_v79": {
+    "band_grid_pingpong": "+1.10 (52.20 -> 53.30 on ARCH1 -> ARCH2)",
+    "transdatato5hd_16_32": "-1.58",
+    "copyspan_tquebind2_pp": "-1.50",
+    "host_flatplan_32k_grain_2048_4096": "-1.69",
+    "block32band_ub2ub_2d": "-3.24"
+  }
+}
