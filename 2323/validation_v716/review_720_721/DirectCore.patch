@@ -1,0 +1,177 @@
+--- a/op_host/confusion_transpose_d_tiling.cpp
++++ b/op_host/confusion_transpose_d_tiling.cpp
+@@ -336,12 +336,12 @@
+ bool BytePlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
+               const CTDSmall* small, CTDFlat& f)
+ {
+-    if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 128 || p.totalBytes > 16384 ||
++    if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 32 || p.totalBytes > 16384 ||
+         p.runBytes >= 32 || !(p.runBytes & 1U)) return false;
+     if (small && uint64_t(small->groups) * small->lines <= 4) return false;
+     const uint32_t last = p.axisCount - 1;
+     if (p.runBytes == 1 && p.axisCount <= 3 && p.extent[last] >= 16 &&
+-        p.extent[last - 1] >= 32 && p.srcStride[last - 1] == 1 &&
++        p.extent[last - 1] >= 32 && (p.extent[last] % 32 == 0) && p.srcStride[last - 1] == 1 &&
+         p.srcStride[last] == p.extent[last - 1]) return false;
+     const uint64_t total = p.totalBytes;
+     const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
+@@ -497,12 +497,14 @@
+         context->SetBlockDim(1);
+         // A full group forms a 32-byte multiple. Limit setup to long runs
+         // of equally spaced output rows with enough work to amortize it.
+-        if (flat.kind == 1 && flat.rank == 2 && flat.extent[0] >= 128) {
++        if (flat.kind == 1 && flat.rank == 2 && flat.extent[0] >= 60) {
+             const uint32_t row = flat.extent[1] * flat.runBytes;
+             if (row % 32) {
+-                const uint32_t group = 32U / (row & (0U - row));
+-                const uint32_t seed = group * row / flat.wordBytes;
+-                if (seed <= 288 && seed <= 2U * flat.extent[0]) {
++                // LUT index entries are int32_t (4 B), so RawRepeat requires 8-word (32 B) LUT alignment.
++                const uint32_t rowWords = row / flat.wordBytes;
++                const uint32_t group = 8U / std::min<uint32_t>(8U, rowWords & (0U - rowWords));
++                const uint32_t seed = group * rowWords;
++                if (seed <= 288 && group <= flat.extent[0] && seed <= 4U * flat.extent[0]) {
+                     flat.kind = 3;
+                     flat.seedGroup = group;
+                     flat.seedWords = seed;
+--- a/op_kernel/confusion_transpose_d.h
++++ b/op_kernel/confusion_transpose_d.h
+@@ -255,24 +255,33 @@
+         if (end_ / row <= firstFull) return;
+         const uint64_t whole = Minimum(p_->extent[d - 1], end_ / row - firstFull);
+         const uint32_t word = kPayloadBytes >= 4 ? 4 : (run == 2 ? 2 : 4), budget = slots_ * copyBytes_;
+-        for (uint32_t w = 128; w >= 32; w /= 2) {
+-            const uint32_t minCols = w == 32 ? 1U : static_cast<uint32_t>(3 * w / (4 * run));
+-            if (whole < minCols) continue;
+-            for (uint32_t h = 128; h >= 32; h /= 2) {
+-                const uint32_t size = h * w;
+-                const uint32_t indexBytes = IsByteRun(run) ? 0 : size / word * sizeof(uint32_t);
+-                const uint32_t reserved = 4 * size + indexBytes;
+-                if (h > (rows < 32 ? 32 : rows) || budget < reserved + slots_ * 1024) continue;
+-                cols_ = static_cast<uint32_t>(w / run);
+-                rectRows_ = h;
+-                rectWidth_ = w;
+-                copyBytes_ = (budget - reserved) / slots_ / 32 * 32;
+-                pipe_.InitBuffer(in_, 2, size);
+-                pipe_.InitBuffer(out_, 2, size);
+-                if (indexBytes) pipe_.InitBuffer(index_, indexBytes);
+-                return;
+-            }
+-        }
++        // With powers of two and h < 2*rows, halving a legal h increases row passes.
++        // Width 32 admits the tallest tile. Grow width only when it saves a column pass.
++        const bool bytes = IsByteRun(run);
++        const uint32_t factor = bytes ? 4U : (word == 2 ? 6U : 5U);
++        const uint32_t keep = slots_ * 1024U;
++        if (budget < keep + factor * 1024U) return;
++        const uint32_t avail = budget - keep;
++        const uint64_t bound = bytes ? rows * 2U - 1U : rows;
++        const uint32_t h =
++            (run != 2 && bound >= 1024 && avail >= factor * 32768U) ? 1024U :
++            (bound >= 512 && avail >= factor * 16384U) ? 512U :
++            (bound >= 256 && avail >= factor * 8192U) ? 256U :
++            (bound >= 128 && avail >= factor * 4096U) ? 128U :
++            (bound >= 64 && avail >= factor * 2048U) ? 64U : 32U;
++        const uint32_t maxTile = run == 2 ? 16384U : 32768U;
++        const uint64_t demand = whole * run;
++        const uint32_t w =
++            (demand > 64 && h * 128U <= maxTile && avail >= factor * h * 128U) ? 128U :
++            (demand > 32 && h * 64U <= maxTile && avail >= factor * h * 64U) ? 64U : 32U;
++        const uint32_t size = h * w;
++        cols_ = static_cast<uint32_t>(w / run);
++        rectRows_ = h;
++        rectWidth_ = w;
++        copyBytes_ = (budget - factor * size) / slots_ / 32 * 32;
++        pipe_.InitBuffer(in_, 2, size);
++        pipe_.InitBuffer(out_, 2, size);
++        if (!bytes) pipe_.InitBuffer(index_, size / word * sizeof(uint32_t));
+     }
+ 
+     // Expand one column of byte offsets into a fixed lookup table for this core.
+@@ -328,8 +337,13 @@
+         const uint32_t run = static_cast<uint32_t>(p_->runBytes);
+         const uint32_t perCol = rectRows_ * run / sizeof(T);
+         const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
+-        for (uint64_t r = 0; r < rows; r += rectRows_) {
+-            const uint32_t h = static_cast<uint32_t>(Minimum(rectRows_, rows - r));
++        const uint32_t minTailRows = static_cast<uint32_t>(32 / run);
++        for (uint64_t r = 0; r < rows;) {
++            const uint64_t rem = rows - r;
++            uint32_t h = static_cast<uint32_t>(Minimum(rectRows_, rem));
++            if (rem > rectRows_ && rem - rectRows_ < minTailRows && rectRows_ >= 2 * minTailRows) {
++                h = static_cast<uint32_t>(rem - minTailRows);
++            }
+             const uint32_t width = cols * run;
+             const DataCopyExtParams read{static_cast<uint16_t>(h), width, static_cast<uint32_t>(stride - width),
+                                          (rectWidth_ - Align32(width)) / 32, 0};
+@@ -359,6 +373,7 @@
+                 (rectRows_ * run - Align32(h * run)) / 32, static_cast<uint32_t>((rows - h) * run), 0};
+             DataCopyPad(y_[dst + r * run], output, write);
+             out_.FreeTensor(output);
++            r += h;
+         }
+     }
+ 
+@@ -403,6 +418,53 @@
+             Advance(d, n);
+         }
+         SetFlag<HardEvent::V_S>(vs); WaitFlag<HardEvent::V_S>(vs);
++    }
++
++    __aicore__ inline void RectByteTail32(uint64_t pos, uint64_t bytes)
++    {
++        const uint32_t d = p_->axisCount - 1;
++        const uint32_t limit = static_cast<uint32_t>(Minimum(static_cast<uint64_t>(rectRows_) * rectWidth_ / 32U, 4064U));
++        const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
++        Locate(pos);
++        while (bytes) {
++            const uint32_t n = static_cast<uint32_t>(Minimum(bytes, static_cast<uint64_t>(limit)));
++            const uint32_t computeRows = Align32(n);
++            auto input = in_.AllocTensor<uint8_t>();
++            DataCopyPad(input, x_[src_], DataCopyExtParams{static_cast<uint16_t>(n), 1,
++                static_cast<uint32_t>(p_->srcStride[d] - 1), 0, 0}, pad);
++            in_.EnQue(input);
++            input = in_.DeQue<uint8_t>();
++            auto output = out_.AllocTensor<uint8_t>();
++            if (n < computeRows) {
++                auto padRows = input.template ReinterpretCast<uint16_t>()[n * 16U];
++                Duplicate(padRows, uint16_t(0), static_cast<int32_t>((computeRows - n) * 16U));
++                PipeBarrier<PIPE_V>();
++            }
++            const uint32_t reps = computeRows / 32U;
++            const uint64_t srcBase = (uint64_t)input.GetPhyAddr();
++            const uint64_t dstBase = (uint64_t)output.GetPhyAddr();
++            uint64_t srcList[16], dstList[16];
++            TransDataTo5HDParams tp;
++            tp.repeatTimes = static_cast<uint8_t>(reps);
++            tp.srcRepStride = reps > 1 ? 32 : 0;
++            tp.dstRepStride = reps > 1 ? 1 : 0;
++            tp.srcHighHalf = false;
++            for (uint32_t a = 0; a < 2; ++a) {
++                tp.dstHighHalf = a != 0;
++                for (uint32_t i = 0; i < 16; ++i) srcList[i] = srcBase + (16U * a + i) * 32U;
++                for (uint32_t i = 0; i < 16; ++i) dstList[i] = dstBase + i * computeRows;
++                TransDataTo5HD<uint8_t>(dstList, srcList, tp);
++                PipeBarrier<PIPE_V>();
++            }
++            out_.EnQue(output);
++            in_.FreeTensor(input);
++            output = out_.DeQue<uint8_t>();
++            DataCopyPad(y_[pos], output, DataCopyExtParams{1, n, 0, 0, 0});
++            out_.FreeTensor(output);
++            pos += n;
++            bytes -= n;
++            Advance(d, n);
++        }
+     }
+ 
+     __aicore__ inline void RectRange()
+@@ -431,6 +493,8 @@
+                     else if (run == 2) RectTail<uint16_t>(pos, n);
+                     else RectTail<uint32_t>(pos, n);
+                     indexed = false;
++                } else if (IsByteRun(run)) {
++                    RectByteTail32(pos, n);
+                 } else {
+                     CopyRange(pos, pos + n);
+                 }

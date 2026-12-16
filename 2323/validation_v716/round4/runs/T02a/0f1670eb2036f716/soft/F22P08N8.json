@@ -1,0 +1,23 @@
+{
+  "attempted": 8,
+  "completed": 8,
+  "executed": 8,
+  "exit": 0,
+  "family": 22,
+  "group": "reshape_before",
+  "input_sha256": "1ec78e0304e1a6433a461ca8d9a963f574ed19fefef32b94a4c5548c117f88b0",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "867aa28020b6ff79a8a5d284e80ec6221062b94457ca07894fb9cd536e4d7bf2",
+  "platform": {
+    "cores": 20,
+    "ub": 131072,
+    "x": 1,
+    "y": 255
+  },
+  "profile": 8,
+  "skipped": 0,
+  "source": "0f1670eb2036f7160e8a19e58fb17b9514399dc3049917b5e530c7f33aa25f8c",
+  "tag": "T02a"
+}

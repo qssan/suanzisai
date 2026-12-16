@@ -1,0 +1,23 @@
+{
+  "attempted": 8,
+  "completed": 8,
+  "executed": 8,
+  "exit": 0,
+  "family": 14,
+  "group": "nhwc_to_nchw",
+  "input_sha256": "10cb4694a621239ba9de741e98ea77201613b3dd0fe7eb0fd3ed1e8f5a416653",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "f12ea9451954aeb74e780834a7babd1c46e5d34b1330425b1aa7a1e5a3c18b03",
+  "platform": {
+    "cores": 48,
+    "ub": 196608,
+    "x": 32,
+    "y": 511
+  },
+  "profile": 2,
+  "skipped": 0,
+  "source": "34fa6b96c1fc0f6ad16490e79da3b3385d578ed0b4eb89f81e76fbf3ed39ebde",
+  "tag": "M1111"
+}

@@ -1,0 +1,23 @@
+{
+  "attempted": 8,
+  "completed": 8,
+  "executed": 8,
+  "exit": 0,
+  "family": 4,
+  "group": "gather_cliff",
+  "input_sha256": "807e801cfa0da95d12d93fa55e3d2b11a29331214dc131dcece352db2302612c",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "314c1c470fc0231d18cd3808969e30b96bdf61d881610fd8a9025190dba9bb1a",
+  "platform": {
+    "cores": 8,
+    "ub": 65536,
+    "x": 31,
+    "y": 33
+  },
+  "profile": 7,
+  "skipped": 0,
+  "source": "2d58ec66a894ab3439e3c4ab4f9699ddf00457313da9da33665a8e747beef818",
+  "tag": "EvalBand"
+}

@@ -1,0 +1,23 @@
+{
+  "attempted": 8,
+  "completed": 8,
+  "executed": 8,
+  "exit": 0,
+  "family": 24,
+  "group": "identity",
+  "input_sha256": "6c475764b6b061054047c9da32acea98b40bcf2a538be9468cfd6514b8b9064f",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "89e812d68eed365c8bc266e85c78970ed5c3584451d1bb54238dc05920be9935",
+  "platform": {
+    "cores": 20,
+    "ub": 131072,
+    "x": 1,
+    "y": 255
+  },
+  "profile": 8,
+  "skipped": 0,
+  "source": "2d58ec66a894ab3439e3c4ab4f9699ddf00457313da9da33665a8e747beef818",
+  "tag": "EvalBand"
+}

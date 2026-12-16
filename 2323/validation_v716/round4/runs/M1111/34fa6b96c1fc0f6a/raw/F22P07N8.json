@@ -1,0 +1,23 @@
+{
+  "attempted": 8,
+  "completed": 8,
+  "executed": 7,
+  "exit": 0,
+  "family": 22,
+  "group": "reshape_before",
+  "input_sha256": "b64330a1350f8ce16511eadf84086745baa7c3a7ebf7bd3efd4add54b304bdc6",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "raw",
+  "ok": true,
+  "output_sha256": "529c7a16ee30ff926a676896a00bb2798586db10764b39830041611a95d2b87c",
+  "platform": {
+    "cores": 8,
+    "ub": 65536,
+    "x": 31,
+    "y": 33
+  },
+  "profile": 7,
+  "skipped": 1,
+  "source": "34fa6b96c1fc0f6ad16490e79da3b3385d578ed0b4eb89f81e76fbf3ed39ebde",
+  "tag": "M1111"
+}

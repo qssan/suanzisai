@@ -1,0 +1,23 @@
+{
+  "attempted": 8,
+  "completed": 8,
+  "executed": 8,
+  "exit": 0,
+  "family": 14,
+  "group": "nhwc_to_nchw",
+  "input_sha256": "b5385d5093f178d4c82647cd6330266905a62033135e3c8f50a6a19ffdce0cfd",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "e3cbcd91dabb5ef94dd1374b2f7f3c1f99994d342af707acd4afc4a695eb4cf7",
+  "platform": {
+    "cores": 20,
+    "ub": 131072,
+    "x": 1,
+    "y": 255
+  },
+  "profile": 8,
+  "skipped": 0,
+  "source": "0f1670eb2036f7160e8a19e58fb17b9514399dc3049917b5e530c7f33aa25f8c",
+  "tag": "T02a"
+}

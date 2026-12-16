@@ -1,0 +1,23 @@
+{
+  "attempted": 8,
+  "completed": 8,
+  "executed": 8,
+  "exit": 0,
+  "family": 1,
+  "group": "tiny_swap",
+  "input_sha256": "ce84faff01d7d046de5f91e500156c17c6ae4a904a19f3eaf24d9a41e0162a1a",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "b7c6469d3c5c1f3dae1228ed216e26bdd0f80befbaf846646525c29a1027aa56",
+  "platform": {
+    "cores": 8,
+    "ub": 65536,
+    "x": 31,
+    "y": 33
+  },
+  "profile": 7,
+  "skipped": 0,
+  "source": "0f1670eb2036f7160e8a19e58fb17b9514399dc3049917b5e530c7f33aa25f8c",
+  "tag": "T02a"
+}

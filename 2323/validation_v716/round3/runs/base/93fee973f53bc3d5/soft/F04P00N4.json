@@ -1,0 +1,23 @@
+{
+  "attempted": 4,
+  "completed": 4,
+  "executed": 4,
+  "exit": 0,
+  "family": 4,
+  "group": "gather_cliff",
+  "input_sha256": "a24d46ec3719533bde04f7fd84af330b5ffeec7111db179b7b388d864c6848a0",
+  "kit": "86fdcb3309ef833a4cf665d31c469b27d77bf1375d10e89cab00e6a773fd591c",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "3736a99641df68caac906d09a3c2214c510d78d83535b9a69c20e689ead324ae",
+  "platform": {
+    "cores": 40,
+    "ub": 196608,
+    "x": 0,
+    "y": 0
+  },
+  "profile": 0,
+  "skipped": 0,
+  "source": "93fee973f53bc3d50512ffe6f7e27908a6be47c97093a6edf7b85da3e35d1eba",
+  "tag": "base"
+}

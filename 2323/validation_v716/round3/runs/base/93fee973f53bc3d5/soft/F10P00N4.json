@@ -1,0 +1,23 @@
+{
+  "attempted": 4,
+  "completed": 4,
+  "executed": 4,
+  "exit": 0,
+  "family": 10,
+  "group": "dense_tails",
+  "input_sha256": "de3ade99eedf98050d449a614f83ab2d1a4e31868c8e5622700101fd960deee4",
+  "kit": "86fdcb3309ef833a4cf665d31c469b27d77bf1375d10e89cab00e6a773fd591c",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "91596594de4f28bb25d9ca7530eea6c40c11dcf214be21760702e9d2831bb06b",
+  "platform": {
+    "cores": 40,
+    "ub": 196608,
+    "x": 0,
+    "y": 0
+  },
+  "profile": 0,
+  "skipped": 0,
+  "source": "93fee973f53bc3d50512ffe6f7e27908a6be47c97093a6edf7b85da3e35d1eba",
+  "tag": "base"
+}

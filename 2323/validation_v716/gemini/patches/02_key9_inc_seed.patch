@@ -1,0 +1,28 @@
+--- baseline_v714/code/op_kernel/confusion_transpose_d.cpp	2026-12-12 07:06:14.312120984 +0000
++++ candidates/cand_02_key9_inc_seed/op_kernel/confusion_transpose_d.cpp	2026-12-12 07:09:05.226121394 +0000
+@@ -605,11 +605,20 @@
+     if(p.seedWords==lanes){
+         for(uint32_t i=0;i<p.seedWords;++i)index[i]=static_cast<int32_t>(i*word);
+     }else{
+-    for(uint32_t i=0;i<p.seedWords;++i){
+-        uint32_t linear=i/lanes,offset=i%lanes*word;
+-        for(uint32_t d=p.rank;d&&linear;--d){offset+=(linear%p.extent[d-1])*p.srcStride[d-1];linear/=p.extent[d-1];}
+-        index[i]=static_cast<int32_t>(offset);
+-    }
++        // Division-free incremental run odometer (runs <= 64, compact 16B stack state).
++        const uint32_t runs=p.seedWords/lanes;
++        uint8_t coord[16]{};
++        uint32_t off=0,at=0;
++        for(uint32_t r=0;r<runs;++r){
++            for(uint32_t l=0;l<lanes;++l)index[at++]=static_cast<int32_t>(off+l*word);
++            if(r+1<runs){
++                for(uint32_t d=p.rank;d-->0;){
++                    if(++coord[d]<p.extent[d]){off+=p.srcStride[d];break;}
++                    off-=(p.extent[d]-1U)*p.srcStride[d];
++                    coord[d]=0;
++                }
++            }
++        }
+     }
+     RawScalarReady();uint32_t entries=p.seedWords;
+     if(p.seedAxis<p.rank){const uint32_t n=p.extent[p.seedAxis]/p.seedGroup;RawRepeat(index,entries,n,p.seedGroup*p.srcStride[p.seedAxis]);entries*=n;}

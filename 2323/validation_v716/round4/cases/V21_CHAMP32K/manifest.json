@@ -1,0 +1,10 @@
+{
+  "baseline": "b5f57cee92de1ddef7cd36645601a0e06f8adf2e61d921100884fd52058a1241",
+  "changed": [
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "op_kernel/confusion_transpose_d.h"
+  ],
+  "patch_sha256": "8d0ff37238d418816c7562d32534d95104d1c0de0e3414bb144e96d7e92ce6fd",
+  "tag": "V21_CHAMP32K",
+  "tree_sha256": "839e5574f633f4c883dc8fab4c1d6204bb5ea5762f22caae3087abb8a7ab3c12"
+}

@@ -1,0 +1,23 @@
+{
+  "attempted": 128,
+  "completed": 128,
+  "executed": 128,
+  "exit": 0,
+  "family": 4,
+  "group": "gather_cliff",
+  "input_sha256": "760f8fa98fd9d3827c1b97e61490e309ac2ee0e5c3e8dd731f3379328b229dae",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "358b2181e3fc2ba53205f0b4ba449f5309bcf49ae954cdee472d02d816dee60d",
+  "platform": {
+    "cores": 8,
+    "ub": 65536,
+    "x": 31,
+    "y": 33
+  },
+  "profile": 7,
+  "skipped": 0,
+  "source": "b8fd60e7557e01af98aa2d9c259edeb7c14455298da46a1a145f9e8fcd921968",
+  "tag": "Direct32"
+}

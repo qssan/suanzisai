@@ -1,0 +1,9 @@
+Baseline file count: 38
+[baseline_v714] files=38 LF=OK changed=[] tree_sha256=620c812687ca5cbe76a765fe1388c9651e74ed240f92f0bf791ff68465ccb99d kernel_sha256=c028dc6caebe67f97ecf05a969749a0e4c8a09d8d1826d52636e03ed666eecbd
+[cand_01_key8_row_merge] files=38 LF=OK changed=['op_kernel/confusion_transpose_d.cpp'] tree_sha256=af591889493cfc03f20054f379605172d76ec44d2d17f1b603e0a1b8616a3150 kernel_sha256=b11e523cb175ccfad20e45a0c3e63851be792d3333a650fef58748780783af74
+[cand_02_key9_inc_seed] files=38 LF=OK changed=['op_kernel/confusion_transpose_d.cpp'] tree_sha256=41c0ed8f2e2b2536f2883f4f23ce3194556d23a4c15254406235725b4e86870d kernel_sha256=7eaee2f75e0c6140e32ea1d606b427840f4719f937f22e533d9d110914d48153
+[cand_03_key10_byte_gather] files=38 LF=OK changed=['op_kernel/confusion_transpose_d.cpp'] tree_sha256=a4fc49d88d93395cc5db7a899840250190e8cf7dad350f3849df6415de1f88e6 kernel_sha256=aa4a0c734ffdd1e1c430b0bf2b57cac6d07d166b5e45d62b1bb276b8a9e61096
+[patch:01_key8_row_merge.patch] bytes=2850 sha256=877932d9c0a57f046a4023b4f6edca04c99988bd7d5c745166e885766e73f627 apply_v714=OK apply_v715=OK
+[patch:02_key9_inc_seed.patch] bytes=1444 sha256=e84adb4bc0b2639ae599109debe256c01e478d3323544f082e6f592cbc1bb445 apply_v714=OK apply_v715=OK
+[patch:03_key10_byte_gather.patch] bytes=4145 sha256=b9c4845bc4501acaaf6f81946402bc1489b88850836916d530bfdeababed8518 apply_v714=OK apply_v715=OK
+ABI_CHECK=PASS (64/32/296/104/432 on all 4 variants)

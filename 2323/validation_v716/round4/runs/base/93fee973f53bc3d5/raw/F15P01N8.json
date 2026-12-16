@@ -1,0 +1,23 @@
+{
+  "attempted": 8,
+  "completed": 8,
+  "executed": 6,
+  "exit": 0,
+  "family": 15,
+  "group": "nhwc_swap",
+  "input_sha256": "5475779ff4fe85fcf3b2f3f6b72bac8a4ea354e05e33c36a09c646a31ac68a4b",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "raw",
+  "ok": true,
+  "output_sha256": "2712f135db6bcbec1a2ce6f724b0248e601c99c321c32160c752834dd5bf0fe8",
+  "platform": {
+    "cores": 40,
+    "ub": 196608,
+    "x": 0,
+    "y": 32
+  },
+  "profile": 1,
+  "skipped": 2,
+  "source": "93fee973f53bc3d50512ffe6f7e27908a6be47c97093a6edf7b85da3e35d1eba",
+  "tag": "base"
+}

@@ -1,0 +1,23 @@
+{
+  "attempted": 8,
+  "completed": 8,
+  "executed": 7,
+  "exit": 0,
+  "family": 21,
+  "group": "singleton_axes",
+  "input_sha256": "03c274d116181fac5bec8e867ef7d52eb88880b4da841752c8932ec15b7af918",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "raw",
+  "ok": true,
+  "output_sha256": "101621e3729a9793660c0621e17ffef9b46647ce65a466e66d2fc73b8dbfb0d5",
+  "platform": {
+    "cores": 1,
+    "ub": 196608,
+    "x": 511,
+    "y": 32
+  },
+  "profile": 3,
+  "skipped": 1,
+  "source": "93fee973f53bc3d50512ffe6f7e27908a6be47c97093a6edf7b85da3e35d1eba",
+  "tag": "base"
+}

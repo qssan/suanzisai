@@ -1,0 +1,23 @@
+{
+  "attempted": 4,
+  "completed": 4,
+  "executed": 4,
+  "exit": 0,
+  "family": 12,
+  "group": "batch_cutover",
+  "input_sha256": "ad0ccc6db94ff7e605d68feefc59e58dabe8826fc846b1cf7d49090a8be97144",
+  "kit": "86fdcb3309ef833a4cf665d31c469b27d77bf1375d10e89cab00e6a773fd591c",
+  "mode": "raw",
+  "ok": true,
+  "output_sha256": "5279a0da91ff0fdab9e4922928d9ae0cb42c89f6111a678e4e608805086ebd1d",
+  "platform": {
+    "cores": 40,
+    "ub": 196608,
+    "x": 0,
+    "y": 0
+  },
+  "profile": 0,
+  "skipped": 0,
+  "source": "93fee973f53bc3d50512ffe6f7e27908a6be47c97093a6edf7b85da3e35d1eba",
+  "tag": "base"
+}

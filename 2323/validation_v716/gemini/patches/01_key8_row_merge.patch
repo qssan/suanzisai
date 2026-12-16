@@ -1,0 +1,52 @@
+--- baseline_v714/code/op_kernel/confusion_transpose_d.cpp	2026-12-12 07:06:14.312120984 +0000
++++ candidates/cand_01_key8_row_merge/op_kernel/confusion_transpose_d.cpp	2026-12-12 07:09:05.211121394 +0000
+@@ -624,9 +624,48 @@
+     const uint32_t last=p.rank-1,rows=p.extent[last],row=rows*run,pitch=Align32(row),count=total/row,outBytes=count*pitch;
+     auto in=(__ubuf__ uint8_t*)uint64_t(256);
+     auto out=(__ubuf__ uint8_t*)uint64_t(256+Align32(total));
+-    auto index=(__ubuf__ int32_t*)uint64_t(256+Align32(total)+outBytes);
+     RawRead(in,x,total);
+     const uint32_t lanes=run/word,valid=rows*lanes,padded=pitch/word;
++    // Compact short-row merging: group k consecutive rows into a 32B-aligned pack (k*row % 32 == 0)
++    // along constant-stride innerRows = extent[last-1] to eliminate row padding and strided MTE3 writes.
++    if(row<pitch&&p.rank>=2){
++        const uint32_t lowBit=row&(0U-row);
++        const uint32_t k=(lowBit<32U)?(32U/lowBit):1U;
++        const uint32_t innerRows=p.extent[last-1];
++        const uint32_t fullGroups=innerRows/k,remRows=innerRows%k;
++        const uint32_t groupWords=k*valid;
++        if(k>1&&fullGroups>=2&&(p.rank==2||remRows==0)&&groupWords<=528U){
++            auto index=(__ubuf__ int32_t*)uint64_t(256+2*Align32(total));
++            const uint32_t sOuter=p.srcStride[last-1],sLast=p.srcStride[last];
++            uint32_t at=0;
++            for(uint32_t g0=0;g0<k;++g0){
++                const uint32_t base=g0*sOuter;
++                for(uint32_t r=0;r<rows;++r){
++                    const uint32_t ro=base+r*sLast;
++                    for(uint32_t l=0;l<lanes;++l)index[at++]=static_cast<int32_t>(ro+l*word);
++                }
++            }
++            RawScalarReady();
++            RawRepeat(index,groupWords,fullGroups,k*sOuter);
++            if(remRows){
++                AddsImpl<int32_t>(index+fullGroups*groupWords,index,
++                    static_cast<int32_t>(fullGroups*k*sOuter),
++                    static_cast<int32_t>(remRows*valid));
++                pipe_barrier(PIPE_V);
++            }else if(p.rank>2){
++                uint32_t entries=fullGroups*groupWords;
++                for(uint32_t d=last-1;d>0;--d){
++                    RawRepeat(index,entries,p.extent[d-1],p.srcStride[d-1]);
++                    entries*=p.extent[d-1];
++                }
++            }
++            wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
++            RawReorderWord(out,in,index,word,total,total);
++            RawWrite(y,out,1,total);
++            return;
++        }
++    }
++    auto index=(__ubuf__ int32_t*)uint64_t(256+Align32(total)+outBytes);
+     uint32_t seed=lanes;while(seed%8)seed*=2;
+     const uint32_t groups=valid/seed,initial=groups>1?seed:valid;
+     for(uint32_t i=0;i<initial;++i)index[i]=static_cast<int32_t>((i/lanes)*p.srcStride[last]+(i%lanes)*word);

@@ -1,0 +1,23 @@
+{
+  "attempted": 4,
+  "completed": 4,
+  "executed": 3,
+  "exit": 0,
+  "family": 3,
+  "group": "descriptor_cliff",
+  "input_sha256": "9227f7dd7cba9e0b4b6cec5d7cc8eb57c4a0ba68d6e373702679005f6cb24d65",
+  "kit": "86fdcb3309ef833a4cf665d31c469b27d77bf1375d10e89cab00e6a773fd591c",
+  "mode": "raw",
+  "ok": true,
+  "output_sha256": "2aa81d96ebc33cd0e7899bd16b1afba455f8ead5ee46cc5d6414c43eb6c5c0df",
+  "platform": {
+    "cores": 40,
+    "ub": 32768,
+    "x": 0,
+    "y": 511
+  },
+  "profile": 5,
+  "skipped": 1,
+  "source": "93fee973f53bc3d50512ffe6f7e27908a6be47c97093a6edf7b85da3e35d1eba",
+  "tag": "base"
+}

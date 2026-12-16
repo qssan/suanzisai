@@ -1,0 +1,298 @@
+﻿version,id,tree,source,changed,key_changes,d_read_segments,d_write_segments,d_read_calls,d_write_calls,d_max_segments_per_core,write_segments_lower,write_segments_higher,replay_group,note
+7.17,T01a,a20a9cfd601fc9a559d5426172e565bd6db77a76dbe7ce55274745987e97f8d8,archived CSV,4,0,0,-11408,60,60,-1184,4,0,9bfb5bc6099fce55,
+7.17,T02a,a0c6ae8f77af2e9bc301b1259981cc87615f18639cffb82c6465be77a26f7684,archived CSV,50,0,0,-10326,-1187,-1187,-2194,32,0,af85d493ee61b9fd,
+7.17,T03a,aadb554cf94d19c4c5bae107bf3b880f43073e6ad4e358530fa02c0b67324e83,archived CSV,20,20,-2072,-4966,-50,-50,-7038,20,0,596fe5819451dbea,
+7.17,T04a,64c3cb46562bddb3ee71887f5c5ae523e948beea505be5fb157bb20791344570,archived CSV,4,4,-236,-186,-44,0,-422,4,0,d0ad135c4faea28e,
+7.17,T04b,d1cc187f32e57f3db133123ae7ddcd99bb69e466e56329f8cba3fd80d92f5e96,archived CSV,4,4,-164,-164,-32,0,-328,4,0,4a1050b81295a7eb,
+7.17,T05a,da2527e66cd96be931ed031d7ed0a8046a7ff8ad4dd255efb14b7ebf07ca16ce,archived CSV,4,0,23,23,23,23,-2,0,4,37e0c918e5aa4a93,
+7.17,T06a,d39daaf22a4f7b05d2baaee1c94143532d1bb5aee7476ec6a93ea1e0e0116001,archived CSV,17,0,0,-492,0,-492,-33,17,0,52b3ede65087fd62,
+7.17,T07a,f72482e7d9ba653e54eeb5df31409e5cae4efcefac4730cc13618f1f63de3ddc,archived CSV,4,4,0,0,0,0,0,0,0,48a11357405be364,
+7.17,T08a,dcf0bbb4b6e4610995ffdbbe652afd429db8c69b3ca37cf6edeff11a9de0e59f,archived CSV,6,6,0,4908,0,-6,4908,0,6,1f2a893a8b2021c2,
+7.18,G01A,0803025a02ca75552831775ac78e8040fdc47a324dee782e113581d875b3c2b3,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G01B,7c35f2b43546061cf0c5119ebc665ba26d1e2977dfe6cb22fe867d1019fadc79,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G01C,b5ff0a1fdb7a0b9f584d8c30bc7aa0dc313b67e92b9c0c50e2d9670d5adfe426,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G01D,14b749a5b1fe7be32b1168f81dd7373bf4e1f024ad05005cac3c52ddae696d52,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G02A,ac2210be1d5f2cca8e4b456c0b30fed4d1882c4091c0925defe986e918b789c4,archived CSV,6,6,-236,-186,-44,0,-422,4,0,708219017058f9d1,
+7.18,G02B,269c8a120ee62a1ed8550b510a18bd032a9a83a9f41652f9749715978fdb847c,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G02C,0857b58152932890fae6d84bac4403094bc74a578411ec62f342ab6c93748216,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G02D,0a5fca080d793dabcd8823e994f915ffca4361bcd9f831017135dd76da930bc1,archived CSV,4,4,-236,-186,-44,0,-422,4,0,d0ad135c4faea28e,
+7.18,G03A,b71e2000f3f0ebf199d6ef85c093420db0b9f1a518c7d1e897c70e830a283e20,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G03B,818ea73755444a1f476e92b13c9c27ad3415e75dfecd184e3cc6f662353ac27b,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G03C,6e8d81482d9fc290a0b7a6d3a5e4e5eecb0c23b3a1280465edff59a087468532,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G03D,adc5f7aed1d36bfaf19d6666f50dd092981fae081d952dfe01823ff96da356ec,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G04A,0d08b707eb7f0583253b97607edbc03fb67a4d7f037bf14cfb307fee875bbe4b,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G04B,3e4882f0e2cfaf2591252c27a32c0c1de2d21ff7ab3a29b159727f54fb9f5b4d,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G04C,ea1b26d19aea6d6713cf18cc3791f9f678d439cf5df6d5b4b7fe4090bb486808,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G04D,9337e6359051cbb466692eb6e4b5a839535227a12ea51825d77e56ef302ea0ee,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G05A,1b8309da8f7039e4763aaf2f783139b498c50e5569a363752b726104edb296d1,archived CSV,4,0,0,-11408,60,60,-1184,4,0,9bfb5bc6099fce55,
+7.18,G05B,a97860d1837484f0fbd2c17a4f2ad0aa33bd91cc87bdbc6bc5a7ed97f0f6debe,archived CSV,4,0,0,-11408,60,60,-1184,4,0,047cc8474229fd47,
+7.18,G05C,12f877a21c26dadddf25998decab50c7e0ee626d8ffde664c35a49ffb7e16861,archived CSV,4,0,-1368,-10727,51,82,-1214,4,0,59114e7d42539e47,
+7.18,G05D,50f3d9d2334002d5db52626000433c1c4cf83fb34ad4ca45de2fb0c5a0425530,archived CSV,40,0,0,-11183,60,60,-1163,4,30,bf12c34ab5327d31,
+7.18,G06A,07c8044ff77f6d63d4929ff2d8a58d0252defc71d75dbc519267873e149286ed,archived CSV,4,0,47,47,47,47,6,0,4,a61c0be4047fa0b7,
+7.18,G06B,3f0ea4c32ea0d314e712d79d0e8bc154d57f39a8a8f39def1d7e23e4c8e3988d,archived CSV,4,0,47,47,47,47,6,0,4,a61c0be4047fa0b7,
+7.18,G06C,5286d9f7262d622a2fca4ddc800376ca77a45a76017adf191faa11a0a62e013a,archived CSV,4,0,47,71,47,71,70,0,4,25d2c0353aa0ae68,
+7.18,G06D,a4203a33ec55b56f0488ba767c04fc242e573bb38802b5d23d1b7fed57ef71e5,archived CSV,2,0,1097,897,56,56,363,0,2,efa0b5335f778574,
+7.18,G07A,3197084178fd0d8203b75987fae590d091d24e53925da6a4db05d53760bfa618,archived CSV,44,0,0,0,0,0,0,0,0,d4709209d77204cc,
+7.18,G07B,df42db5da2ad1ce397401467c7bcbbdfb1eaa2af6ffadd85b063ba26fb4c9977,archived CSV,23,0,0,0,0,0,0,0,0,00f91267c117d866,
+7.18,G07C,4fe6e004b4c7373ea7490e37ede217374f4550740b98699e07db4699991ac7ba,archived CSV,18,0,3278,10,102,102,1632,0,6,1c9737156ffd4221,
+7.18,G07D,cc950ab767d1b6231d523eeeb0088b74ae288383763c01c0f284d9ee7ea16932,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G08A,0958d571ff8777835917cb2ec38df9b50f9af93a92e7c70b1ebb8d93f9ab53c7,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G08B,117fc857b34b2127003374b792b2e364d4e4689f4f7fdeb2e11261e37b7128bd,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G08C,7b356ba68f52e1a0f6cadbb14916f7bf8acd9dddfb83a2c96894edeb059f163d,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G08D,d8249c8dabd566b959ceff2f06b0206a6a297661e53e0c3acdf17440f7449ee0,archived CSV,24,24,-2236,-5130,-82,-50,-7366,24,0,2bba28c2410a5259,
+7.18,G09A,ab59eb475a9c31d529935e7c67819f655ecdae7496b45b6423249d4bd9ab9426,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G09B,7dfbdba53cf40ffb721de72733298aae20383f4a94c9e711c2476036eb92cb91,archived CSV,4,4,0,0,0,0,0,0,0,48a11357405be364,
+7.18,G09C,e0cb2dd15f307b533c15c9e3063c4a7108530e685e16bc2b25e7b9708c4d1d0c,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G09D,4e234a1d262c8475643cdae8350b6e04875891e9f3fbd7b97fe95567b35b34e6,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G10A,af1e053aa90d4bfb1fffc9452ea3a1df0a98c0168c3812e1cada3caf1db666f5,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G10B,8326802ecd318a4cf13c8443418b7340b934b316d763f7ebeab817e10ddb74a5,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G10C,dffaa2ff5f62c48eed77b121a9e3ef90ca2641577b5e9e4c4a322d20f8574830,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G10D,b20b253636c96e203ce770a85a7a35c26a7348233910712ade700a3a6f2fc53f,archived CSV,6,0,127,448,406,448,-102,0,6,556100c575a69038,
+7.18,G11A,cf66176593b9d10129f85b58b677fda84c920753a8e5a3433bbaff908afc3e37,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G11B,2e8f78be41b56f82d0b88a540fd5cf54b12a2f2c1b523b3fad74a019b953e24a,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G11C,93d224837747a55ff9728604c79d8d98f132b7313469e13b5ff8f0713980316c,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G11D,471cb666dd9a2a77e5607213b839241fa539483437730ac5ca3dc6ab404376ec,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G12A,e8b2d7136eb3ea5f585f550cf7cfecd144c4c5ac69c1120c5dbdf1dad9138af0,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G12B,561b7e94253cd2cf0de11144c0bc9bc4d430cc80c8dfabf0f0947b41c9a2509d,archived CSV,15,0,0,0,0,0,0,0,0,366181ffb3e625dc,
+7.18,G12C,1782eb72f9168c0708f0dfec658c361769dba3744704b1c46da89b1de6325742,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G12D,88cbca2b0524dcce4f24b05199d9348d82c7dfe05317995ff3e679301a35e9ed,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G13A,ef5023041e9dce237e8421b0ab27e9b3bbfefc349c935e8ab3f32d95030c1315,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G13B,75da1c9368450bd0d559d8579e09730e32848fca21ac21dc85b20875bc8e1940,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G13C,1bd74a1fe3fffa813a634a34eb6dd6a1ace730830927ebfd61ae126a6a862a1c,archived CSV,2,2,-406,0,-22,0,-406,0,0,cfd3c1e04486c380,
+7.18,G13D,6dff84cba8ceb590c6f28ea06d51d10da77a37a1f2bde58d3aac0f0b5e38b881,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G14A,8732205475e05766f10d9193f4fc5c462d7ca36f28d189ffb017ca1749d4a56a,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G14B,50b466a8f3307bc176858ccc241ca11fc1ca3565e67848ce45fc74916a9b5834,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G14C,deafa3ac431d834cc65b0c8a96c000608897ab57cc3bca3e331bc8d421f2f05a,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G14D,5a40123ef354787dd18062a6630685df661981a109cb56a3e654f09888d7a2d8,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G15A,5994b3beb179d756566ca4d7eb219353c0506f0b6a332416b62a63a0370c9469,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G15B,9a4572924e8a1afe657205c25745e31256a6397d1b108d2b5f772e73a2dacf43,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G15C,4442b872de6c4f6b30729dc479d615b4a67ae44a41474a8333f8a723a8619617,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G15D,4aa853cf7f21eb40ceffd9471ba31c9bd1ca4bbb1bb8b61bf6ba62c71488ad91,archived CSV,8,0,0,0,0,0,0,0,0,57e647bb54eccdfd,
+7.18,G16A,6059a277c892d22d5bca8b3e8b73b86b3b2f44045e590ba2d0d79395a1dc9d91,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G16B,2b7f97b9c12722a664e0c33ad89aef91eb8ca9f15a2ad19e6a37c3e9262c7a30,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G16C,e14bf3243af79c3a77caaecb4d8034e9ff7ff52c10736493b781a16198188d25,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G16D,77bbb5ce4383361c647324bb25e6bff271742bb87af7e70561173125845dd08f,archived CSV,28,28,-18200,-3344,-423,-423,-4672,28,0,ec9b91f176ae8def,
+7.18,G17A,9b726c6a80ecc0b49339a6d32c8684a04ef9d6757e27e83b5b6351188d53698d,archived CSV,6,6,0,0,0,0,0,0,0,418cc8cc1757be94,
+7.18,G17B,90e7ec31bec0356bb94eb257bfb5300f6bef6ac332ab495007e7d6c8a697af54,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G17C,61cdae00f453a1f4ef9e65bb2b97024381c341d26e7de576ac3ccda919ee99c2,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G17D,f10f87090c94e89606214c02a97b5f4529c8d5160bc56f7825894dc1451ba1dc,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G18A,41dd06e1bd0445baf371102ddd2ab1722c53c6d9cacbac4f18b55a119449080e,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G18B,8e8325fdd9393671f056c60acda014b52a3eb5367b7c2fc184a86274bbd010b3,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G18C,307d5d8631b4f7127fea7126165977cda225e9638130cf823ae3d3c993cf0db5,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G18D,75260ee54d39efd74926ff9b48f3ae550b5721676e531dbbef6e3fdeb442b1d0,archived CSV,0,0,0,0,0,0,0,0,0,d30195b1c3952d45,
+7.18,G01A_G04A,246d8ec73dfc39e01eb93845874c0f7ea9dcabd0056220f224dc8faa49428427,archived summary,,0,,0,,,,0,0,,
+7.18,G01A_G05A,b80851a613d6bdecdd814a4753e026d9522c02a75ba3176f6baeb0188394badf,archived summary,,0,,-11408,,,,4,0,,
+7.18,G01A_G06D,2723a38a339b1ebd157ed23b9b852294d13170dc31d48c241fbb54c85e9b7de4,archived summary,,0,,897,,,,0,2,,
+7.18,G01A_G07B,fef6010b285c316b19f6d698194c0ff4a61ff1d63ecafd9d8c8317fe2e5862b4,archived summary,,0,,0,,,,0,0,,
+7.18,G01A_G08D,f37a4367cd57cb6d91af01a666e6e92ff838cf3a1a168cc2b6395a26f7c2f1fc,archived summary,,24,,-5130,,,,24,0,,
+7.18,G01A_G09B,f91855a38db5df2b9caba9a582c3a8f36438a41a901ace47ecb92c589352ea27,archived summary,,4,,0,,,,0,0,,
+7.18,G01A_G09C,77e7395512bd7907dd8aba01e9cf7775179822a23b2482275f49e4daac847742,archived summary,,0,,0,,,,0,0,,
+7.18,G01A_G10D,89c797dbaab66bb5975913dd3767fe8b49800c87869cb957bf1c3365cbb512a7,archived summary,,0,,448,,,,0,6,,
+7.18,G01A_G12A,316a08537b2134fed82e2e5264433ef1af16fe017f3b504867ba37a3d03b719f,archived summary,,0,,0,,,,0,0,,
+7.18,G01A_G16A,d39d7eb5b8fc365c4be9a8a2561731fa9700e1e2218db490f1fad39af6fcd344,archived summary,,0,,0,,,,0,0,,
+7.18,G01A_G18D,fff5a6f9e3ea887c863a3c736f06d7cefa9a086aeeb339909b164a4c5e306f09,archived summary,,0,,0,,,,0,0,,
+7.18,G04A_G05A,a3f61f3fa787c01fd894906c4547a55186c1f5cb28b4866e649c3d2b43d7ad27,archived summary,,0,,-11408,,,,4,0,,
+7.18,G04A_G06D,0b10fc60416b9b16900351aa17aba3fb80e9da12c2f82f38b883a94d1b2b9c14,archived summary,,0,,897,,,,0,2,,
+7.18,G04A_G07B,adfe3d7514da82090c4449d5655db65458a973cf294e0e230943cc72efdffdf5,archived summary,,0,,0,,,,0,0,,
+7.18,G04A_G08D,14cade17814565359bca2968a63ac56ea746e5fd1b3899575e3788ff553c824f,archived summary,,24,,-5130,,,,24,0,,
+7.18,G04A_G09B,0901ca5719253fe9aaa869ca93ab9fd1f2ff18c1c5b37c566542ce120fa12ea0,archived summary,,4,,0,,,,0,0,,
+7.18,G04A_G09C,2fed01ddaff75716ff8cf28a64f6c913264d45140e9672557f90e38c962a8817,archived summary,,0,,0,,,,0,0,,
+7.18,G04A_G10D,7145ce7bd6b0c74211fa70478c4c7b3c2f5743801072cb3897d9b99735eaa82a,archived summary,,0,,448,,,,0,6,,
+7.18,G04A_G12A,a10242189c81c409fdf65fad688b5e3ea5eaefa8539f7fdfebd25743be0c5ab5,archived summary,,0,,0,,,,0,0,,
+7.18,G04A_G16A,99bd5537cdb3337d01a59649df035d0743c9bb435affa6d982d37a38aa8e00fa,archived summary,,0,,0,,,,0,0,,
+7.18,G04A_G18D,6bdae3a86109b1bf8c0ca37abe606ed7acaa14cb43fec7889c10f179822aa00c,archived summary,,0,,0,,,,0,0,,
+7.18,G05A_G06D,d659262cb74ab273fe25d01cb492748195cb4bf55e951e788da2ae0b6aa0da50,archived summary,,0,,-10511,,,,4,2,,
+7.18,G05A_G07B,6c0358001c73ffbf1c3b3107d443e79e230290afe65202548acd8c52045d7ca8,archived summary,,0,,-11408,,,,4,0,,
+7.18,G05A_G08D,191552f50a0f5422679e57e26986ccc5eac042d9305eeb5401be01ba7b3cb806,archived summary,,24,,-16538,,,,28,0,,
+7.18,G05A_G09B,7a0628ea7edb3e40a563d7d2b6295c0384e254c956b04d3bb9403a942d6dfa96,archived summary,,4,,-11408,,,,4,0,,
+7.18,G05A_G09C,090e123d53bb9816f74e2302a2056566440fc084ef8f5f85486e59fd88f134d8,archived summary,,0,,-11408,,,,4,0,,
+7.18,G05A_G10D,9ab03f61b1a1aa85ee68dfd48e810fd3933e29f5b77385428f57c03003c7b797,archived summary,,0,,-10960,,,,4,6,,
+7.18,G05A_G12A,faece486bbd032fa092a92fe56852e9b246f8db9366a9be1ba47fddbc9bf4987,archived summary,,0,,-11408,,,,4,0,,
+7.18,G05A_G16A,3f10430a84edcb7c51d8a8f42e8918722ab7d103ffd26c8744a5765e5e82b318,archived summary,,0,,-11408,,,,4,0,,
+7.18,G05A_G18D,8009c8caa4b5b27f078fb3156bf36c219c3031e78862aba4bd7e00455c12ccf3,archived summary,,0,,-11408,,,,4,0,,
+7.18,G06D_G07B,c3ed884b24695f94c9ed85eead5cdd4616e5b63e6ca9cba86718f38b1635c9d3,archived summary,,0,,897,,,,0,2,,
+7.18,G06D_G08D,382a9777ac2107ea98b2e35a6b6c7c93476cc4e7ab3375b74ee895f43ad3b8dc,archived summary,,24,,-4233,,,,24,2,,
+7.18,G06D_G09B,0c3e35e9513ec36a5cb31ab1c2577aa3af4f8e85fa9b70f80034bbf0706e35ba,archived summary,,4,,897,,,,0,2,,
+7.18,G06D_G09C,a4c6d16b1b9bf6edebec414f53f9226f431189cbe585c34704e4508ee27dad71,archived summary,,0,,897,,,,0,2,,
+7.18,G06D_G10D,1df203878a29ef292fa1655568f2ecafcc70df224efff6d61c313ced9908b285,archived summary,,0,,1345,,,,0,8,,
+7.18,G06D_G12A,6deb5bb0e11378bb8657aee96b90bb9699f622c8ed893bd9b835528f03ffa7ea,archived summary,,0,,897,,,,0,2,,
+7.18,G06D_G16A,57947fb60616b00078973d5d5bb84894c4f7dfe3f7b5cb1741dbe064b627726b,archived summary,,0,,897,,,,0,2,,
+7.18,G06D_G18D,9aaa02f6e5988d8daf404833b0b604b100c7f93e18fd88ab1524877b8461967e,archived summary,,0,,897,,,,0,2,,
+7.18,G07B_G08D,9426e45847645d3a39aeb6659eb427e9c0bb1f88e4fcf91658ccbc462547be6b,archived summary,,24,,-5130,,,,24,0,,
+7.18,G07B_G09B,1e7f4cdd6d6f68c93b0220878c99b0dab0f6a9b589abb528869c17aae233ae01,archived summary,,4,,0,,,,0,0,,
+7.18,G07B_G09C,65879fe334240ab7c4d18d6652ced009dda0ada4a29abd203dc962b862255991,archived summary,,0,,0,,,,0,0,,
+7.18,G07B_G10D,b8ed6f9e74a34c845b8745631fae8e9882796b260f877fb9e9f6dbff29bf8b4b,archived summary,,0,,448,,,,0,6,,
+7.18,G07B_G12A,3572c36be5e2c31c3a9d0432c47bd9777ae0b0948b557dc7b8e2fd4d2e653b10,archived summary,,0,,0,,,,0,0,,
+7.18,G07B_G16A,884d1ae0a5deccccabb155aa58966e6724ae18878640176e3bffc074c236a218,archived summary,,0,,0,,,,0,0,,
+7.18,G07B_G18D,232dfaae675a0c0437d87bfc0aff815f6a1bc081659f646d055e17c9bc38c854,archived summary,,0,,0,,,,0,0,,
+7.18,G08D_G09B,5b648c2ecec31809e54bc63c9e7c7a1f97f944bd239fdb44e38af58e62f24f1d,archived summary,,28,,-5130,,,,24,0,,
+7.18,G08D_G09C,ff67e0f2ce0b3f129720a2a08a8e3e855249f16efc27e8ff4c10162b92be15ab,archived summary,,24,,-5130,,,,24,0,,
+7.18,G08D_G10D,8ffad1626006fc98cc241e453ab410acd5378bcdd45a6e2a34cb1bd7af01fe50,archived summary,,24,,-4682,,,,24,6,,
+7.18,G08D_G12A,246a03fd08251a9bdcc1464e3f17aaca0492f0b7efc4916ed499c3f2cb4b5a18,archived summary,,24,,-5130,,,,24,0,,
+7.18,G08D_G16A,bd9d0eb5f3a899b393a22de6622ec03c57d4612f28f07ad13082ec061ec87a6b,archived summary,,24,,-5130,,,,24,0,,
+7.18,G08D_G18D,65a2bae7877f5d5ce8e3f679f947d4b1d678b07bcf64b96f8ca6617a59697e53,archived summary,,24,,-5130,,,,24,0,,
+7.18,G09B_G09C,985a0f90482c3b5095fb3647ace13b542f85a21e94d60fd87ca2d90d4cf6bad6,archived summary,,4,,0,,,,0,0,,
+7.18,G09B_G10D,37df0dd87baa71a4fc6265e423357e6b6991f9b41a5d33fd7226fb257d99b9a9,archived summary,,4,,448,,,,0,6,,
+7.18,G09B_G12A,b8c69f3be06469b6997725d821be349be8f1885ea581e8a1d3368b61abe5318d,archived summary,,4,,0,,,,0,0,,
+7.18,G09B_G16A,bd6bf40af2379eab2259316d9dd8a22a55a054462dfb279af4058797deeca5f9,archived summary,,4,,0,,,,0,0,,
+7.18,G09B_G18D,cbd4844d6a04d5a45106d6b2413435500aefcd46c5ffa4f5cbf55a3b833eb69c,archived summary,,4,,0,,,,0,0,,
+7.18,G09C_G10D,cb7183066b9573180ee1d0774d06165027ca5285b6b0faf95b55e9d1e83050b7,archived summary,,0,,448,,,,0,6,,
+7.18,G09C_G12A,4292af72c9b920e843ec6931d83c14135461dd8892a6f0f626f916e18b1b002c,archived summary,,0,,0,,,,0,0,,
+7.18,G09C_G16A,3644f0388733c38f8ff863769c58617872945bd580dd2f4e4d078584646ae607,archived summary,,0,,0,,,,0,0,,
+7.18,G09C_G18D,5198290713e55bd54ad71c618e3d7c09772ac5a4b779918fcde63fdb23a35d66,archived summary,,0,,0,,,,0,0,,
+7.18,G10D_G12A,214a62bd380db4c3c33b47c6bb93cb979b2fc7237743e4ef3bc262f939f97b0a,archived summary,,0,,448,,,,0,6,,
+7.18,G10D_G16A,a270a25dce5f7def6b6b7028d5c11cf00620109e1ae3edd71474aaac53e57557,archived summary,,0,,448,,,,0,6,,
+7.18,G10D_G18D,b6a82e03d712fae262d4b80c72a8420cbfe5924dce63a71f3bff0cbad6fd5f49,archived summary,,0,,448,,,,0,6,,
+7.18,G12A_G16A,2189cb33c3b777d193602de6ecb8f2ecaf3b1af1b45ec2ad10202c25639cc841,archived summary,,0,,0,,,,0,0,,
+7.18,G12A_G18D,39d15dfde461264d2b284030214511a6aae998e6619f673abad412bd03732c99,archived summary,,0,,0,,,,0,0,,
+7.18,G16A_G18D,d2f17cd5f0f3b4e24687cf461c1fd40e184962daa8e654221278145c5f5a5a7c,archived summary,,0,,0,,,,0,0,,
+7.18,T01_G05A_G06D_G08D,c4c3d6057541852262326173ce60bd65920496214b0bb6cf5414fc024b26e83d,archived summary,,,,-15641,,,,28,2,,
+7.18,T02_G05A_G06D_G09B,7a2160b7efbbe8328ea428f9f3dc556ef93ea4ab76d33b84a539a270b8c73c7c,archived summary,,,,-10511,,,,4,2,,
+7.18,T03_G05A_G08D_G09B,2ec283ffc6b64fb5a84242f5444ef7a64430152f1fe4cfdc63d2f6bc727b86a3,archived summary,,,,-16538,,,,28,0,,
+7.18,T04_G05A_G06D_G10D,783394b8d4a29a4c2050ece89542d15f314548691bfcfa90b735d41c8723fb4f,archived summary,,,,-10063,,,,4,8,,
+7.18,T05_G05A_G09C_G16A,d7cc1cf488397f08985a8095b05921243ed409dd48f8fa2b5040e81662c7abb9,archived summary,,,,-11408,,,,4,0,,
+7.18,T06_G05A_G04A_G12A,d26720bd55722f33e1e1c1ace8a83dfccab270471b546439ba2654e47b4e5bcd,archived summary,,,,-11408,,,,4,0,,
+7.18,T07_G06D_G08D_G09C,abdddceb48b87f40191f002e134b6797695cf94264b9839dd834f04540efae0d,archived summary,,,,-4233,,,,24,2,,
+7.18,T08_G06D_G09B_G16A,42e7cf6ff9337f3d4a707c19c5fc2c9602d479194acdc32f4381bbe21e857976,archived summary,,,,897,,,,0,2,,
+7.18,T09_G01A_G05A_G18D,0263afe223760c27ae9aba0e5b5559235522cbd1b6482440606cb453baba4b9a,archived summary,,,,-11408,,,,4,0,,
+7.18,T10_G04A_G08D_G18D,96ad190a3cbac21f1a704450981d8f3d7037edc60bf7607f0ca8549c90a01f96,archived summary,,,,-5130,,,,24,0,,
+7.18,T11_G07B_G09B_G10D,6d695292f0aed1070b12069cc14ad55f3be4a32411a5459aa783805a313a01c7,archived summary,,,,448,,,,0,6,,
+7.18,T12_G01A_G09C_G12A,c13dea8da9c655a190114bb6b5559449372a6fa7592342c97e7378cbf432af00,archived summary,,,,0,,,,0,0,,
+7.19,B01,,task record only,,,,,,,,,,,baseline
+7.19,B02,,task record only,,,,,,,,,,,baseline
+7.19,B03,,task record only,,,,,,,,,,,baseline
+7.19,B04,,task record only,,,,,,,,,,,baseline
+7.19,G05A,1b8309da8f7039e4763aaf2f783139b498c50e5569a363752b726104edb296d1,archived summary,,0,,-11408,,,,4,0,,字节尾
+7.19,G06D,a4203a33ec55b56f0488ba767c04fc242e573bb38802b5d23d1b7fed57ef71e5,archived summary,,0,,897,,,,0,2,,批量回退
+7.19,G08D,d8249c8dabd566b959ceff2f06b0206a6a297661e53e0c3acdf17440f7449ee0,archived summary,,24,,-5130,,,,24,0,,多通道字节
+7.19,G09B,7dfbdba53cf40ffb721de72733298aae20383f4a94c9e711c2476036eb92cb91,archived summary,,4,,0,,,,0,0,,行种子对齐
+7.19,G09C,e0cb2dd15f307b533c15c9e3063c4a7108530e685e16bc2b25e7b9708c4d1d0c,archived summary,,0,,0,,,,0,0,,行尾递推
+7.19,G10D,b20b253636c96e203ce770a85a7a35c26a7348233910712ade700a3a6f2fc53f,archived summary,,0,,448,,,,0,6,,宽特征均衡
+7.19,G18D,75260ee54d39efd74926ff9b48f3ae550b5721676e531dbbef6e3fdeb442b1d0,archived summary,,0,,0,,,,0,0,,首读重叠
+7.19,G04A,0d08b707eb7f0583253b97607edbc03fb67a4d7f037bf14cfb307fee875bbe4b,archived summary,,0,,0,,,,0,0,,整数建表
+7.19,G12A,e8b2d7136eb3ea5f585f550cf7cfecd144c4c5ac69c1120c5dbdf1dad9138af0,archived summary,,0,,0,,,,0,0,,向量种子1
+7.19,G16A,6059a277c892d22d5bca8b3e8b73b86b3b2f44045e590ba2d0d79395a1dc9d91,archived summary,,0,,0,,,,0,0,,向量种子2
+7.19,T01,,task record only,,,,,,,,,,,factorial
+7.19,T03,,task record only,,,,,,,,,,,factorial
+7.19,T02,,task record only,,,,,,,,,,,factorial
+7.19,H01A,,task record only,,,,,,,,,,,roofline
+7.19,H01B,,task record only,,,,,,,,,,,roofline
+7.19,H01C,,task record only,,,,,,,,,,,roofline
+7.19,H01D,,task record only,,,,,,,,,,,roofline
+7.19,H02A,e179eabb125231f7e1f6541a72433b72ae3fa0cdb599f5a386e750d44fa2c961,archived summary,0,0,0,0,0,0,0,0,0,,R识别: CompactAxes迭代吸收跨单例尾连续段
+7.19,H02B,516db6171c8648fde06589501d3ef9b3520f913950c5e39a4db04a8ee2a53394,archived summary,0,0,0,0,0,0,0,0,0,,R识别: CopyRange/Pack恒差区间直步进替代Locate
+7.19,H02C,ca81ad9100ed156cf2947d02fb1456143d452889590bccb7d822f2d4805bfadf,archived summary,0,0,0,0,0,0,0,0,0,,R识别: CopyRange预分首段/周期体/末段
+7.19,H02D,a6086f463ebaa4ef56b883f8a47797a2ecfedf69d8965c9576673b98b4a50b35,archived summary,0,0,0,0,0,0,0,0,0,,R识别: Pack跨批进位分离与完整周期约束
+7.19,H03A,ce25089b69180b9c8d5be59bf455580fe152a0294825b75b90f52a22abf4bf96,archived summary,0,0,0,0,0,0,0,0,0,,R双向DMA: 固定输出连续放宽跨步读cols>=rows
+7.19,H03B,b9423cd1d9381f388ec8a45207708307a1fff551a0b3f43cfd50004d3543686b,archived summary,0,0,0,0,0,0,0,0,0,,R双向DMA: CopySpan单块直传快路径
+7.19,H03C,8e54ba46e8d3b8165d5837a55197e59c8309f24ea4b89a74dceb8d251a1e8009,archived summary,0,0,0,0,0,0,0,0,0,,R双向DMA: 双边步长合法单块致密写合并
+7.19,H03D,1090c4fd1b87e364a5ef622066e6044d6a7e4e8dd2300feb4b1ed729241bde4a,archived summary,0,0,0,0,0,0,0,0,0,,R双向DMA: 短run(<32B)整组读入UB再按页连续写
+7.19,H04A,8d4363789b391974f0e9d22a41cf5b31de00948d2198b4029e0418f3152ad7d5,archived summary,0,0,0,0,0,0,0,0,0,,T二维tile: 8-32KiB载荷优先搜索
+7.19,H04B,157de57505d092cb61c8b2fe9f2907d3a86462ae70d4d8f2ceecbd3f09bceb46,archived summary,0,0,0,0,0,0,0,0,0,,T二维tile: 最小有效段长最大化
+7.19,H04C,bfc2e4e7dc970b7cd97247823ad6008b514d3e8df03bb95d47debab0f4baa5eb,archived summary,7,0,-9728,-71,-147,-147,-970,6,0,,T二维tile: 主块与边角块分形择优
+7.19,H04D,d411aa0f10dc2ecb8e07e5b4ceb54008a1a184c973ec394ee1c093c1cbb2ec11,archived summary,0,0,0,0,0,0,0,0,0,,T二维tile: 有限表逼近穷举最优
+7.19,H05A,02096ad9789b0210a26d86359fd6600f2643b13fe2b3adb14498f147003e0bc8,archived summary,0,0,0,0,0,0,0,0,0,,T成批同步: 2步合批单次同步
+7.19,H05B,59b4bd41e11a40103311205bbb29588a96d5cf18875ca76afe1927c6e10900ee,archived summary,0,0,0,0,0,0,0,0,0,,T成批同步: 3步合批与余1/2处理
+7.19,H05C,72941771c211f27677af9e062799a4b6c3369952395d917f4e166053e7825523,archived summary,0,0,0,0,0,0,0,0,0,,T成批同步: 4步合批与余1/2/3处理
+7.19,H05D,c3da05aa4d2e7f7addffa1fee2fb7d4fbf5936640ba0045f97e40dd40765eeef,archived summary,0,0,0,0,0,0,0,0,0,,T成批同步: 自适应驻留数与剩余工作批处理
+7.19,H06A,b0d633958006bff52c3eb5af262ca67cfafca375612d8e22b090495c076166e2,archived summary,0,0,0,0,0,0,0,0,0,,T两槽流水: 双输入槽预取下一块
+7.19,H06B,6677da9e1e9c4263062574471d6ca26b2b2263aae1c2799e382f008c514895b1,archived summary,0,0,0,0,0,0,0,0,0,,T两槽流水: 双输出槽延迟回收
+7.19,H06C,296f01be5f80c8be7263815abee4527f292228f6376250846912663579c12c3a,archived summary,0,0,0,0,0,0,0,0,0,,T两槽流水: 双输入双输出共享只读LUT
+7.19,H06D,2c1977299f1fbe1a270e8e0f4afc06b6847ac3e84c6a736ee26e4a0b07f93cea,archived summary,0,0,0,0,0,0,0,0,0,,T两槽流水: 仅多波次启用单波走原路
+7.19,H07A,cdaaeceb34271cd46f85bd3993206ad064b0766dc6c21f6df232644d8d328fe1,archived summary,0,0,0,0,0,0,0,0,0,,T表与尾块: 本核同构tile相对索引复用守卫
+7.19,H07B,acc07c5a08021bcb040cf3853833d84bd9ac0b3ba9f7544853d478ece94dc8c3,archived summary,0,0,0,0,0,0,0,0,0,,T表与尾块: GridTranspose规律内块基址增量递推
+7.19,H07C,0cefa1433c9cd4a1104762a17f880dff022a4be06f6523e56158055bbc3432f0,archived summary,0,0,0,0,0,0,0,0,0,,T表与尾块: 部分末行使用有效向量长度Gather
+7.19,H07D,f7626219b067a00bb168c11c450beaae605973d7f5b15f098c977412779c5a04,archived summary,0,0,0,0,0,0,0,0,0,,T表与尾块: 多批矩阵复用行列坐标与尾表保护
+7.19,H08A,612b5a5fab970180f44952c6b4c2f69e99dc877ce4499d39fc4ea967b167b5f6,archived summary,0,0,0,0,0,0,0,0,0,,T非对齐页: 物理512B页边界剥离与独占页组
+7.19,H08B,7200fdc3cc257d18c9a0292b3ac8d70dc6f163fce21f273048421d6278c7eca1,archived summary,42,0,-22346,-85,-419,-419,-3138,7,0,,T非对齐页: 跨页切面放宽minCols内区重排
+7.19,H08C,330e32b65dd5b13b3e844df73730ba7311ab0a5863b5e442bd761e52161a4707,archived summary,0,0,0,0,0,0,0,0,0,,"T非对齐页: LCM(rowBytes,512)对齐内区识别"
+7.19,H08D,76963e4961286dd63ea6ca4db690bbbde18c66ae3795a693c61a60f3e6990559,archived summary,0,0,0,0,0,0,0,0,0,,T非对齐页: 内部连续区迁移边界走RectTail
+7.19,H09A,c53a54f3d7a42c8c25a5508a7d10426d6ea3bfc38528f168d0cc3500312e65cb,archived summary,0,0,0,0,0,0,0,0,0,,瘦矩阵与字节尾: 3元素FP16多行合并满块(MergedRows>=32)
+7.19,H09B,33ecd5d5ab8c769c473fb08aa282438c1563cebcfd4e987216bf81b4c1138650,archived summary,2,2,-46,-46,-10,0,-92,2,0,,瘦矩阵与字节尾: UINT8奇宽BytePlan扩展覆盖消填充读
+7.19,H09C,b1fe0e9270f13d449dc74a9321c2b9fc10a983eecee6a0c9d5e6ddf81ee908b9,archived summary,16,16,0,0,0,0,0,0,0,,瘦矩阵与字节尾: SmallGather紧凑末组拼接rows<=96
+7.19,H09D,f68fa483f59dc5eef08059721950546164a31a41fd9e834dc34faba0dde9fa96,archived summary,0,0,0,0,0,0,0,0,0,,瘦矩阵与字节尾: 有界跨行窗口对照逐段读(<=2门限)
+7.19,H10A,,task record only,,,,,,,,,,,每核最低16KiB字节LPT离线参照
+7.19,H10B,,task record only,,,,,,,,,,,真实512B输出页组LPT离线参照
+7.19,H10C,,task record only,,,,,,,,,,,读写段+尾块+同步加权LPT
+7.19,H10D,,task record only,,,,,,,,,,,小规模穷举最优校验三种LPT调度
+7.19,H11A,e330e5f036378ef63b38effac448b414fbdd4ddb3d779cc1638551c922c758a9,archived summary,0,0,0,0,0,0,0,0,0,,低成本调度: 连续前缀配额与活跃核上限裁剪
+7.19,H11B,ae591e2721cb43326d322e225ec71864c707dc7cfcaa8c9c87366f3cc87ad4cd,archived summary,4,0,23,92,90,92,-356,0,4,,低成本调度: 16KiB起蛇形/高并行grain调度
+7.19,H11C,599bfb5009535679ff2b67f75059f612a1c248d2fad66accc8a88db32ea86090,archived summary,0,0,0,0,0,0,0,0,0,,低成本调度: 512B页数闭式封顶避免空转尾核
+7.19,H11D,cc722cbb794b4553d03e26c74a7d58bcb6bdee2ba9036aff0be2547f044f282b,archived summary,28,0,-8230,-16,-200,-200,1443,8,0,,低成本调度: 短任务32KiB开核阈值收紧
+7.19,H12A,4e42b0af83cfe516bc91ecbf3b3199625f63dc7db742af151648f7616bd150fc,archived summary,0,0,0,0,0,0,0,0,0,,批量未对齐: BatchGather放宽至batch>=1024独占页
+7.19,H12B,09d2e454d2fa95e89138335381b2e3f9846b45c0a63909b74e953b8c68da279c,archived summary,0,0,0,0,0,0,0,0,0,,批量未对齐: BatchGather行范围放宽8..48
+7.19,H12C,924bce39bab2e1b350efc74622f437467631037ba095be2f6fbef1d59f9ddd92,archived summary,0,0,0,0,0,0,0,0,0,,批量未对齐: BatchGather总容量扩至256KiB复用LUT
+7.19,H12D,24e08f0e7d5331afbcbddfde9d97da1fdc5ca31151532c234a3c0fc75098cfab,archived summary,0,0,0,0,0,0,0,0,0,,批量未对齐: 依核数与批次数自适应整批/页切分
+7.19,H13A,49f3198908c9f2f2a406878bde179100347330c1e4d06b53e16defa744047c04,archived summary,0,0,0,0,0,0,0,0,0,,宽特征路由: run 64-126B在32KiB边界分流
+7.19,H13B,53e803bae99a121ec6f9ee167d663d521bb773aca4308660522542ad6d865bfe,archived summary,0,0,0,0,0,0,0,0,0,,宽特征路由: 按行补齐比例>1.5x拒绝劣化Row
+7.19,H13C,99a1bddc922d0407339bc5fc2fc8c862adc1146ea0df89445108dcf10ffb11d7,archived summary,0,0,0,0,0,0,0,0,0,,宽特征路由: 用最忙核短段数选择Flat或多核
+7.19,H13D,cdda97f3d3d82eef540707336d3b88ee72c4deb67efbb11b432985edc267f926,archived summary,0,0,0,0,0,0,0,0,0,,宽特征路由: 重读上限与64KiB封顶拒绝劣化宽块
+7.19,H14A,9951f92b39dbed9140ed28d884061f77bf101499a95af5094005fd702e404977,archived summary,0,0,0,0,0,0,0,0,0,,Key5 RawFlat 首读与建表重叠
+7.19,H14B,026a82db442f358d187b2d8e717780ed23a58e4cb9d12cc88e974e15c922d952,archived summary,0,0,0,0,0,0,0,0,0,,Key5 RawFlat 跨块pos矢量递推去重复商初始化
+7.19,H14C,1632dcf247f1214811c5f8f2ee35f16783e934a58ef237c955d0a9060e0bd4d5,archived summary,0,0,0,0,0,0,0,0,0,,Key8 RawRows 尾行AddsImpl矢量补齐
+7.19,H14D,05b2139add3b8fc167f4488430b155671f3b0b6a72a024ac33abbfa09af6d3f5,archived summary,0,0,0,0,0,0,0,0,0,,Key9 RawSeedGeneral 预求进位修正数组
+7.19,H15A,f8acf02312849e159eb072abc5cca5a403f43d09dc1ad087f866ff931c6cf72d,archived summary,0,0,0,0,0,0,0,0,0,,Key10 ByteGather CreateVecIndex与首读重叠
+7.19,H15B,29ddd3ccd69130da14b9eecd2a537e5ca12dc823d9f9deaef37ab78cf470bdb6,archived summary,0,0,0,0,0,0,0,0,0,,Key11 RawBatch 首批读与相对表重叠
+7.19,H15C,f546241c74b9d711c91923981f432bac5c3bc9de404a299a2fe8869a2a137109,archived summary,0,0,0,0,0,0,0,0,0,,Key11 RawBatch 单批跳过冗余Repeat复用索引
+7.19,H15D,fe98480f4b8ab8e582d1d2f91a3509a5302565303073b0e8c8c4aa27e914c7d2,archived summary,0,0,0,0,0,0,0,0,0,,Key11 RawBatch 单次迭代去循环快路径
+7.19,H16A,90e7ec31bec0356bb94eb257bfb5300f6bef6ac332ab495007e7d6c8a697af54,archived summary,0,0,0,0,0,0,0,0,0,,冷路径CopyRange独立noinline隔离
+7.19,H16B,f34c907eb7c2643dafcb9706374215fd208e593ba1e8df7fca86f35067c303a2,archived summary,0,0,0,0,0,0,0,0,0,,编译期kPayloadBytes裁剪Reorder死分支
+7.19,H16C,5172cdcf62149bdec30730497c8557a0af5ecc85d1b97823b3c3c8305c895824,archived summary,0,0,0,0,0,0,0,0,0,,短路径守卫阻断空张量/空闲核初始化
+7.19,H16D,c8db46e1e000b833a28998f85bf5fb100434ee1a6d6a41ede78f68ab1ff17208,archived summary,0,0,0,0,0,0,0,0,0,,高频小形状Host快路径单次分发守卫
+7.19,R01A,,task record only,,,,,,,,,,,explore
+7.19,R01B,,task record only,,,,,,,,,,,explore
+7.19,R01C,,task record only,,,,,,,,,,,explore
+7.19,R02A,,task record only,,,,,,,,,,,explore
+7.19,R02B,,task record only,,,,,,,,,,,explore
+7.19,R02C,,task record only,,,,,,,,,,,explore
+7.19,R03A,,task record only,,,,,,,,,,,explore
+7.19,R03B,,task record only,,,,,,,,,,,explore
+7.19,R03C,,task record only,,,,,,,,,,,explore
+7.19,R04A,,task record only,,,,,,,,,,,explore
+7.19,R04B,,task record only,,,,,,,,,,,explore
+7.19,R04C,,task record only,,,,,,,,,,,explore
+7.19,R05A,,task record only,,,,,,,,,,,explore
+7.19,R05B,,task record only,,,,,,,,,,,explore
+7.19,R05C,,task record only,,,,,,,,,,,explore
+7.19,R06A,,task record only,,,,,,,,,,,explore
+7.19,R06B,,task record only,,,,,,,,,,,explore
+7.19,R06C,,task record only,,,,,,,,,,,explore
+7.19,R07A,,task record only,,,,,,,,,,,explore
+7.19,R07B,,task record only,,,,,,,,,,,explore
+7.19,R07C,,task record only,,,,,,,,,,,explore
+7.19,R08A,,task record only,,,,,,,,,,,explore
+7.19,R08B,,task record only,,,,,,,,,,,explore
+7.19,R08C,,task record only,,,,,,,,,,,explore
+7.19,R09A,,task record only,,,,,,,,,,,explore
+7.19,R09B,,task record only,,,,,,,,,,,explore
+7.19,R09C,,task record only,,,,,,,,,,,explore
+7.19,R10A,,task record only,,,,,,,,,,,explore
+7.19,R10B,,task record only,,,,,,,,,,,explore
+7.19,R10C,,task record only,,,,,,,,,,,explore
+7.19,R11A,,task record only,,,,,,,,,,,explore
+7.19,R11B,,task record only,,,,,,,,,,,explore
+7.19,R11C,,task record only,,,,,,,,,,,explore
+7.19,R12A,,task record only,,,,,,,,,,,explore
+7.19,R12B,,task record only,,,,,,,,,,,explore
+7.19,R12C,,task record only,,,,,,,,,,,explore
+7.19,X01,577450bd42b447c627a7822cce7dc1a89b622e0825a3f476eb3a9f8e3cd3016a,archived summary,0,0,0,0,0,0,0,0,0,,H02xH03: R尾连续吸收 x R双向跨步读放宽
+7.19,X02,fc35d6db46c0731d119b1533deb89b8c2103354ed0ce7762ec66d952c8adc5a3,archived summary,7,0,-9728,-71,-147,-147,-970,6,0,,H03xH04: R双向跨步读 x T二维块搜索
+7.19,X03,3bff04df165606dd04fd8555c4a66c1d5990be5420e6b0b6e48101ed974502eb,archived summary,7,0,-9728,-71,-147,-147,-970,6,0,,H04xH05: T二维块搜索 x 自适应批同步
+7.19,X04,2c1977299f1fbe1a270e8e0f4afc06b6847ac3e84c6a736ee26e4a0b07f93cea,archived summary,0,0,0,0,0,0,0,0,0,,H05xH06: 自适应批同步 x 手工Ping-Pong双缓冲
+7.19,X05,2c1977299f1fbe1a270e8e0f4afc06b6847ac3e84c6a736ee26e4a0b07f93cea,archived summary,0,0,0,0,0,0,0,0,0,,H06xH07: 手工Ping-Pong双缓冲 x 内块基址增量递推
+7.19,X06,364c712b63f71547c62ed9a7a87803a42ef30e6960420cf0aa781b9035fb22b6,archived summary,42,0,-22346,-85,-419,-419,-3138,7,0,,H04xH08: T二维块搜索 x 跨页切面内区重排
+7.19,X07,db512ebeefadd8e29000921a347c4310840a61d35668880f50e7c44e7729ae82,archived summary,2,2,-46,-46,-10,0,-92,2,0,,H05xH09: 自适应批同步 x UINT8奇宽BytePlan
+7.19,X08,fabd478aa455efa18704f05839b7074274432d9a401416d74700fe833326785f,archived summary,4,0,23,92,90,92,-356,0,4,,H10xH11: 512B页封顶(LPT界对照) x 16KiB并行grain
+7.19,X09,353732cad9f6c747943e2e303bc7b92d72fad7df6c5f13542285abffe4c8d556,archived summary,4,0,23,92,90,92,-356,0,4,,H11xH12: 16KiB并行grain x BatchGather>=1024独占页
+7.19,X10,9c2e38aa852592c535e1e1ddc214575d9bdf15f7aa1a3ce20a6d77fcf48af79b,archived summary,0,0,0,0,0,0,0,0,0,,H12xH13: BatchGather独占页 x 宽特征32KiB分流
+7.19,X11,3e1d34be2a5b1fd67bbecda90980f93f7631a2a6a139d39c33839d24c0f6acfd,archived summary,0,0,0,0,0,0,0,0,0,,H14xH15: 裸核展开 x 紧凑Tiling/单槽快路径
+7.19,X12,fc7ac46333b5befc795b22bde5edc42c0913228c33bd4fa2bab19af95df63d99,archived summary,0,0,0,0,0,0,0,0,0,,H15xH16: 紧凑Tiling x 尾段快路径
+7.19,Q01,,task record only,,,,,,,,,,,review
+7.19,Q02,,task record only,,,,,,,,,,,review
+7.19,Q03,,task record only,,,,,,,,,,,review
+7.19,Q04,,task record only,,,,,,,,,,,review
+7.19,Q05,,task record only,,,,,,,,,,,review
+7.19,Q06,,task record only,,,,,,,,,,,review
+7.19,Q07,,task record only,,,,,,,,,,,review
+7.19,Q08,,task record only,,,,,,,,,,,review
+7.19,C_TOP,34fa6b96c1fc0f6ad16490e79da3b3385d578ed0b4eb89f81e76fbf3ed39ebde,archived summary,71,28,-24274,-16626,-436,-404,-11411,35,0,,T03(G05A+G08D+G09B) + H08B(跨页内区重排)

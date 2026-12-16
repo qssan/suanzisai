@@ -1,0 +1,10 @@
+{
+  "baseline": "b5f57cee92de1ddef7cd36645601a0e06f8adf2e61d921100884fd52058a1241",
+  "changed": [
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "op_kernel/confusion_transpose_d.h"
+  ],
+  "patch_sha256": "ef669a799d645ae92dd2e4b551070577fb14d9e01721c848c4bf2d09db14d646",
+  "tag": "WideCore",
+  "tree_sha256": "234f115ce32c27842db313aa3e0fb88e5bb6e722b0118e7052eb50e2c6f6adb0"
+}

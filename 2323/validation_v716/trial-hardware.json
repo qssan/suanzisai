@@ -1,0 +1,6088 @@
+{
+  "board": "Ascend910B2",
+  "source": "2ee3ff772544a14148abfecc8c86c16e7682a9838ddc1275b1d9b48bd91b9413",
+  "bundle_sha256": "b819e6e899734aea8fc3c3457626467c7694c387cd5ce382257ca6ab6f60cd41",
+  "checks": {
+    "base": {
+      "a": 500,
+      "b": 500,
+      "cold": 28
+    },
+    "trial": {
+      "a": 500,
+      "all11": 297,
+      "b": 500,
+      "bias": 40,
+      "byte": 328,
+      "cold": 28,
+      "edge": 34,
+      "stress": 480
+    }
+  },
+  "executions": 2207,
+  "elf": {
+    "bfloat16": {
+      "diff": [
+        "8",
+        "9"
+      ],
+      "sizes": {
+        "0": [
+          3056,
+          3056
+        ],
+        "1": [
+          21800,
+          21800
+        ],
+        "10": [
+          100,
+          100
+        ],
+        "11": [
+          1316,
+          1316
+        ],
+        "12": [
+          1140,
+          1140
+        ],
+        "2": [
+          16488,
+          16488
+        ],
+        "3": [
+          740,
+          740
+        ],
+        "4": [
+          1540,
+          1540
+        ],
+        "5": [
+          1836,
+          1836
+        ],
+        "6": [
+          4336,
+          4336
+        ],
+        "7": [
+          4144,
+          4144
+        ],
+        "8": [
+          1740,
+          2896
+        ],
+        "9": [
+          1608,
+          1744
+        ]
+      }
+    },
+    "float16": {
+      "diff": [
+        "8",
+        "9"
+      ],
+      "sizes": {
+        "0": [
+          3056,
+          3056
+        ],
+        "1": [
+          21800,
+          21800
+        ],
+        "10": [
+          100,
+          100
+        ],
+        "11": [
+          1316,
+          1316
+        ],
+        "12": [
+          1140,
+          1140
+        ],
+        "2": [
+          16488,
+          16488
+        ],
+        "3": [
+          740,
+          740
+        ],
+        "4": [
+          1540,
+          1540
+        ],
+        "5": [
+          1836,
+          1836
+        ],
+        "6": [
+          4336,
+          4336
+        ],
+        "7": [
+          4144,
+          4144
+        ],
+        "8": [
+          1740,
+          2896
+        ],
+        "9": [
+          1608,
+          1744
+        ]
+      }
+    },
+    "float32": {
+      "diff": [
+        "8",
+        "9"
+      ],
+      "sizes": {
+        "0": [
+          3056,
+          3056
+        ],
+        "1": [
+          17852,
+          17852
+        ],
+        "10": [
+          100,
+          100
+        ],
+        "11": [
+          1196,
+          1196
+        ],
+        "12": [
+          1000,
+          1000
+        ],
+        "2": [
+          12868,
+          12868
+        ],
+        "3": [
+          740,
+          740
+        ],
+        "4": [
+          1396,
+          1396
+        ],
+        "5": [
+          1736,
+          1736
+        ],
+        "6": [
+          3876,
+          3876
+        ],
+        "7": [
+          4144,
+          4144
+        ],
+        "8": [
+          1640,
+          2708
+        ],
+        "9": [
+          1520,
+          1656
+        ]
+      }
+    },
+    "int16": {
+      "diff": [
+        "8",
+        "9"
+      ],
+      "sizes": {
+        "0": [
+          3056,
+          3056
+        ],
+        "1": [
+          21800,
+          21800
+        ],
+        "10": [
+          100,
+          100
+        ],
+        "11": [
+          1316,
+          1316
+        ],
+        "12": [
+          1140,
+          1140
+        ],
+        "2": [
+          16488,
+          16488
+        ],
+        "3": [
+          740,
+          740
+        ],
+        "4": [
+          1540,
+          1540
+        ],
+        "5": [
+          1836,
+          1836
+        ],
+        "6": [
+          4336,
+          4336
+        ],
+        "7": [
+          4144,
+          4144
+        ],
+        "8": [
+          1740,
+          2896
+        ],
+        "9": [
+          1608,
+          1744
+        ]
+      }
+    },
+    "int32": {
+      "diff": [
+        "8",
+        "9"
+      ],
+      "sizes": {
+        "0": [
+          3056,
+          3056
+        ],
+        "1": [
+          17852,
+          17852
+        ],
+        "10": [
+          100,
+          100
+        ],
+        "11": [
+          1196,
+          1196
+        ],
+        "12": [
+          1000,
+          1000
+        ],
+        "2": [
+          12868,
+          12868
+        ],
+        "3": [
+          740,
+          740
+        ],
+        "4": [
+          1396,
+          1396
+        ],
+        "5": [
+          1736,
+          1736
+        ],
+        "6": [
+          3876,
+          3876
+        ],
+        "7": [
+          4144,
+          4144
+        ],
+        "8": [
+          1640,
+          2708
+        ],
+        "9": [
+          1520,
+          1656
+        ]
+      }
+    },
+    "int64": {
+      "diff": [
+        "8",
+        "9"
+      ],
+      "sizes": {
+        "0": [
+          3056,
+          3056
+        ],
+        "1": [
+          17852,
+          17852
+        ],
+        "10": [
+          100,
+          100
+        ],
+        "11": [
+          1196,
+          1196
+        ],
+        "12": [
+          1000,
+          1000
+        ],
+        "2": [
+          12868,
+          12868
+        ],
+        "3": [
+          740,
+          740
+        ],
+        "4": [
+          1396,
+          1396
+        ],
+        "5": [
+          1736,
+          1736
+        ],
+        "6": [
+          3876,
+          3876
+        ],
+        "7": [
+          4144,
+          4144
+        ],
+        "8": [
+          1640,
+          2708
+        ],
+        "9": [
+          1520,
+          1656
+        ]
+      }
+    },
+    "int8": {
+      "diff": [
+        "10",
+        "8",
+        "9"
+      ],
+      "sizes": {
+        "0": [
+          3056,
+          3056
+        ],
+        "1": [
+          25980,
+          25980
+        ],
+        "10": [
+          5012,
+          5312
+        ],
+        "11": [
+          1316,
+          1316
+        ],
+        "12": [
+          1140,
+          1140
+        ],
+        "2": [
+          18736,
+          18736
+        ],
+        "3": [
+          740,
+          740
+        ],
+        "4": [
+          1540,
+          1540
+        ],
+        "5": [
+          1836,
+          1836
+        ],
+        "6": [
+          6128,
+          6128
+        ],
+        "7": [
+          4144,
+          4144
+        ],
+        "8": [
+          1740,
+          2896
+        ],
+        "9": [
+          1608,
+          1744
+        ]
+      }
+    },
+    "uint16": {
+      "diff": [
+        "8",
+        "9"
+      ],
+      "sizes": {
+        "0": [
+          3056,
+          3056
+        ],
+        "1": [
+          21800,
+          21800
+        ],
+        "10": [
+          100,
+          100
+        ],
+        "11": [
+          1316,
+          1316
+        ],
+        "12": [
+          1140,
+          1140
+        ],
+        "2": [
+          16488,
+          16488
+        ],
+        "3": [
+          740,
+          740
+        ],
+        "4": [
+          1540,
+          1540
+        ],
+        "5": [
+          1836,
+          1836
+        ],
+        "6": [
+          4336,
+          4336
+        ],
+        "7": [
+          4144,
+          4144
+        ],
+        "8": [
+          1740,
+          2896
+        ],
+        "9": [
+          1608,
+          1744
+        ]
+      }
+    },
+    "uint32": {
+      "diff": [
+        "8",
+        "9"
+      ],
+      "sizes": {
+        "0": [
+          3056,
+          3056
+        ],
+        "1": [
+          17852,
+          17852
+        ],
+        "10": [
+          100,
+          100
+        ],
+        "11": [
+          1196,
+          1196
+        ],
+        "12": [
+          1000,
+          1000
+        ],
+        "2": [
+          12868,
+          12868
+        ],
+        "3": [
+          740,
+          740
+        ],
+        "4": [
+          1396,
+          1396
+        ],
+        "5": [
+          1736,
+          1736
+        ],
+        "6": [
+          3876,
+          3876
+        ],
+        "7": [
+          4144,
+          4144
+        ],
+        "8": [
+          1640,
+          2708
+        ],
+        "9": [
+          1520,
+          1656
+        ]
+      }
+    },
+    "uint64": {
+      "diff": [
+        "8",
+        "9"
+      ],
+      "sizes": {
+        "0": [
+          3056,
+          3056
+        ],
+        "1": [
+          17852,
+          17852
+        ],
+        "10": [
+          100,
+          100
+        ],
+        "11": [
+          1196,
+          1196
+        ],
+        "12": [
+          1000,
+          1000
+        ],
+        "2": [
+          12868,
+          12868
+        ],
+        "3": [
+          740,
+          740
+        ],
+        "4": [
+          1396,
+          1396
+        ],
+        "5": [
+          1736,
+          1736
+        ],
+        "6": [
+          3876,
+          3876
+        ],
+        "7": [
+          4144,
+          4144
+        ],
+        "8": [
+          1640,
+          2708
+        ],
+        "9": [
+          1520,
+          1656
+        ]
+      }
+    },
+    "uint8": {
+      "diff": [
+        "10",
+        "8",
+        "9"
+      ],
+      "sizes": {
+        "0": [
+          3056,
+          3056
+        ],
+        "1": [
+          25980,
+          25980
+        ],
+        "10": [
+          5012,
+          5312
+        ],
+        "11": [
+          1316,
+          1316
+        ],
+        "12": [
+          1140,
+          1140
+        ],
+        "2": [
+          18736,
+          18736
+        ],
+        "3": [
+          740,
+          740
+        ],
+        "4": [
+          1540,
+          1540
+        ],
+        "5": [
+          1836,
+          1836
+        ],
+        "6": [
+          6128,
+          6128
+        ],
+        "7": [
+          4144,
+          4144
+        ],
+        "8": [
+          1740,
+          2896
+        ],
+        "9": [
+          1608,
+          1744
+        ]
+      }
+    }
+  },
+  "500": {
+    "all": {
+      "cases": 500,
+      "geo": 0.9910300505438571,
+      "faster": 175,
+      "slower": 305,
+      "slow_over_10pct": 34
+    },
+    "le32KiB": {
+      "cases": 416,
+      "geo": 0.9915935596441229,
+      "faster": 158,
+      "slower": 242,
+      "slow_over_10pct": 31
+    },
+    "byKey": {
+      "2": {
+        "cases": 96,
+        "geo": 0.9946458049180315,
+        "faster": 33,
+        "slower": 59,
+        "slow_over_10pct": 0
+      },
+      "3": {
+        "cases": 67,
+        "geo": 0.9984607680272262,
+        "faster": 31,
+        "slower": 33,
+        "slow_over_10pct": 0
+      },
+      "4": {
+        "cases": 38,
+        "geo": 0.9988296290996874,
+        "faster": 17,
+        "slower": 19,
+        "slow_over_10pct": 0
+      },
+      "5": {
+        "cases": 23,
+        "geo": 1.0005820178069322,
+        "faster": 11,
+        "slower": 9,
+        "slow_over_10pct": 0
+      },
+      "6": {
+        "cases": 36,
+        "geo": 0.9694559617815878,
+        "faster": 6,
+        "slower": 29,
+        "slow_over_10pct": 2
+      },
+      "7": {
+        "cases": 22,
+        "geo": 0.96713732644898,
+        "faster": 4,
+        "slower": 16,
+        "slow_over_10pct": 1
+      },
+      "8": {
+        "cases": 118,
+        "geo": 0.9603596819946394,
+        "faster": 28,
+        "slower": 90,
+        "slow_over_10pct": 30
+      },
+      "9": {
+        "cases": 67,
+        "geo": 0.9887626529951417,
+        "faster": 23,
+        "slower": 41,
+        "slow_over_10pct": 1
+      },
+      "10": {
+        "cases": 25,
+        "geo": 1.1535411283326586,
+        "faster": 20,
+        "slower": 5,
+        "slow_over_10pct": 0
+      },
+      "11": {
+        "cases": 8,
+        "geo": 0.994440240012964,
+        "faster": 2,
+        "slower": 4,
+        "slow_over_10pct": 0
+      }
+    },
+    "worst": [
+      {
+        "name": "mat_33x63_dt1_off32",
+        "bytes": 4158,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.1500000000000004,
+        "candidate": 5.73,
+        "speedup": 0.5497382198952879
+      },
+      {
+        "name": "mat_33x63_dt27_off32",
+        "bytes": 4158,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.17,
+        "candidate": 5.74,
+        "speedup": 0.5522648083623694
+      },
+      {
+        "name": "mat_33x63_dt27_off0",
+        "bytes": 4158,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.45,
+        "candidate": 5.9,
+        "speedup": 0.5847457627118644
+      },
+      {
+        "name": "mat_33x63_dt1_off0",
+        "bytes": 4158,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.46,
+        "candidate": 5.78,
+        "speedup": 0.5986159169550173
+      },
+      {
+        "name": "run_7x11x24_dt4_off32",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.34,
+        "candidate": 3.66,
+        "speedup": 0.6393442622950819
+      }
+    ],
+    "rows": [
+      {
+        "name": "attn_1x17x3x8_dt0_off0",
+        "bytes": 1632,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.94,
+        "candidate": 1.94,
+        "speedup": 1.0
+      },
+      {
+        "name": "attn_1x17x3x8_dt0_off32",
+        "bytes": 1632,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.92,
+        "candidate": 2.04,
+        "speedup": 0.9411764705882353
+      },
+      {
+        "name": "attn_1x17x3x8_dt1_off0",
+        "bytes": 816,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.96,
+        "candidate": 2.12,
+        "speedup": 0.9245283018867924
+      },
+      {
+        "name": "attn_1x17x3x8_dt1_off32",
+        "bytes": 816,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.02,
+        "candidate": 1.8599999999999999,
+        "speedup": 1.0860215053763442
+      },
+      {
+        "name": "attn_1x17x3x8_dt27_off0",
+        "bytes": 816,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.98,
+        "candidate": 2.04,
+        "speedup": 0.9705882352941176
+      },
+      {
+        "name": "attn_1x17x3x8_dt27_off32",
+        "bytes": 816,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.94,
+        "candidate": 1.9,
+        "speedup": 1.0210526315789474
+      },
+      {
+        "name": "attn_1x17x3x8_dt4_off0",
+        "bytes": 408,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.04,
+        "candidate": 2.18,
+        "speedup": 0.9357798165137614
+      },
+      {
+        "name": "attn_1x17x3x8_dt4_off32",
+        "bytes": 408,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.1500000000000004,
+        "candidate": 2.2699999999999996,
+        "speedup": 0.9471365638766523
+      },
+      {
+        "name": "attn_1x17x3x8_dt9_off0",
+        "bytes": 3264,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.74,
+        "candidate": 1.72,
+        "speedup": 1.0116279069767442
+      },
+      {
+        "name": "attn_1x17x3x8_dt9_off32",
+        "bytes": 3264,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.96,
+        "candidate": 2.01,
+        "speedup": 0.9751243781094528
+      },
+      {
+        "name": "attn_1x33x6x16_dt0_off0",
+        "bytes": 12672,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.75,
+        "candidate": 1.72,
+        "speedup": 1.0174418604651163
+      },
+      {
+        "name": "attn_1x33x6x16_dt0_off32",
+        "bytes": 12672,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.14,
+        "candidate": 2.05,
+        "speedup": 1.0439024390243905
+      },
+      {
+        "name": "attn_1x33x6x16_dt1_off0",
+        "bytes": 6336,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.94,
+        "candidate": 1.99,
+        "speedup": 0.9748743718592965
+      },
+      {
+        "name": "attn_1x33x6x16_dt1_off32",
+        "bytes": 6336,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.16,
+        "candidate": 2.17,
+        "speedup": 0.9953917050691246
+      },
+      {
+        "name": "attn_1x33x6x16_dt27_off0",
+        "bytes": 6336,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.97,
+        "candidate": 1.97,
+        "speedup": 1.0
+      },
+      {
+        "name": "attn_1x33x6x16_dt27_off32",
+        "bytes": 6336,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.1500000000000004,
+        "candidate": 2.22,
+        "speedup": 0.9684684684684686
+      },
+      {
+        "name": "attn_1x33x6x16_dt4_off0",
+        "bytes": 3168,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.82,
+        "candidate": 1.94,
+        "speedup": 0.9381443298969073
+      },
+      {
+        "name": "attn_1x33x6x16_dt4_off32",
+        "bytes": 3168,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.98,
+        "candidate": 2.0300000000000002,
+        "speedup": 0.9753694581280787
+      },
+      {
+        "name": "attn_1x33x6x16_dt9_off0",
+        "bytes": 25344,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.13,
+        "candidate": 2.09,
+        "speedup": 1.0191387559808613
+      },
+      {
+        "name": "attn_1x33x6x16_dt9_off32",
+        "bytes": 25344,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.42,
+        "candidate": 2.4299999999999997,
+        "speedup": 0.9958847736625516
+      },
+      {
+        "name": "attn_2x17x6x8_dt0_off0",
+        "bytes": 6528,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.4,
+        "candidate": 2.36,
+        "speedup": 1.0169491525423728
+      },
+      {
+        "name": "attn_2x17x6x8_dt0_off32",
+        "bytes": 6528,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.33,
+        "candidate": 2.3,
+        "speedup": 1.0130434782608697
+      },
+      {
+        "name": "attn_2x17x6x8_dt1_off0",
+        "bytes": 3264,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.1100000000000003,
+        "candidate": 1.9,
+        "speedup": 1.1105263157894738
+      },
+      {
+        "name": "attn_2x17x6x8_dt1_off32",
+        "bytes": 3264,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.88,
+        "candidate": 2.0,
+        "speedup": 0.94
+      },
+      {
+        "name": "attn_2x17x6x8_dt27_off0",
+        "bytes": 3264,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.08,
+        "candidate": 1.96,
+        "speedup": 1.0612244897959184
+      },
+      {
+        "name": "attn_2x17x6x8_dt27_off32",
+        "bytes": 3264,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.95,
+        "candidate": 1.95,
+        "speedup": 1.0
+      },
+      {
+        "name": "attn_2x17x6x8_dt4_off0",
+        "bytes": 1632,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.3099999999999996,
+        "candidate": 2.5,
+        "speedup": 0.9239999999999998
+      },
+      {
+        "name": "attn_2x17x6x8_dt4_off32",
+        "bytes": 1632,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.22,
+        "candidate": 2.25,
+        "speedup": 0.9866666666666668
+      },
+      {
+        "name": "attn_2x17x6x8_dt9_off0",
+        "bytes": 13056,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.04,
+        "candidate": 1.93,
+        "speedup": 1.0569948186528497
+      },
+      {
+        "name": "attn_2x17x6x8_dt9_off32",
+        "bytes": 13056,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.22,
+        "candidate": 2.24,
+        "speedup": 0.9910714285714286
+      },
+      {
+        "name": "attn_2x7x12x3_dt0_off0",
+        "bytes": 2016,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.44,
+        "candidate": 2.76,
+        "speedup": 0.8840579710144928
+      },
+      {
+        "name": "attn_2x7x12x3_dt0_off32",
+        "bytes": 2016,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.52,
+        "candidate": 2.79,
+        "speedup": 0.9032258064516129
+      },
+      {
+        "name": "attn_2x7x12x3_dt1_off0",
+        "bytes": 1008,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.71,
+        "candidate": 2.8499999999999996,
+        "speedup": 0.9508771929824562
+      },
+      {
+        "name": "attn_2x7x12x3_dt1_off32",
+        "bytes": 1008,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.72,
+        "candidate": 2.86,
+        "speedup": 0.9510489510489512
+      },
+      {
+        "name": "attn_2x7x12x3_dt27_off0",
+        "bytes": 1008,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.64,
+        "candidate": 2.91,
+        "speedup": 0.9072164948453608
+      },
+      {
+        "name": "attn_2x7x12x3_dt27_off32",
+        "bytes": 1008,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.79,
+        "candidate": 2.87,
+        "speedup": 0.9721254355400697
+      },
+      {
+        "name": "attn_2x7x12x3_dt4_off0",
+        "bytes": 504,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 2.7,
+        "candidate": 2.66,
+        "speedup": 1.0150375939849625
+      },
+      {
+        "name": "attn_2x7x12x3_dt4_off32",
+        "bytes": 504,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 2.6900000000000004,
+        "candidate": 2.59,
+        "speedup": 1.0386100386100388
+      },
+      {
+        "name": "attn_2x7x12x3_dt9_off0",
+        "bytes": 4032,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.51,
+        "candidate": 2.88,
+        "speedup": 0.8715277777777778
+      },
+      {
+        "name": "attn_2x7x12x3_dt9_off32",
+        "bytes": 4032,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.66,
+        "candidate": 2.82,
+        "speedup": 0.9432624113475179
+      },
+      {
+        "name": "attn_2x7x3x16_dt0_off0",
+        "bytes": 2688,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.58,
+        "candidate": 1.6,
+        "speedup": 0.9875
+      },
+      {
+        "name": "attn_2x7x3x16_dt0_off32",
+        "bytes": 2688,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.88,
+        "candidate": 1.81,
+        "speedup": 1.0386740331491713
+      },
+      {
+        "name": "attn_2x7x3x16_dt1_off0",
+        "bytes": 1344,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.02,
+        "candidate": 1.92,
+        "speedup": 1.0520833333333335
+      },
+      {
+        "name": "attn_2x7x3x16_dt1_off32",
+        "bytes": 1344,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.87,
+        "candidate": 1.94,
+        "speedup": 0.963917525773196
+      },
+      {
+        "name": "attn_2x7x3x16_dt27_off0",
+        "bytes": 1344,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.95,
+        "candidate": 1.94,
+        "speedup": 1.0051546391752577
+      },
+      {
+        "name": "attn_2x7x3x16_dt27_off32",
+        "bytes": 1344,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.94,
+        "candidate": 1.9,
+        "speedup": 1.0210526315789474
+      },
+      {
+        "name": "attn_2x7x3x16_dt4_off0",
+        "bytes": 672,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.67,
+        "candidate": 1.75,
+        "speedup": 0.9542857142857143
+      },
+      {
+        "name": "attn_2x7x3x16_dt4_off32",
+        "bytes": 672,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.76,
+        "candidate": 1.84,
+        "speedup": 0.9565217391304347
+      },
+      {
+        "name": "attn_2x7x3x16_dt9_off0",
+        "bytes": 5376,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.39,
+        "candidate": 1.46,
+        "speedup": 0.9520547945205479
+      },
+      {
+        "name": "attn_2x7x3x16_dt9_off32",
+        "bytes": 5376,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.7,
+        "candidate": 1.74,
+        "speedup": 0.9770114942528736
+      },
+      {
+        "name": "descriptor_17x241_dt0_off0",
+        "bytes": 16388,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 5.33,
+        "candidate": 3.4,
+        "speedup": 1.5676470588235294
+      },
+      {
+        "name": "descriptor_17x241_dt0_off32",
+        "bytes": 16388,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 5.390000000000001,
+        "candidate": 3.36,
+        "speedup": 1.604166666666667
+      },
+      {
+        "name": "descriptor_17x241_dt1_off0",
+        "bytes": 8194,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 6.02,
+        "candidate": 4.38,
+        "speedup": 1.374429223744292
+      },
+      {
+        "name": "descriptor_17x241_dt1_off32",
+        "bytes": 8194,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 6.029999999999999,
+        "candidate": 4.54,
+        "speedup": 1.3281938325991187
+      },
+      {
+        "name": "descriptor_17x241_dt27_off0",
+        "bytes": 8194,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 6.18,
+        "candidate": 4.3100000000000005,
+        "speedup": 1.433874709976798
+      },
+      {
+        "name": "descriptor_17x241_dt27_off32",
+        "bytes": 8194,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 6.029999999999999,
+        "candidate": 4.57,
+        "speedup": 1.3194748358862143
+      },
+      {
+        "name": "descriptor_17x241_dt4_off0",
+        "bytes": 4097,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 7.91,
+        "candidate": 7.94,
+        "speedup": 0.9962216624685138
+      },
+      {
+        "name": "descriptor_17x241_dt4_off32",
+        "bytes": 4097,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 7.77,
+        "candidate": 7.99,
+        "speedup": 0.9724655819774718
+      },
+      {
+        "name": "descriptor_17x241_dt9_off0",
+        "bytes": 32776,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 5.71,
+        "candidate": 3.5700000000000003,
+        "speedup": 1.599439775910364
+      },
+      {
+        "name": "descriptor_17x241_dt9_off32",
+        "bytes": 32776,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 5.84,
+        "candidate": 3.83,
+        "speedup": 1.5248041775456918
+      },
+      {
+        "name": "descriptor_33x127_dt0_off0",
+        "bytes": 16764,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.55,
+        "candidate": 5.72,
+        "speedup": 0.9702797202797203
+      },
+      {
+        "name": "descriptor_33x127_dt0_off32",
+        "bytes": 16764,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.21,
+        "candidate": 4.24,
+        "speedup": 0.9929245283018867
+      },
+      {
+        "name": "descriptor_33x127_dt1_off0",
+        "bytes": 8382,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 4.63,
+        "candidate": 6.66,
+        "speedup": 0.6951951951951951
+      },
+      {
+        "name": "descriptor_33x127_dt1_off32",
+        "bytes": 8382,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 4.42,
+        "candidate": 6.3100000000000005,
+        "speedup": 0.7004754358161648
+      },
+      {
+        "name": "descriptor_33x127_dt27_off0",
+        "bytes": 8382,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 4.62,
+        "candidate": 6.699999999999999,
+        "speedup": 0.6895522388059703
+      },
+      {
+        "name": "descriptor_33x127_dt27_off32",
+        "bytes": 8382,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 4.5,
+        "candidate": 6.22,
+        "speedup": 0.7234726688102894
+      },
+      {
+        "name": "descriptor_33x127_dt4_off0",
+        "bytes": 4191,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.22,
+        "candidate": 6.35,
+        "speedup": 0.9795275590551181
+      },
+      {
+        "name": "descriptor_33x127_dt4_off32",
+        "bytes": 4191,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.4,
+        "candidate": 5.34,
+        "speedup": 1.0112359550561798
+      },
+      {
+        "name": "descriptor_33x127_dt9_off0",
+        "bytes": 33528,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.84,
+        "candidate": 4.74,
+        "speedup": 1.021097046413502
+      },
+      {
+        "name": "descriptor_33x127_dt9_off32",
+        "bytes": 33528,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.08,
+        "candidate": 4.06,
+        "speedup": 1.0049261083743843
+      },
+      {
+        "name": "descriptor_5x819_dt0_off0",
+        "bytes": 16380,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 14.51,
+        "candidate": 14.51,
+        "speedup": 1.0
+      },
+      {
+        "name": "descriptor_5x819_dt0_off32",
+        "bytes": 16380,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 14.54,
+        "candidate": 14.57,
+        "speedup": 0.9979409746053534
+      },
+      {
+        "name": "descriptor_5x819_dt1_off0",
+        "bytes": 8190,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 19.7,
+        "candidate": 19.79,
+        "speedup": 0.9954522486104093
+      },
+      {
+        "name": "descriptor_5x819_dt1_off32",
+        "bytes": 8190,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 19.61,
+        "candidate": 19.58,
+        "speedup": 1.001532175689479
+      },
+      {
+        "name": "descriptor_5x819_dt27_off0",
+        "bytes": 8190,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 19.759999999999998,
+        "candidate": 19.71,
+        "speedup": 1.0025367833587011
+      },
+      {
+        "name": "descriptor_5x819_dt27_off32",
+        "bytes": 8190,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 19.64,
+        "candidate": 19.59,
+        "speedup": 1.0025523226135784
+      },
+      {
+        "name": "descriptor_5x819_dt4_off0",
+        "bytes": 4095,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 6.109999999999999,
+        "candidate": 4.02,
+        "speedup": 1.5199004975124377
+      },
+      {
+        "name": "descriptor_5x819_dt4_off32",
+        "bytes": 4095,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 6.13,
+        "candidate": 3.95,
+        "speedup": 1.551898734177215
+      },
+      {
+        "name": "descriptor_5x819_dt9_off0",
+        "bytes": 32760,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 12.65,
+        "candidate": 3.38,
+        "speedup": 3.742603550295858
+      },
+      {
+        "name": "descriptor_5x819_dt9_off32",
+        "bytes": 32760,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 12.55,
+        "candidate": 3.32,
+        "speedup": 3.780120481927711
+      },
+      {
+        "name": "descriptor_5x820_dt0_off0",
+        "bytes": 16400,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 4.2,
+        "candidate": 4.13,
+        "speedup": 1.016949152542373
+      },
+      {
+        "name": "descriptor_5x820_dt0_off32",
+        "bytes": 16400,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 4.24,
+        "candidate": 4.24,
+        "speedup": 1.0
+      },
+      {
+        "name": "descriptor_5x820_dt1_off0",
+        "bytes": 8200,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 4.06,
+        "candidate": 4.06,
+        "speedup": 1.0
+      },
+      {
+        "name": "descriptor_5x820_dt1_off32",
+        "bytes": 8200,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 4.1,
+        "candidate": 4.14,
+        "speedup": 0.9903381642512077
+      },
+      {
+        "name": "descriptor_5x820_dt27_off0",
+        "bytes": 8200,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 4.02,
+        "candidate": 4.08,
+        "speedup": 0.9852941176470587
+      },
+      {
+        "name": "descriptor_5x820_dt27_off32",
+        "bytes": 8200,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 4.1,
+        "candidate": 4.13,
+        "speedup": 0.9927360774818401
+      },
+      {
+        "name": "descriptor_5x820_dt4_off0",
+        "bytes": 4100,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 6.14,
+        "candidate": 4.06,
+        "speedup": 1.5123152709359606
+      },
+      {
+        "name": "descriptor_5x820_dt4_off32",
+        "bytes": 4100,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 6.0,
+        "candidate": 3.6100000000000003,
+        "speedup": 1.6620498614958448
+      },
+      {
+        "name": "descriptor_5x820_dt9_off0",
+        "bytes": 32800,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 4.02,
+        "candidate": 3.6100000000000003,
+        "speedup": 1.1135734072022159
+      },
+      {
+        "name": "descriptor_5x820_dt9_off32",
+        "bytes": 32800,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 3.98,
+        "candidate": 3.45,
+        "speedup": 1.153623188405797
+      },
+      {
+        "name": "mat_128x128_dt0_off0",
+        "bytes": 65536,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 2.96,
+        "candidate": 3.04,
+        "speedup": 0.9736842105263158
+      },
+      {
+        "name": "mat_128x128_dt0_off32",
+        "bytes": 65536,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 5.13,
+        "candidate": 5.18,
+        "speedup": 0.9903474903474904
+      },
+      {
+        "name": "mat_128x128_dt1_off0",
+        "bytes": 32768,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 3.82,
+        "candidate": 4.02,
+        "speedup": 0.9502487562189056
+      },
+      {
+        "name": "mat_128x128_dt1_off32",
+        "bytes": 32768,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 6.59,
+        "candidate": 6.4399999999999995,
+        "speedup": 1.0232919254658386
+      },
+      {
+        "name": "mat_128x128_dt27_off0",
+        "bytes": 32768,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 3.77,
+        "candidate": 3.79,
+        "speedup": 0.9947229551451188
+      },
+      {
+        "name": "mat_128x128_dt27_off32",
+        "bytes": 32768,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 6.32,
+        "candidate": 6.5,
+        "speedup": 0.9723076923076923
+      },
+      {
+        "name": "mat_128x128_dt4_off0",
+        "bytes": 16384,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 3.77,
+        "candidate": 3.7199999999999998,
+        "speedup": 1.0134408602150538
+      },
+      {
+        "name": "mat_128x128_dt4_off32",
+        "bytes": 16384,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 4.3100000000000005,
+        "candidate": 4.38,
+        "speedup": 0.9840182648401827
+      },
+      {
+        "name": "mat_128x128_dt9_off0",
+        "bytes": 131072,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 3.49,
+        "candidate": 3.76,
+        "speedup": 0.9281914893617023
+      },
+      {
+        "name": "mat_128x128_dt9_off32",
+        "bytes": 131072,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 5.33,
+        "candidate": 5.609999999999999,
+        "speedup": 0.9500891265597149
+      },
+      {
+        "name": "mat_13x65_dt0_off0",
+        "bytes": 3380,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.67,
+        "candidate": 2.59,
+        "speedup": 1.0308880308880308
+      },
+      {
+        "name": "mat_13x65_dt0_off32",
+        "bytes": 3380,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.62,
+        "candidate": 2.58,
+        "speedup": 1.0155038759689923
+      },
+      {
+        "name": "mat_13x65_dt1_off0",
+        "bytes": 1690,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.66,
+        "candidate": 2.76,
+        "speedup": 0.9637681159420292
+      },
+      {
+        "name": "mat_13x65_dt1_off32",
+        "bytes": 1690,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.68,
+        "candidate": 2.7,
+        "speedup": 0.9925925925925926
+      },
+      {
+        "name": "mat_13x65_dt27_off0",
+        "bytes": 1690,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.7,
+        "candidate": 2.72,
+        "speedup": 0.9926470588235294
+      },
+      {
+        "name": "mat_13x65_dt27_off32",
+        "bytes": 1690,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.7300000000000004,
+        "candidate": 2.66,
+        "speedup": 1.0263157894736843
+      },
+      {
+        "name": "mat_13x65_dt4_off0",
+        "bytes": 845,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.04,
+        "candidate": 3.12,
+        "speedup": 0.9743589743589743
+      },
+      {
+        "name": "mat_13x65_dt4_off32",
+        "bytes": 845,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.0700000000000003,
+        "candidate": 3.14,
+        "speedup": 0.9777070063694268
+      },
+      {
+        "name": "mat_13x65_dt9_off0",
+        "bytes": 6760,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.92,
+        "candidate": 2.91,
+        "speedup": 1.0034364261168385
+      },
+      {
+        "name": "mat_13x65_dt9_off32",
+        "bytes": 6760,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.72,
+        "candidate": 2.74,
+        "speedup": 0.9927007299270073
+      },
+      {
+        "name": "mat_16x64_dt0_off0",
+        "bytes": 4096,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 1.9,
+        "candidate": 1.94,
+        "speedup": 0.979381443298969
+      },
+      {
+        "name": "mat_16x64_dt0_off32",
+        "bytes": 4096,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.02,
+        "candidate": 2.06,
+        "speedup": 0.9805825242718447
+      },
+      {
+        "name": "mat_16x64_dt1_off0",
+        "bytes": 2048,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 1.65,
+        "candidate": 1.77,
+        "speedup": 0.9322033898305084
+      },
+      {
+        "name": "mat_16x64_dt1_off32",
+        "bytes": 2048,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 1.74,
+        "candidate": 1.8,
+        "speedup": 0.9666666666666667
+      },
+      {
+        "name": "mat_16x64_dt27_off0",
+        "bytes": 2048,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 1.61,
+        "candidate": 1.68,
+        "speedup": 0.9583333333333335
+      },
+      {
+        "name": "mat_16x64_dt27_off32",
+        "bytes": 2048,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 1.77,
+        "candidate": 1.69,
+        "speedup": 1.047337278106509
+      },
+      {
+        "name": "mat_16x64_dt4_off0",
+        "bytes": 1024,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.529999999999999,
+        "candidate": 4.43,
+        "speedup": 1.0225733634311511
+      },
+      {
+        "name": "mat_16x64_dt4_off32",
+        "bytes": 1024,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.44,
+        "candidate": 4.55,
+        "speedup": 0.9758241758241759
+      },
+      {
+        "name": "mat_16x64_dt9_off0",
+        "bytes": 8192,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.18,
+        "candidate": 2.28,
+        "speedup": 0.9561403508771932
+      },
+      {
+        "name": "mat_16x64_dt9_off32",
+        "bytes": 8192,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.1900000000000004,
+        "candidate": 2.16,
+        "speedup": 1.013888888888889
+      },
+      {
+        "name": "mat_20x64_dt0_off0",
+        "bytes": 5120,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.84,
+        "candidate": 2.87,
+        "speedup": 0.989547038327526
+      },
+      {
+        "name": "mat_20x64_dt0_off32",
+        "bytes": 5120,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.62,
+        "candidate": 2.6500000000000004,
+        "speedup": 0.9886792452830188
+      },
+      {
+        "name": "mat_20x64_dt1_off0",
+        "bytes": 2560,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 3.12,
+        "candidate": 3.16,
+        "speedup": 0.9873417721518988
+      },
+      {
+        "name": "mat_20x64_dt1_off32",
+        "bytes": 2560,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 3.0,
+        "candidate": 2.9699999999999998,
+        "speedup": 1.0101010101010102
+      },
+      {
+        "name": "mat_20x64_dt27_off0",
+        "bytes": 2560,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 3.12,
+        "candidate": 3.0700000000000003,
+        "speedup": 1.01628664495114
+      },
+      {
+        "name": "mat_20x64_dt27_off32",
+        "bytes": 2560,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 3.1100000000000003,
+        "candidate": 3.0300000000000002,
+        "speedup": 1.0264026402640265
+      },
+      {
+        "name": "mat_20x64_dt4_off0",
+        "bytes": 1280,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.34,
+        "candidate": 3.36,
+        "speedup": 0.9940476190476191
+      },
+      {
+        "name": "mat_20x64_dt4_off32",
+        "bytes": 1280,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.56,
+        "candidate": 3.4699999999999998,
+        "speedup": 1.0259365994236311
+      },
+      {
+        "name": "mat_20x64_dt9_off0",
+        "bytes": 10240,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 3.52,
+        "candidate": 3.3499999999999996,
+        "speedup": 1.0507462686567166
+      },
+      {
+        "name": "mat_20x64_dt9_off32",
+        "bytes": 10240,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 3.56,
+        "candidate": 3.48,
+        "speedup": 1.0229885057471264
+      },
+      {
+        "name": "mat_256x256_dt0_off0",
+        "bytes": 262144,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 5.28,
+        "candidate": 5.720000000000001,
+        "speedup": 0.923076923076923
+      },
+      {
+        "name": "mat_256x256_dt0_off32",
+        "bytes": 262144,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 7.57,
+        "candidate": 8.02,
+        "speedup": 0.9438902743142146
+      },
+      {
+        "name": "mat_256x256_dt1_off0",
+        "bytes": 131072,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 4.13,
+        "candidate": 4.38,
+        "speedup": 0.9429223744292238
+      },
+      {
+        "name": "mat_256x256_dt1_off32",
+        "bytes": 131072,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 5.75,
+        "candidate": 5.88,
+        "speedup": 0.9778911564625851
+      },
+      {
+        "name": "mat_256x256_dt27_off0",
+        "bytes": 131072,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 4.140000000000001,
+        "candidate": 4.3,
+        "speedup": 0.9627906976744188
+      },
+      {
+        "name": "mat_256x256_dt27_off32",
+        "bytes": 131072,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 5.859999999999999,
+        "candidate": 5.87,
+        "speedup": 0.9982964224872231
+      },
+      {
+        "name": "mat_256x256_dt4_off0",
+        "bytes": 65536,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 3.6500000000000004,
+        "candidate": 3.72,
+        "speedup": 0.9811827956989247
+      },
+      {
+        "name": "mat_256x256_dt4_off32",
+        "bytes": 65536,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 18.18,
+        "candidate": 18.53,
+        "speedup": 0.9811117107393416
+      },
+      {
+        "name": "mat_256x256_dt9_off0",
+        "bytes": 524288,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 6.92,
+        "candidate": 7.6899999999999995,
+        "speedup": 0.8998699609882965
+      },
+      {
+        "name": "mat_256x256_dt9_off32",
+        "bytes": 524288,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 11.280000000000001,
+        "candidate": 12.24,
+        "speedup": 0.9215686274509804
+      },
+      {
+        "name": "mat_257x131_dt0_off0",
+        "bytes": 134668,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.02,
+        "candidate": 6.26,
+        "speedup": 0.9616613418530351
+      },
+      {
+        "name": "mat_257x131_dt0_off32",
+        "bytes": 134668,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.29,
+        "candidate": 6.220000000000001,
+        "speedup": 1.0112540192926045
+      },
+      {
+        "name": "mat_257x131_dt1_off0",
+        "bytes": 67334,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 7.08,
+        "candidate": 7.119999999999999,
+        "speedup": 0.9943820224719102
+      },
+      {
+        "name": "mat_257x131_dt1_off32",
+        "bytes": 67334,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.83,
+        "candidate": 6.78,
+        "speedup": 1.0073746312684366
+      },
+      {
+        "name": "mat_257x131_dt27_off0",
+        "bytes": 67334,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.99,
+        "candidate": 7.029999999999999,
+        "speedup": 0.9943100995732576
+      },
+      {
+        "name": "mat_257x131_dt27_off32",
+        "bytes": 67334,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.890000000000001,
+        "candidate": 6.93,
+        "speedup": 0.9942279942279943
+      },
+      {
+        "name": "mat_257x131_dt4_off0",
+        "bytes": 33667,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 19.18,
+        "candidate": 18.9,
+        "speedup": 1.0148148148148148
+      },
+      {
+        "name": "mat_257x131_dt4_off32",
+        "bytes": 33667,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 16.869999999999997,
+        "candidate": 17.1,
+        "speedup": 0.986549707602339
+      },
+      {
+        "name": "mat_257x131_dt9_off0",
+        "bytes": 269336,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 7.24,
+        "candidate": 7.57,
+        "speedup": 0.9564068692206077
+      },
+      {
+        "name": "mat_257x131_dt9_off32",
+        "bytes": 269336,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 7.34,
+        "candidate": 7.55,
+        "speedup": 0.9721854304635762
+      },
+      {
+        "name": "mat_32x32_dt0_off0",
+        "bytes": 4096,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.13,
+        "candidate": 2.29,
+        "speedup": 0.9301310043668122
+      },
+      {
+        "name": "mat_32x32_dt0_off32",
+        "bytes": 4096,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.29,
+        "candidate": 2.42,
+        "speedup": 0.9462809917355373
+      },
+      {
+        "name": "mat_32x32_dt1_off0",
+        "bytes": 2048,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.16,
+        "candidate": 2.14,
+        "speedup": 1.0093457943925235
+      },
+      {
+        "name": "mat_32x32_dt1_off32",
+        "bytes": 2048,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.12,
+        "candidate": 2.24,
+        "speedup": 0.9464285714285714
+      },
+      {
+        "name": "mat_32x32_dt27_off0",
+        "bytes": 2048,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.16,
+        "candidate": 2.22,
+        "speedup": 0.9729729729729729
+      },
+      {
+        "name": "mat_32x32_dt27_off32",
+        "bytes": 2048,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.12,
+        "candidate": 2.3099999999999996,
+        "speedup": 0.917748917748918
+      },
+      {
+        "name": "mat_32x32_dt4_off0",
+        "bytes": 1024,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.2,
+        "candidate": 3.18,
+        "speedup": 1.0062893081761006
+      },
+      {
+        "name": "mat_32x32_dt4_off32",
+        "bytes": 1024,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.3899999999999997,
+        "candidate": 2.41,
+        "speedup": 0.9917012448132778
+      },
+      {
+        "name": "mat_32x32_dt9_off0",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.17,
+        "candidate": 2.06,
+        "speedup": 1.0533980582524272
+      },
+      {
+        "name": "mat_32x32_dt9_off32",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.13,
+        "candidate": 2.16,
+        "speedup": 0.986111111111111
+      },
+      {
+        "name": "mat_32x64_dt0_off0",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.76,
+        "candidate": 2.7699999999999996,
+        "speedup": 0.996389891696751
+      },
+      {
+        "name": "mat_32x64_dt0_off32",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.41,
+        "candidate": 2.5,
+        "speedup": 0.9640000000000001
+      },
+      {
+        "name": "mat_32x64_dt1_off0",
+        "bytes": 4096,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.2,
+        "candidate": 2.42,
+        "speedup": 0.9090909090909092
+      },
+      {
+        "name": "mat_32x64_dt1_off32",
+        "bytes": 4096,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.24,
+        "candidate": 2.2,
+        "speedup": 1.0181818181818183
+      },
+      {
+        "name": "mat_32x64_dt27_off0",
+        "bytes": 4096,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.3,
+        "candidate": 2.46,
+        "speedup": 0.9349593495934959
+      },
+      {
+        "name": "mat_32x64_dt27_off32",
+        "bytes": 4096,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.25,
+        "candidate": 2.21,
+        "speedup": 1.0180995475113122
+      },
+      {
+        "name": "mat_32x64_dt4_off0",
+        "bytes": 2048,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.0,
+        "candidate": 2.1,
+        "speedup": 0.9523809523809523
+      },
+      {
+        "name": "mat_32x64_dt4_off32",
+        "bytes": 2048,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.3099999999999996,
+        "candidate": 2.36,
+        "speedup": 0.9788135593220337
+      },
+      {
+        "name": "mat_32x64_dt9_off0",
+        "bytes": 16384,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 3.06,
+        "candidate": 3.0700000000000003,
+        "speedup": 0.9967426710097719
+      },
+      {
+        "name": "mat_32x64_dt9_off32",
+        "bytes": 16384,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 3.09,
+        "candidate": 3.0300000000000002,
+        "speedup": 1.0198019801980196
+      },
+      {
+        "name": "mat_33x63_dt0_off0",
+        "bytes": 8316,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.95,
+        "candidate": 3.88,
+        "speedup": 0.7603092783505155
+      },
+      {
+        "name": "mat_33x63_dt0_off32",
+        "bytes": 8316,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.02,
+        "candidate": 3.92,
+        "speedup": 0.7704081632653061
+      },
+      {
+        "name": "mat_33x63_dt1_off0",
+        "bytes": 4158,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.46,
+        "candidate": 5.78,
+        "speedup": 0.5986159169550173
+      },
+      {
+        "name": "mat_33x63_dt1_off32",
+        "bytes": 4158,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.1500000000000004,
+        "candidate": 5.73,
+        "speedup": 0.5497382198952879
+      },
+      {
+        "name": "mat_33x63_dt27_off0",
+        "bytes": 4158,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.45,
+        "candidate": 5.9,
+        "speedup": 0.5847457627118644
+      },
+      {
+        "name": "mat_33x63_dt27_off32",
+        "bytes": 4158,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.17,
+        "candidate": 5.74,
+        "speedup": 0.5522648083623694
+      },
+      {
+        "name": "mat_33x63_dt4_off0",
+        "bytes": 2079,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.06,
+        "candidate": 3.96,
+        "speedup": 1.025252525252525
+      },
+      {
+        "name": "mat_33x63_dt4_off32",
+        "bytes": 2079,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.09,
+        "candidate": 4.029999999999999,
+        "speedup": 1.0148883374689828
+      },
+      {
+        "name": "mat_33x63_dt9_off0",
+        "bytes": 16632,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.119999999999999,
+        "candidate": 5.390000000000001,
+        "speedup": 0.9499072356215211
+      },
+      {
+        "name": "mat_33x63_dt9_off32",
+        "bytes": 16632,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.6,
+        "candidate": 3.66,
+        "speedup": 0.9836065573770492
+      },
+      {
+        "name": "mat_512x512_dt0_off0",
+        "bytes": 1048576,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 7.640000000000001,
+        "candidate": 8.48,
+        "speedup": 0.9009433962264151
+      },
+      {
+        "name": "mat_512x512_dt0_off32",
+        "bytes": 1048576,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 14.62,
+        "candidate": 15.09,
+        "speedup": 0.9688535453943008
+      },
+      {
+        "name": "mat_512x512_dt1_off0",
+        "bytes": 524288,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 6.529999999999999,
+        "candidate": 6.960000000000001,
+        "speedup": 0.9382183908045975
+      },
+      {
+        "name": "mat_512x512_dt1_off32",
+        "bytes": 524288,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 9.95,
+        "candidate": 10.379999999999999,
+        "speedup": 0.9585741811175338
+      },
+      {
+        "name": "mat_512x512_dt27_off0",
+        "bytes": 524288,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 6.52,
+        "candidate": 6.87,
+        "speedup": 0.9490538573508005
+      },
+      {
+        "name": "mat_512x512_dt27_off32",
+        "bytes": 524288,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 10.18,
+        "candidate": 10.41,
+        "speedup": 0.9779058597502401
+      },
+      {
+        "name": "mat_512x512_dt4_off0",
+        "bytes": 262144,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 5.87,
+        "candidate": 6.029999999999999,
+        "speedup": 0.9734660033167497
+      },
+      {
+        "name": "mat_512x512_dt4_off32",
+        "bytes": 262144,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 37.75,
+        "candidate": 37.88,
+        "speedup": 0.9965681098204857
+      },
+      {
+        "name": "mat_512x512_dt9_off0",
+        "bytes": 2097152,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 8.15,
+        "candidate": 8.870000000000001,
+        "speedup": 0.9188275084554678
+      },
+      {
+        "name": "mat_512x512_dt9_off32",
+        "bytes": 2097152,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 14.49,
+        "candidate": 15.21,
+        "speedup": 0.9526627218934911
+      },
+      {
+        "name": "mat_64x128_dt0_off0",
+        "bytes": 32768,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 3.24,
+        "candidate": 3.24,
+        "speedup": 1.0
+      },
+      {
+        "name": "mat_64x128_dt0_off32",
+        "bytes": 32768,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 4.95,
+        "candidate": 4.92,
+        "speedup": 1.0060975609756098
+      },
+      {
+        "name": "mat_64x128_dt1_off0",
+        "bytes": 16384,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 4.32,
+        "candidate": 4.33,
+        "speedup": 0.9976905311778291
+      },
+      {
+        "name": "mat_64x128_dt1_off32",
+        "bytes": 16384,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 4.4,
+        "candidate": 4.35,
+        "speedup": 1.0114942528735633
+      },
+      {
+        "name": "mat_64x128_dt27_off0",
+        "bytes": 16384,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 4.33,
+        "candidate": 4.3,
+        "speedup": 1.0069767441860467
+      },
+      {
+        "name": "mat_64x128_dt27_off32",
+        "bytes": 16384,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 4.34,
+        "candidate": 4.34,
+        "speedup": 1.0
+      },
+      {
+        "name": "mat_64x128_dt4_off0",
+        "bytes": 8192,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.42,
+        "candidate": 2.46,
+        "speedup": 0.983739837398374
+      },
+      {
+        "name": "mat_64x128_dt4_off32",
+        "bytes": 8192,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.9299999999999997,
+        "candidate": 2.91,
+        "speedup": 1.0068728522336767
+      },
+      {
+        "name": "mat_64x128_dt9_off0",
+        "bytes": 65536,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 2.8,
+        "candidate": 2.86,
+        "speedup": 0.979020979020979
+      },
+      {
+        "name": "mat_64x128_dt9_off32",
+        "bytes": 65536,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 4.35,
+        "candidate": 4.3100000000000005,
+        "speedup": 1.0092807424593966
+      },
+      {
+        "name": "mat_64x64_dt0_off0",
+        "bytes": 16384,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 3.1,
+        "candidate": 3.08,
+        "speedup": 1.0064935064935066
+      },
+      {
+        "name": "mat_64x64_dt0_off32",
+        "bytes": 16384,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 3.12,
+        "candidate": 3.08,
+        "speedup": 1.012987012987013
+      },
+      {
+        "name": "mat_64x64_dt1_off0",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.5,
+        "candidate": 2.51,
+        "speedup": 0.9960159362549802
+      },
+      {
+        "name": "mat_64x64_dt1_off32",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.56,
+        "candidate": 2.62,
+        "speedup": 0.9770992366412213
+      },
+      {
+        "name": "mat_64x64_dt27_off0",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.44,
+        "candidate": 2.52,
+        "speedup": 0.9682539682539683
+      },
+      {
+        "name": "mat_64x64_dt27_off32",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.6,
+        "candidate": 2.63,
+        "speedup": 0.9885931558935362
+      },
+      {
+        "name": "mat_64x64_dt4_off0",
+        "bytes": 4096,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.24,
+        "candidate": 2.2,
+        "speedup": 1.0181818181818183
+      },
+      {
+        "name": "mat_64x64_dt4_off32",
+        "bytes": 4096,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.63,
+        "candidate": 2.67,
+        "speedup": 0.9850187265917603
+      },
+      {
+        "name": "mat_64x64_dt9_off0",
+        "bytes": 32768,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 3.24,
+        "candidate": 3.1900000000000004,
+        "speedup": 1.0156739811912225
+      },
+      {
+        "name": "mat_64x64_dt9_off32",
+        "bytes": 32768,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 5.18,
+        "candidate": 4.86,
+        "speedup": 1.0658436213991769
+      },
+      {
+        "name": "nhwc_c100_p2_dt0_off0",
+        "bytes": 61600,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.88,
+        "candidate": 3.7800000000000002,
+        "speedup": 1.0264550264550263
+      },
+      {
+        "name": "nhwc_c100_p2_dt0_off32",
+        "bytes": 61600,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.49,
+        "candidate": 3.5700000000000003,
+        "speedup": 0.9775910364145658
+      },
+      {
+        "name": "nhwc_c100_p2_dt1_off0",
+        "bytes": 30800,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.72,
+        "candidate": 3.6900000000000004,
+        "speedup": 1.008130081300813
+      },
+      {
+        "name": "nhwc_c100_p2_dt1_off32",
+        "bytes": 30800,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.63,
+        "candidate": 3.67,
+        "speedup": 0.989100817438692
+      },
+      {
+        "name": "nhwc_c100_p2_dt27_off0",
+        "bytes": 30800,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.67,
+        "candidate": 3.68,
+        "speedup": 0.9972826086956521
+      },
+      {
+        "name": "nhwc_c100_p2_dt27_off32",
+        "bytes": 30800,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.62,
+        "candidate": 3.68,
+        "speedup": 0.9836956521739131
+      },
+      {
+        "name": "nhwc_c100_p2_dt4_off0",
+        "bytes": 15400,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 4.65,
+        "candidate": 4.72,
+        "speedup": 0.9851694915254239
+      },
+      {
+        "name": "nhwc_c100_p2_dt4_off32",
+        "bytes": 15400,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 4.84,
+        "candidate": 4.75,
+        "speedup": 1.0189473684210526
+      },
+      {
+        "name": "nhwc_c100_p2_dt9_off0",
+        "bytes": 123200,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 2.72,
+        "candidate": 2.7300000000000004,
+        "speedup": 0.9963369963369962
+      },
+      {
+        "name": "nhwc_c100_p2_dt9_off32",
+        "bytes": 123200,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 2.75,
+        "candidate": 2.6900000000000004,
+        "speedup": 1.0223048327137545
+      },
+      {
+        "name": "nhwc_c100_p3_dt0_off0",
+        "bytes": 61600,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.68,
+        "candidate": 4.75,
+        "speedup": 0.9852631578947367
+      },
+      {
+        "name": "nhwc_c100_p3_dt0_off32",
+        "bytes": 61600,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.86,
+        "candidate": 4.800000000000001,
+        "speedup": 1.0125
+      },
+      {
+        "name": "nhwc_c100_p3_dt1_off0",
+        "bytes": 30800,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.46,
+        "candidate": 5.48,
+        "speedup": 0.9963503649635036
+      },
+      {
+        "name": "nhwc_c100_p3_dt1_off32",
+        "bytes": 30800,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.37,
+        "candidate": 5.390000000000001,
+        "speedup": 0.9962894248608534
+      },
+      {
+        "name": "nhwc_c100_p3_dt27_off0",
+        "bytes": 30800,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.49,
+        "candidate": 5.49,
+        "speedup": 1.0
+      },
+      {
+        "name": "nhwc_c100_p3_dt27_off32",
+        "bytes": 30800,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.37,
+        "candidate": 5.38,
+        "speedup": 0.9981412639405205
+      },
+      {
+        "name": "nhwc_c100_p3_dt4_off0",
+        "bytes": 15400,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 7.08,
+        "candidate": 7.05,
+        "speedup": 1.0042553191489363
+      },
+      {
+        "name": "nhwc_c100_p3_dt4_off32",
+        "bytes": 15400,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 7.1,
+        "candidate": 7.21,
+        "speedup": 0.984743411927878
+      },
+      {
+        "name": "nhwc_c100_p3_dt9_off0",
+        "bytes": 123200,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.08,
+        "candidate": 5.12,
+        "speedup": 0.9921875
+      },
+      {
+        "name": "nhwc_c100_p3_dt9_off32",
+        "bytes": 123200,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.970000000000001,
+        "candidate": 5.029999999999999,
+        "speedup": 0.988071570576541
+      },
+      {
+        "name": "nhwc_c12_p2_dt0_off0",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.67,
+        "candidate": 2.64,
+        "speedup": 1.0113636363636362
+      },
+      {
+        "name": "nhwc_c12_p2_dt0_off32",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.58,
+        "candidate": 2.66,
+        "speedup": 0.9699248120300752
+      },
+      {
+        "name": "nhwc_c12_p2_dt1_off0",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.58,
+        "candidate": 2.68,
+        "speedup": 0.9626865671641791
+      },
+      {
+        "name": "nhwc_c12_p2_dt1_off32",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.6100000000000003,
+        "candidate": 2.58,
+        "speedup": 1.0116279069767442
+      },
+      {
+        "name": "nhwc_c12_p2_dt27_off0",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.6100000000000003,
+        "candidate": 2.6500000000000004,
+        "speedup": 0.9849056603773585
+      },
+      {
+        "name": "nhwc_c12_p2_dt27_off32",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.5700000000000003,
+        "candidate": 2.6100000000000003,
+        "speedup": 0.9846743295019157
+      },
+      {
+        "name": "nhwc_c12_p2_dt4_off0",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.5300000000000002,
+        "candidate": 2.6,
+        "speedup": 0.9730769230769232
+      },
+      {
+        "name": "nhwc_c12_p2_dt4_off32",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.8899999999999997,
+        "candidate": 3.05,
+        "speedup": 0.9475409836065574
+      },
+      {
+        "name": "nhwc_c12_p2_dt9_off0",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.4299999999999997,
+        "candidate": 2.42,
+        "speedup": 1.0041322314049586
+      },
+      {
+        "name": "nhwc_c12_p2_dt9_off32",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.42,
+        "candidate": 2.4299999999999997,
+        "speedup": 0.9958847736625516
+      },
+      {
+        "name": "nhwc_c12_p3_dt0_off0",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.48,
+        "candidate": 2.52,
+        "speedup": 0.9841269841269841
+      },
+      {
+        "name": "nhwc_c12_p3_dt0_off32",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.51,
+        "candidate": 2.48,
+        "speedup": 1.0120967741935483
+      },
+      {
+        "name": "nhwc_c12_p3_dt1_off0",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.36,
+        "candidate": 2.4299999999999997,
+        "speedup": 0.9711934156378601
+      },
+      {
+        "name": "nhwc_c12_p3_dt1_off32",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.38,
+        "candidate": 2.4699999999999998,
+        "speedup": 0.9635627530364373
+      },
+      {
+        "name": "nhwc_c12_p3_dt27_off0",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.38,
+        "candidate": 2.37,
+        "speedup": 1.0042194092827004
+      },
+      {
+        "name": "nhwc_c12_p3_dt27_off32",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.3899999999999997,
+        "candidate": 2.4299999999999997,
+        "speedup": 0.9835390946502057
+      },
+      {
+        "name": "nhwc_c12_p3_dt4_off0",
+        "bytes": 1848,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.8099999999999996,
+        "candidate": 2.94,
+        "speedup": 1.2959183673469388
+      },
+      {
+        "name": "nhwc_c12_p3_dt4_off32",
+        "bytes": 1848,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.88,
+        "candidate": 3.06,
+        "speedup": 1.2679738562091503
+      },
+      {
+        "name": "nhwc_c12_p3_dt9_off0",
+        "bytes": 14784,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.58,
+        "candidate": 2.68,
+        "speedup": 0.9626865671641791
+      },
+      {
+        "name": "nhwc_c12_p3_dt9_off32",
+        "bytes": 14784,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.63,
+        "candidate": 2.62,
+        "speedup": 1.0038167938931297
+      },
+      {
+        "name": "nhwc_c24_p2_dt0_off0",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.45,
+        "candidate": 2.5,
+        "speedup": 0.9800000000000001
+      },
+      {
+        "name": "nhwc_c24_p2_dt0_off32",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.3499999999999996,
+        "candidate": 2.46,
+        "speedup": 0.9552845528455284
+      },
+      {
+        "name": "nhwc_c24_p2_dt1_off0",
+        "bytes": 7392,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.28,
+        "candidate": 2.3899999999999997,
+        "speedup": 0.9539748953974896
+      },
+      {
+        "name": "nhwc_c24_p2_dt1_off32",
+        "bytes": 7392,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.25,
+        "candidate": 2.49,
+        "speedup": 0.9036144578313252
+      },
+      {
+        "name": "nhwc_c24_p2_dt27_off0",
+        "bytes": 7392,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.2300000000000004,
+        "candidate": 2.44,
+        "speedup": 0.9139344262295084
+      },
+      {
+        "name": "nhwc_c24_p2_dt27_off32",
+        "bytes": 7392,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.2699999999999996,
+        "candidate": 2.44,
+        "speedup": 0.9303278688524589
+      },
+      {
+        "name": "nhwc_c24_p2_dt4_off0",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.58,
+        "candidate": 2.67,
+        "speedup": 0.9662921348314607
+      },
+      {
+        "name": "nhwc_c24_p2_dt4_off32",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.71,
+        "candidate": 2.63,
+        "speedup": 1.0304182509505704
+      },
+      {
+        "name": "nhwc_c24_p2_dt9_off0",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.48,
+        "candidate": 3.52,
+        "speedup": 0.9886363636363636
+      },
+      {
+        "name": "nhwc_c24_p2_dt9_off32",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.5300000000000002,
+        "candidate": 2.49,
+        "speedup": 1.0160642570281124
+      },
+      {
+        "name": "nhwc_c24_p3_dt0_off0",
+        "bytes": 14784,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.02,
+        "candidate": 3.0,
+        "speedup": 1.0066666666666666
+      },
+      {
+        "name": "nhwc_c24_p3_dt0_off32",
+        "bytes": 14784,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.0300000000000002,
+        "candidate": 3.05,
+        "speedup": 0.9934426229508199
+      },
+      {
+        "name": "nhwc_c24_p3_dt1_off0",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.9299999999999997,
+        "candidate": 3.02,
+        "speedup": 0.9701986754966886
+      },
+      {
+        "name": "nhwc_c24_p3_dt1_off32",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.98,
+        "candidate": 3.01,
+        "speedup": 0.9900332225913622
+      },
+      {
+        "name": "nhwc_c24_p3_dt27_off0",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.95,
+        "candidate": 2.98,
+        "speedup": 0.9899328859060403
+      },
+      {
+        "name": "nhwc_c24_p3_dt27_off32",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.92,
+        "candidate": 3.04,
+        "speedup": 0.9605263157894737
+      },
+      {
+        "name": "nhwc_c24_p3_dt4_off0",
+        "bytes": 3696,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 5.78,
+        "candidate": 3.71,
+        "speedup": 1.5579514824797844
+      },
+      {
+        "name": "nhwc_c24_p3_dt4_off32",
+        "bytes": 3696,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 5.86,
+        "candidate": 3.86,
+        "speedup": 1.5181347150259068
+      },
+      {
+        "name": "nhwc_c24_p3_dt9_off0",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.21,
+        "candidate": 5.32,
+        "speedup": 0.9793233082706766
+      },
+      {
+        "name": "nhwc_c24_p3_dt9_off32",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.46,
+        "candidate": 4.62,
+        "speedup": 0.9653679653679653
+      },
+      {
+        "name": "nhwc_c3_p2_dt0_off0",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.48,
+        "candidate": 2.86,
+        "speedup": 0.8671328671328672
+      },
+      {
+        "name": "nhwc_c3_p2_dt0_off32",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.6,
+        "candidate": 2.78,
+        "speedup": 0.9352517985611511
+      },
+      {
+        "name": "nhwc_c3_p2_dt1_off0",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.87,
+        "candidate": 3.01,
+        "speedup": 0.9534883720930234
+      },
+      {
+        "name": "nhwc_c3_p2_dt1_off32",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.74,
+        "candidate": 2.9699999999999998,
+        "speedup": 0.9225589225589227
+      },
+      {
+        "name": "nhwc_c3_p2_dt27_off0",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.86,
+        "candidate": 3.1100000000000003,
+        "speedup": 0.9196141479099678
+      },
+      {
+        "name": "nhwc_c3_p2_dt27_off32",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.86,
+        "candidate": 3.0,
+        "speedup": 0.9533333333333333
+      },
+      {
+        "name": "nhwc_c3_p2_dt4_off0",
+        "bytes": 462,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.01,
+        "candidate": 3.14,
+        "speedup": 0.9585987261146496
+      },
+      {
+        "name": "nhwc_c3_p2_dt4_off32",
+        "bytes": 462,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.13,
+        "candidate": 3.1,
+        "speedup": 1.0096774193548386
+      },
+      {
+        "name": "nhwc_c3_p2_dt9_off0",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.59,
+        "candidate": 2.92,
+        "speedup": 0.886986301369863
+      },
+      {
+        "name": "nhwc_c3_p2_dt9_off32",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.72,
+        "candidate": 2.8899999999999997,
+        "speedup": 0.9411764705882355
+      },
+      {
+        "name": "nhwc_c3_p3_dt0_off0",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.24,
+        "candidate": 2.36,
+        "speedup": 0.9491525423728815
+      },
+      {
+        "name": "nhwc_c3_p3_dt0_off32",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.0,
+        "candidate": 2.13,
+        "speedup": 0.9389671361502347
+      },
+      {
+        "name": "nhwc_c3_p3_dt1_off0",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.3099999999999996,
+        "candidate": 2.46,
+        "speedup": 0.9390243902439023
+      },
+      {
+        "name": "nhwc_c3_p3_dt1_off32",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.13,
+        "candidate": 2.1,
+        "speedup": 1.0142857142857142
+      },
+      {
+        "name": "nhwc_c3_p3_dt27_off0",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.2699999999999996,
+        "candidate": 2.54,
+        "speedup": 0.8937007874015747
+      },
+      {
+        "name": "nhwc_c3_p3_dt27_off32",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.1,
+        "candidate": 2.16,
+        "speedup": 0.9722222222222222
+      },
+      {
+        "name": "nhwc_c3_p3_dt4_off0",
+        "bytes": 462,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 2.92,
+        "candidate": 3.1100000000000003,
+        "speedup": 0.9389067524115754
+      },
+      {
+        "name": "nhwc_c3_p3_dt4_off32",
+        "bytes": 462,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 2.68,
+        "candidate": 2.48,
+        "speedup": 1.0806451612903227
+      },
+      {
+        "name": "nhwc_c3_p3_dt9_off0",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.2699999999999996,
+        "candidate": 2.45,
+        "speedup": 0.9265306122448977
+      },
+      {
+        "name": "nhwc_c3_p3_dt9_off32",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 1.99,
+        "candidate": 2.06,
+        "speedup": 0.9660194174757282
+      },
+      {
+        "name": "nhwc_c48_p2_dt0_off0",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.56,
+        "candidate": 3.5300000000000002,
+        "speedup": 1.0084985835694051
+      },
+      {
+        "name": "nhwc_c48_p2_dt0_off32",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.46,
+        "candidate": 2.56,
+        "speedup": 0.9609375
+      },
+      {
+        "name": "nhwc_c48_p2_dt1_off0",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.45,
+        "candidate": 2.42,
+        "speedup": 1.012396694214876
+      },
+      {
+        "name": "nhwc_c48_p2_dt1_off32",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.33,
+        "candidate": 2.48,
+        "speedup": 0.9395161290322581
+      },
+      {
+        "name": "nhwc_c48_p2_dt27_off0",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.42,
+        "candidate": 2.44,
+        "speedup": 0.9918032786885246
+      },
+      {
+        "name": "nhwc_c48_p2_dt27_off32",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.46,
+        "candidate": 2.38,
+        "speedup": 1.0336134453781514
+      },
+      {
+        "name": "nhwc_c48_p2_dt4_off0",
+        "bytes": 7392,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.26,
+        "candidate": 2.36,
+        "speedup": 0.9576271186440678
+      },
+      {
+        "name": "nhwc_c48_p2_dt4_off32",
+        "bytes": 7392,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.2699999999999996,
+        "candidate": 2.37,
+        "speedup": 0.9578059071729955
+      },
+      {
+        "name": "nhwc_c48_p2_dt9_off0",
+        "bytes": 59136,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 3.52,
+        "candidate": 3.52,
+        "speedup": 1.0
+      },
+      {
+        "name": "nhwc_c48_p2_dt9_off32",
+        "bytes": 59136,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 2.6100000000000003,
+        "candidate": 2.6900000000000004,
+        "speedup": 0.9702602230483272
+      },
+      {
+        "name": "nhwc_c48_p3_dt0_off0",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.63,
+        "candidate": 5.79,
+        "speedup": 0.9723661485319516
+      },
+      {
+        "name": "nhwc_c48_p3_dt0_off32",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.9,
+        "candidate": 4.74,
+        "speedup": 1.0337552742616034
+      },
+      {
+        "name": "nhwc_c48_p3_dt1_off0",
+        "bytes": 14784,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.94,
+        "candidate": 4.0,
+        "speedup": 0.985
+      },
+      {
+        "name": "nhwc_c48_p3_dt1_off32",
+        "bytes": 14784,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 4.02,
+        "candidate": 3.99,
+        "speedup": 1.007518796992481
+      },
+      {
+        "name": "nhwc_c48_p3_dt27_off0",
+        "bytes": 14784,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.91,
+        "candidate": 3.98,
+        "speedup": 0.9824120603015076
+      },
+      {
+        "name": "nhwc_c48_p3_dt27_off32",
+        "bytes": 14784,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 3.98,
+        "candidate": 4.05,
+        "speedup": 0.9827160493827161
+      },
+      {
+        "name": "nhwc_c48_p3_dt4_off0",
+        "bytes": 7392,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.54,
+        "candidate": 6.65,
+        "speedup": 0.9834586466165413
+      },
+      {
+        "name": "nhwc_c48_p3_dt4_off32",
+        "bytes": 7392,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.26,
+        "candidate": 6.27,
+        "speedup": 0.9984051036682616
+      },
+      {
+        "name": "nhwc_c48_p3_dt9_off0",
+        "bytes": 59136,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.95,
+        "candidate": 4.88,
+        "speedup": 1.014344262295082
+      },
+      {
+        "name": "nhwc_c48_p3_dt9_off32",
+        "bytes": 59136,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.109999999999999,
+        "candidate": 5.109999999999999,
+        "speedup": 1.0
+      },
+      {
+        "name": "nhwc_c6_p2_dt0_off0",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.48,
+        "candidate": 2.52,
+        "speedup": 0.9841269841269841
+      },
+      {
+        "name": "nhwc_c6_p2_dt0_off32",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.4699999999999998,
+        "candidate": 2.51,
+        "speedup": 0.9840637450199203
+      },
+      {
+        "name": "nhwc_c6_p2_dt1_off0",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.52,
+        "candidate": 2.63,
+        "speedup": 0.9581749049429659
+      },
+      {
+        "name": "nhwc_c6_p2_dt1_off32",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.54,
+        "candidate": 2.6,
+        "speedup": 0.9769230769230769
+      },
+      {
+        "name": "nhwc_c6_p2_dt27_off0",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.59,
+        "candidate": 2.56,
+        "speedup": 1.01171875
+      },
+      {
+        "name": "nhwc_c6_p2_dt27_off32",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.49,
+        "candidate": 2.58,
+        "speedup": 0.9651162790697675
+      },
+      {
+        "name": "nhwc_c6_p2_dt4_off0",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.86,
+        "candidate": 3.06,
+        "speedup": 0.9346405228758169
+      },
+      {
+        "name": "nhwc_c6_p2_dt4_off32",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.7699999999999996,
+        "candidate": 3.06,
+        "speedup": 0.9052287581699345
+      },
+      {
+        "name": "nhwc_c6_p2_dt9_off0",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.6100000000000003,
+        "candidate": 2.66,
+        "speedup": 0.9812030075187971
+      },
+      {
+        "name": "nhwc_c6_p2_dt9_off32",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.7,
+        "candidate": 2.64,
+        "speedup": 1.0227272727272727
+      },
+      {
+        "name": "nhwc_c6_p3_dt0_off0",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.13,
+        "candidate": 2.2,
+        "speedup": 0.968181818181818
+      },
+      {
+        "name": "nhwc_c6_p3_dt0_off32",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.16,
+        "candidate": 2.21,
+        "speedup": 0.9773755656108598
+      },
+      {
+        "name": "nhwc_c6_p3_dt1_off0",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.22,
+        "candidate": 2.14,
+        "speedup": 1.0373831775700935
+      },
+      {
+        "name": "nhwc_c6_p3_dt1_off32",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.18,
+        "candidate": 2.22,
+        "speedup": 0.9819819819819819
+      },
+      {
+        "name": "nhwc_c6_p3_dt27_off0",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.1500000000000004,
+        "candidate": 2.1900000000000004,
+        "speedup": 0.9817351598173516
+      },
+      {
+        "name": "nhwc_c6_p3_dt27_off32",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.24,
+        "candidate": 2.14,
+        "speedup": 1.046728971962617
+      },
+      {
+        "name": "nhwc_c6_p3_dt4_off0",
+        "bytes": 924,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 2.88,
+        "candidate": 2.6900000000000004,
+        "speedup": 1.070631970260223
+      },
+      {
+        "name": "nhwc_c6_p3_dt4_off32",
+        "bytes": 924,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 2.96,
+        "candidate": 2.66,
+        "speedup": 1.112781954887218
+      },
+      {
+        "name": "nhwc_c6_p3_dt9_off0",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.12,
+        "candidate": 2.18,
+        "speedup": 0.9724770642201834
+      },
+      {
+        "name": "nhwc_c6_p3_dt9_off32",
+        "bytes": 7392,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.12,
+        "candidate": 2.1900000000000004,
+        "speedup": 0.9680365296803651
+      },
+      {
+        "name": "nhwc_c80_p2_dt0_off0",
+        "bytes": 49280,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 3.71,
+        "candidate": 3.6500000000000004,
+        "speedup": 1.0164383561643835
+      },
+      {
+        "name": "nhwc_c80_p2_dt0_off32",
+        "bytes": 49280,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 2.62,
+        "candidate": 2.62,
+        "speedup": 1.0
+      },
+      {
+        "name": "nhwc_c80_p2_dt1_off0",
+        "bytes": 24640,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.3,
+        "candidate": 3.3099999999999996,
+        "speedup": 0.9969788519637462
+      },
+      {
+        "name": "nhwc_c80_p2_dt1_off32",
+        "bytes": 24640,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.49,
+        "candidate": 2.52,
+        "speedup": 0.9880952380952381
+      },
+      {
+        "name": "nhwc_c80_p2_dt27_off0",
+        "bytes": 24640,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 3.29,
+        "candidate": 3.26,
+        "speedup": 1.0092024539877302
+      },
+      {
+        "name": "nhwc_c80_p2_dt27_off32",
+        "bytes": 24640,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.4699999999999998,
+        "candidate": 2.4,
+        "speedup": 1.0291666666666666
+      },
+      {
+        "name": "nhwc_c80_p2_dt4_off0",
+        "bytes": 12320,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.5,
+        "candidate": 2.4699999999999998,
+        "speedup": 1.0121457489878543
+      },
+      {
+        "name": "nhwc_c80_p2_dt4_off32",
+        "bytes": 12320,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.46,
+        "candidate": 2.66,
+        "speedup": 0.9248120300751879
+      },
+      {
+        "name": "nhwc_c80_p2_dt9_off0",
+        "bytes": 98560,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 2.52,
+        "candidate": 2.4699999999999998,
+        "speedup": 1.0202429149797572
+      },
+      {
+        "name": "nhwc_c80_p2_dt9_off32",
+        "bytes": 98560,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 2.62,
+        "candidate": 2.66,
+        "speedup": 0.9849624060150376
+      },
+      {
+        "name": "nhwc_c80_p3_dt0_off0",
+        "bytes": 49280,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.75,
+        "candidate": 4.79,
+        "speedup": 0.9916492693110647
+      },
+      {
+        "name": "nhwc_c80_p3_dt0_off32",
+        "bytes": 49280,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.859999999999999,
+        "candidate": 4.92,
+        "speedup": 0.9878048780487804
+      },
+      {
+        "name": "nhwc_c80_p3_dt1_off0",
+        "bytes": 24640,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.35,
+        "candidate": 6.44,
+        "speedup": 0.9860248447204968
+      },
+      {
+        "name": "nhwc_c80_p3_dt1_off32",
+        "bytes": 24640,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.039999999999999,
+        "candidate": 6.119999999999999,
+        "speedup": 0.9869281045751633
+      },
+      {
+        "name": "nhwc_c80_p3_dt27_off0",
+        "bytes": 24640,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.5600000000000005,
+        "candidate": 6.53,
+        "speedup": 1.0045941807044412
+      },
+      {
+        "name": "nhwc_c80_p3_dt27_off32",
+        "bytes": 24640,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.96,
+        "candidate": 6.12,
+        "speedup": 0.9738562091503268
+      },
+      {
+        "name": "nhwc_c80_p3_dt4_off0",
+        "bytes": 12320,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 7.7,
+        "candidate": 7.8,
+        "speedup": 0.9871794871794872
+      },
+      {
+        "name": "nhwc_c80_p3_dt4_off32",
+        "bytes": 12320,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 8.53,
+        "candidate": 8.38,
+        "speedup": 1.0178997613365153
+      },
+      {
+        "name": "nhwc_c80_p3_dt9_off0",
+        "bytes": 98560,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.85,
+        "candidate": 4.88,
+        "speedup": 0.9938524590163934
+      },
+      {
+        "name": "nhwc_c80_p3_dt9_off32",
+        "bytes": 98560,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.95,
+        "candidate": 4.98,
+        "speedup": 0.9939759036144578
+      },
+      {
+        "name": "nhwc_c96_p2_dt0_off0",
+        "bytes": 59136,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 2.46,
+        "candidate": 2.51,
+        "speedup": 0.9800796812749004
+      },
+      {
+        "name": "nhwc_c96_p2_dt0_off32",
+        "bytes": 59136,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 2.7,
+        "candidate": 2.56,
+        "speedup": 1.0546875
+      },
+      {
+        "name": "nhwc_c96_p2_dt1_off0",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.45,
+        "candidate": 2.5,
+        "speedup": 0.9800000000000001
+      },
+      {
+        "name": "nhwc_c96_p2_dt1_off32",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.52,
+        "candidate": 2.45,
+        "speedup": 1.0285714285714285
+      },
+      {
+        "name": "nhwc_c96_p2_dt27_off0",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.4,
+        "candidate": 2.38,
+        "speedup": 1.0084033613445378
+      },
+      {
+        "name": "nhwc_c96_p2_dt27_off32",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.44,
+        "candidate": 2.5300000000000002,
+        "speedup": 0.9644268774703556
+      },
+      {
+        "name": "nhwc_c96_p2_dt4_off0",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.44,
+        "candidate": 2.48,
+        "speedup": 0.9838709677419355
+      },
+      {
+        "name": "nhwc_c96_p2_dt4_off32",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.44,
+        "candidate": 2.51,
+        "speedup": 0.9721115537848606
+      },
+      {
+        "name": "nhwc_c96_p2_dt9_off0",
+        "bytes": 118272,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 2.25,
+        "candidate": 2.3099999999999996,
+        "speedup": 0.9740259740259742
+      },
+      {
+        "name": "nhwc_c96_p2_dt9_off32",
+        "bytes": 118272,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 2.72,
+        "candidate": 2.8099999999999996,
+        "speedup": 0.9679715302491105
+      },
+      {
+        "name": "nhwc_c96_p3_dt0_off0",
+        "bytes": 59136,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.15,
+        "candidate": 5.1899999999999995,
+        "speedup": 0.9922928709055878
+      },
+      {
+        "name": "nhwc_c96_p3_dt0_off32",
+        "bytes": 59136,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.109999999999999,
+        "candidate": 5.23,
+        "speedup": 0.9770554493307837
+      },
+      {
+        "name": "nhwc_c96_p3_dt1_off0",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.720000000000001,
+        "candidate": 5.55,
+        "speedup": 1.0306306306306308
+      },
+      {
+        "name": "nhwc_c96_p3_dt1_off32",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.42,
+        "candidate": 5.44,
+        "speedup": 0.9963235294117646
+      },
+      {
+        "name": "nhwc_c96_p3_dt27_off0",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.51,
+        "candidate": 5.65,
+        "speedup": 0.975221238938053
+      },
+      {
+        "name": "nhwc_c96_p3_dt27_off32",
+        "bytes": 29568,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.45,
+        "candidate": 5.45,
+        "speedup": 1.0
+      },
+      {
+        "name": "nhwc_c96_p3_dt4_off0",
+        "bytes": 14784,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.24,
+        "candidate": 6.13,
+        "speedup": 1.0179445350734095
+      },
+      {
+        "name": "nhwc_c96_p3_dt4_off32",
+        "bytes": 14784,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.37,
+        "candidate": 6.35,
+        "speedup": 1.0031496062992127
+      },
+      {
+        "name": "nhwc_c96_p3_dt9_off0",
+        "bytes": 118272,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 4.800000000000001,
+        "candidate": 4.88,
+        "speedup": 0.9836065573770494
+      },
+      {
+        "name": "nhwc_c96_p3_dt9_off32",
+        "bytes": 118272,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 5.0,
+        "candidate": 5.2,
+        "speedup": 0.9615384615384615
+      },
+      {
+        "name": "perm_2x3x4x5x7_dt0_off0",
+        "bytes": 3360,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.62,
+        "candidate": 2.56,
+        "speedup": 1.0234375
+      },
+      {
+        "name": "perm_2x3x4x5x7_dt0_off32",
+        "bytes": 3360,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.46,
+        "candidate": 2.45,
+        "speedup": 1.004081632653061
+      },
+      {
+        "name": "perm_2x3x4x5x7_dt1_off0",
+        "bytes": 1680,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.98,
+        "candidate": 2.94,
+        "speedup": 1.0136054421768708
+      },
+      {
+        "name": "perm_2x3x4x5x7_dt1_off32",
+        "bytes": 1680,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.82,
+        "candidate": 2.9,
+        "speedup": 0.9724137931034482
+      },
+      {
+        "name": "perm_2x3x4x5x7_dt27_off0",
+        "bytes": 1680,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.9299999999999997,
+        "candidate": 3.0,
+        "speedup": 0.9766666666666666
+      },
+      {
+        "name": "perm_2x3x4x5x7_dt27_off32",
+        "bytes": 1680,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.8499999999999996,
+        "candidate": 2.91,
+        "speedup": 0.9793814432989689
+      },
+      {
+        "name": "perm_2x3x4x5x7_dt4_off0",
+        "bytes": 840,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.18,
+        "candidate": 2.98,
+        "speedup": 1.0671140939597317
+      },
+      {
+        "name": "perm_2x3x4x5x7_dt4_off32",
+        "bytes": 840,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.05,
+        "candidate": 2.79,
+        "speedup": 1.093189964157706
+      },
+      {
+        "name": "perm_2x3x4x5x7_dt9_off0",
+        "bytes": 6720,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 3.28,
+        "candidate": 3.22,
+        "speedup": 1.0186335403726707
+      },
+      {
+        "name": "perm_2x3x4x5x7_dt9_off32",
+        "bytes": 6720,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 3.16,
+        "candidate": 3.21,
+        "speedup": 0.9844236760124612
+      },
+      {
+        "name": "perm_3x17x19_dt0_off0",
+        "bytes": 3876,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.83,
+        "candidate": 2.83,
+        "speedup": 1.0
+      },
+      {
+        "name": "perm_3x17x19_dt0_off32",
+        "bytes": 3876,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.84,
+        "candidate": 2.86,
+        "speedup": 0.993006993006993
+      },
+      {
+        "name": "perm_3x17x19_dt1_off0",
+        "bytes": 1938,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.84,
+        "candidate": 2.9699999999999998,
+        "speedup": 0.9562289562289562
+      },
+      {
+        "name": "perm_3x17x19_dt1_off32",
+        "bytes": 1938,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.95,
+        "candidate": 2.9299999999999997,
+        "speedup": 1.006825938566553
+      },
+      {
+        "name": "perm_3x17x19_dt27_off0",
+        "bytes": 1938,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.99,
+        "candidate": 3.02,
+        "speedup": 0.990066225165563
+      },
+      {
+        "name": "perm_3x17x19_dt27_off32",
+        "bytes": 1938,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 3.04,
+        "candidate": 2.88,
+        "speedup": 1.0555555555555556
+      },
+      {
+        "name": "perm_3x17x19_dt4_off0",
+        "bytes": 969,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.3,
+        "candidate": 3.22,
+        "speedup": 1.0248447204968942
+      },
+      {
+        "name": "perm_3x17x19_dt4_off32",
+        "bytes": 969,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.33,
+        "candidate": 3.3,
+        "speedup": 1.0090909090909093
+      },
+      {
+        "name": "perm_3x17x19_dt9_off0",
+        "bytes": 7752,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 3.16,
+        "candidate": 3.21,
+        "speedup": 0.9844236760124612
+      },
+      {
+        "name": "perm_3x17x19_dt9_off32",
+        "bytes": 7752,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 3.22,
+        "candidate": 3.1,
+        "speedup": 1.038709677419355
+      },
+      {
+        "name": "perm_3x4x5x17_dt0_off0",
+        "bytes": 4080,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.99,
+        "candidate": 2.9699999999999998,
+        "speedup": 1.006734006734007
+      },
+      {
+        "name": "perm_3x4x5x17_dt0_off32",
+        "bytes": 4080,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.92,
+        "candidate": 2.92,
+        "speedup": 1.0
+      },
+      {
+        "name": "perm_3x4x5x17_dt1_off0",
+        "bytes": 2040,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 3.02,
+        "candidate": 3.0,
+        "speedup": 1.0066666666666666
+      },
+      {
+        "name": "perm_3x4x5x17_dt1_off32",
+        "bytes": 2040,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 3.09,
+        "candidate": 3.0300000000000002,
+        "speedup": 1.0198019801980196
+      },
+      {
+        "name": "perm_3x4x5x17_dt27_off0",
+        "bytes": 2040,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.98,
+        "candidate": 3.01,
+        "speedup": 0.9900332225913622
+      },
+      {
+        "name": "perm_3x4x5x17_dt27_off32",
+        "bytes": 2040,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 3.04,
+        "candidate": 2.96,
+        "speedup": 1.027027027027027
+      },
+      {
+        "name": "perm_3x4x5x17_dt4_off0",
+        "bytes": 1020,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.08,
+        "candidate": 2.84,
+        "speedup": 1.0845070422535212
+      },
+      {
+        "name": "perm_3x4x5x17_dt4_off32",
+        "bytes": 1020,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.4,
+        "candidate": 3.5300000000000002,
+        "speedup": 0.9631728045325778
+      },
+      {
+        "name": "perm_3x4x5x17_dt9_off0",
+        "bytes": 8160,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.5,
+        "candidate": 2.59,
+        "speedup": 0.9652509652509653
+      },
+      {
+        "name": "perm_3x4x5x17_dt9_off32",
+        "bytes": 8160,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.48,
+        "candidate": 2.4699999999999998,
+        "speedup": 1.0040485829959516
+      },
+      {
+        "name": "perm_7x20x64_dt0_off0",
+        "bytes": 35840,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 2.54,
+        "candidate": 2.62,
+        "speedup": 0.9694656488549618
+      },
+      {
+        "name": "perm_7x20x64_dt0_off32",
+        "bytes": 35840,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 4.74,
+        "candidate": 4.77,
+        "speedup": 0.9937106918238995
+      },
+      {
+        "name": "perm_7x20x64_dt1_off0",
+        "bytes": 17920,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 2.4299999999999997,
+        "candidate": 2.41,
+        "speedup": 1.0082987551867217
+      },
+      {
+        "name": "perm_7x20x64_dt1_off32",
+        "bytes": 17920,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 3.3899999999999997,
+        "candidate": 3.37,
+        "speedup": 1.0059347181008902
+      },
+      {
+        "name": "perm_7x20x64_dt27_off0",
+        "bytes": 17920,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 2.38,
+        "candidate": 2.3899999999999997,
+        "speedup": 0.99581589958159
+      },
+      {
+        "name": "perm_7x20x64_dt27_off32",
+        "bytes": 17920,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 3.4,
+        "candidate": 3.4,
+        "speedup": 1.0
+      },
+      {
+        "name": "perm_7x20x64_dt4_off0",
+        "bytes": 8960,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 8.89,
+        "candidate": 8.98,
+        "speedup": 0.989977728285078
+      },
+      {
+        "name": "perm_7x20x64_dt4_off32",
+        "bytes": 8960,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 9.32,
+        "candidate": 9.31,
+        "speedup": 1.0010741138560688
+      },
+      {
+        "name": "perm_7x20x64_dt9_off0",
+        "bytes": 71680,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 2.87,
+        "candidate": 2.92,
+        "speedup": 0.9828767123287672
+      },
+      {
+        "name": "perm_7x20x64_dt9_off32",
+        "bytes": 71680,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 7.86,
+        "candidate": 7.86,
+        "speedup": 1.0
+      },
+      {
+        "name": "perm_8x16x64x64_dt0_off0",
+        "bytes": 2097152,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 5.32,
+        "candidate": 5.79,
+        "speedup": 0.918825561312608
+      },
+      {
+        "name": "perm_8x16x64x64_dt0_off32",
+        "bytes": 2097152,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 7.02,
+        "candidate": 7.58,
+        "speedup": 0.9261213720316622
+      },
+      {
+        "name": "perm_8x16x64x64_dt1_off0",
+        "bytes": 1048576,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 5.08,
+        "candidate": 5.609999999999999,
+        "speedup": 0.9055258467023174
+      },
+      {
+        "name": "perm_8x16x64x64_dt1_off32",
+        "bytes": 1048576,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 6.26,
+        "candidate": 6.539999999999999,
+        "speedup": 0.9571865443425077
+      },
+      {
+        "name": "perm_8x16x64x64_dt27_off0",
+        "bytes": 1048576,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 5.08,
+        "candidate": 5.55,
+        "speedup": 0.9153153153153154
+      },
+      {
+        "name": "perm_8x16x64x64_dt27_off32",
+        "bytes": 1048576,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 6.140000000000001,
+        "candidate": 6.6,
+        "speedup": 0.9303030303030304
+      },
+      {
+        "name": "perm_8x16x64x64_dt4_off0",
+        "bytes": 524288,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 5.09,
+        "candidate": 5.51,
+        "speedup": 0.9237749546279492
+      },
+      {
+        "name": "perm_8x16x64x64_dt4_off32",
+        "bytes": 524288,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 5.94,
+        "candidate": 6.3,
+        "speedup": 0.942857142857143
+      },
+      {
+        "name": "perm_8x16x64x64_dt9_off0",
+        "bytes": 4194304,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 5.6899999999999995,
+        "candidate": 6.07,
+        "speedup": 0.9373970345963755
+      },
+      {
+        "name": "perm_8x16x64x64_dt9_off32",
+        "bytes": 4194304,
+        "baseKey": 7,
+        "key": 7,
+        "v714": 8.05,
+        "candidate": 8.47,
+        "speedup": 0.9504132231404959
+      },
+      {
+        "name": "public1_u1_4",
+        "bytes": 120,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 5.13,
+        "candidate": 5.18,
+        "speedup": 0.9903474903474904
+      },
+      {
+        "name": "public1_u2_1",
+        "bytes": 240,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.44,
+        "candidate": 2.6,
+        "speedup": 0.9384615384615385
+      },
+      {
+        "name": "public1_u2_27",
+        "bytes": 240,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.38,
+        "candidate": 2.6,
+        "speedup": 0.9153846153846154
+      },
+      {
+        "name": "public1_u4_0",
+        "bytes": 480,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.46,
+        "candidate": 2.74,
+        "speedup": 0.8978102189781021
+      },
+      {
+        "name": "public1_u8_9",
+        "bytes": 960,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.36,
+        "candidate": 2.74,
+        "speedup": 0.8613138686131385
+      },
+      {
+        "name": "public2_u1_4",
+        "bytes": 120,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 5.09,
+        "candidate": 5.1,
+        "speedup": 0.9980392156862745
+      },
+      {
+        "name": "public2_u2_1",
+        "bytes": 240,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.45,
+        "candidate": 2.59,
+        "speedup": 0.945945945945946
+      },
+      {
+        "name": "public2_u2_27",
+        "bytes": 240,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.4699999999999998,
+        "candidate": 2.49,
+        "speedup": 0.9919678714859436
+      },
+      {
+        "name": "public2_u4_0",
+        "bytes": 480,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.37,
+        "candidate": 2.7300000000000004,
+        "speedup": 0.868131868131868
+      },
+      {
+        "name": "public2_u8_9",
+        "bytes": 960,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.6500000000000004,
+        "candidate": 2.2699999999999996,
+        "speedup": 1.1674008810572691
+      },
+      {
+        "name": "public3_u1_4",
+        "bytes": 60,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 8.15,
+        "candidate": 8.0,
+        "speedup": 1.01875
+      },
+      {
+        "name": "public3_u2_1",
+        "bytes": 120,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 6.25,
+        "candidate": 6.17,
+        "speedup": 1.012965964343598
+      },
+      {
+        "name": "public3_u2_27",
+        "bytes": 120,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 6.22,
+        "candidate": 6.26,
+        "speedup": 0.9936102236421726
+      },
+      {
+        "name": "public3_u4_0",
+        "bytes": 240,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.5,
+        "candidate": 2.9299999999999997,
+        "speedup": 0.8532423208191127
+      },
+      {
+        "name": "public3_u8_9",
+        "bytes": 480,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.1500000000000004,
+        "candidate": 2.14,
+        "speedup": 1.0046728971962617
+      },
+      {
+        "name": "public4_u1_4",
+        "bytes": 60,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 6.1,
+        "candidate": 6.08,
+        "speedup": 1.0032894736842104
+      },
+      {
+        "name": "public4_u2_1",
+        "bytes": 120,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 6.09,
+        "candidate": 6.2,
+        "speedup": 0.982258064516129
+      },
+      {
+        "name": "public4_u2_27",
+        "bytes": 120,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 6.12,
+        "candidate": 6.1899999999999995,
+        "speedup": 0.988691437802908
+      },
+      {
+        "name": "public4_u4_0",
+        "bytes": 240,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.24,
+        "candidate": 2.2,
+        "speedup": 1.0181818181818183
+      },
+      {
+        "name": "public4_u8_9",
+        "bytes": 480,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.82,
+        "candidate": 2.6500000000000004,
+        "speedup": 1.0641509433962262
+      },
+      {
+        "name": "public5_u1_4",
+        "bytes": 6,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.66,
+        "candidate": 1.75,
+        "speedup": 0.9485714285714285
+      },
+      {
+        "name": "public5_u2_1",
+        "bytes": 12,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.81,
+        "candidate": 1.78,
+        "speedup": 1.0168539325842696
+      },
+      {
+        "name": "public5_u2_27",
+        "bytes": 12,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.86,
+        "candidate": 1.7,
+        "speedup": 1.0941176470588236
+      },
+      {
+        "name": "public5_u4_0",
+        "bytes": 24,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.88,
+        "candidate": 1.83,
+        "speedup": 1.0273224043715845
+      },
+      {
+        "name": "public5_u8_9",
+        "bytes": 48,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.87,
+        "candidate": 1.78,
+        "speedup": 1.050561797752809
+      },
+      {
+        "name": "public8_u1_4",
+        "bytes": 720,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.2300000000000004,
+        "candidate": 3.1,
+        "speedup": 1.0419354838709678
+      },
+      {
+        "name": "public8_u2_1",
+        "bytes": 1440,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.58,
+        "candidate": 2.54,
+        "speedup": 1.015748031496063
+      },
+      {
+        "name": "public8_u2_27",
+        "bytes": 1440,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.58,
+        "candidate": 2.5700000000000003,
+        "speedup": 1.0038910505836576
+      },
+      {
+        "name": "public8_u4_0",
+        "bytes": 2880,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 2.52,
+        "candidate": 2.55,
+        "speedup": 0.9882352941176471
+      },
+      {
+        "name": "public8_u8_9",
+        "bytes": 5760,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 4.109999999999999,
+        "candidate": 4.23,
+        "speedup": 0.9716312056737586
+      },
+      {
+        "name": "run_13x17x16_dt0_off0",
+        "bytes": 14144,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.57,
+        "candidate": 1.59,
+        "speedup": 0.9874213836477987
+      },
+      {
+        "name": "run_13x17x16_dt0_off32",
+        "bytes": 14144,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.56,
+        "candidate": 1.54,
+        "speedup": 1.012987012987013
+      },
+      {
+        "name": "run_13x17x16_dt1_off0",
+        "bytes": 7072,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.6,
+        "candidate": 1.6,
+        "speedup": 1.0
+      },
+      {
+        "name": "run_13x17x16_dt1_off32",
+        "bytes": 7072,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.56,
+        "candidate": 1.67,
+        "speedup": 0.9341317365269461
+      },
+      {
+        "name": "run_13x17x16_dt27_off0",
+        "bytes": 7072,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.62,
+        "candidate": 1.54,
+        "speedup": 1.051948051948052
+      },
+      {
+        "name": "run_13x17x16_dt27_off32",
+        "bytes": 7072,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.62,
+        "candidate": 1.61,
+        "speedup": 1.0062111801242235
+      },
+      {
+        "name": "run_13x17x16_dt4_off0",
+        "bytes": 3536,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.93,
+        "candidate": 1.99,
+        "speedup": 0.9698492462311558
+      },
+      {
+        "name": "run_13x17x16_dt4_off32",
+        "bytes": 3536,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.97,
+        "candidate": 2.02,
+        "speedup": 0.9752475247524752
+      },
+      {
+        "name": "run_13x17x16_dt9_off0",
+        "bytes": 28288,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.02,
+        "candidate": 2.02,
+        "speedup": 1.0
+      },
+      {
+        "name": "run_13x17x16_dt9_off32",
+        "bytes": 28288,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 2.52,
+        "candidate": 2.49,
+        "speedup": 1.0120481927710843
+      },
+      {
+        "name": "run_17x6x8_dt0_off0",
+        "bytes": 3264,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.96,
+        "candidate": 1.95,
+        "speedup": 1.005128205128205
+      },
+      {
+        "name": "run_17x6x8_dt0_off32",
+        "bytes": 3264,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.96,
+        "candidate": 2.04,
+        "speedup": 0.9607843137254901
+      },
+      {
+        "name": "run_17x6x8_dt1_off0",
+        "bytes": 1632,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.7,
+        "candidate": 1.81,
+        "speedup": 0.9392265193370165
+      },
+      {
+        "name": "run_17x6x8_dt1_off32",
+        "bytes": 1632,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.84,
+        "candidate": 1.86,
+        "speedup": 0.989247311827957
+      },
+      {
+        "name": "run_17x6x8_dt27_off0",
+        "bytes": 1632,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.71,
+        "candidate": 1.77,
+        "speedup": 0.9661016949152542
+      },
+      {
+        "name": "run_17x6x8_dt27_off32",
+        "bytes": 1632,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.84,
+        "candidate": 1.9,
+        "speedup": 0.9684210526315791
+      },
+      {
+        "name": "run_17x6x8_dt4_off0",
+        "bytes": 816,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.09,
+        "candidate": 2.08,
+        "speedup": 1.0048076923076923
+      },
+      {
+        "name": "run_17x6x8_dt4_off32",
+        "bytes": 816,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.09,
+        "candidate": 2.0700000000000003,
+        "speedup": 1.009661835748792
+      },
+      {
+        "name": "run_17x6x8_dt9_off0",
+        "bytes": 6528,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.63,
+        "candidate": 1.58,
+        "speedup": 1.0316455696202531
+      },
+      {
+        "name": "run_17x6x8_dt9_off32",
+        "bytes": 6528,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.93,
+        "candidate": 1.9,
+        "speedup": 1.0157894736842106
+      },
+      {
+        "name": "run_7x11x12_dt0_off0",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.4,
+        "candidate": 2.76,
+        "speedup": 0.8695652173913044
+      },
+      {
+        "name": "run_7x11x12_dt0_off32",
+        "bytes": 3696,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.4299999999999997,
+        "candidate": 2.82,
+        "speedup": 0.8617021276595744
+      },
+      {
+        "name": "run_7x11x12_dt1_off0",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.45,
+        "candidate": 3.6100000000000003,
+        "speedup": 0.6786703601108033
+      },
+      {
+        "name": "run_7x11x12_dt1_off32",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.4,
+        "candidate": 3.59,
+        "speedup": 0.6685236768802229
+      },
+      {
+        "name": "run_7x11x12_dt27_off0",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.51,
+        "candidate": 3.63,
+        "speedup": 0.6914600550964187
+      },
+      {
+        "name": "run_7x11x12_dt27_off32",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.32,
+        "candidate": 3.62,
+        "speedup": 0.6408839779005524
+      },
+      {
+        "name": "run_7x11x12_dt4_off0",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.44,
+        "candidate": 2.5700000000000003,
+        "speedup": 0.9494163424124512
+      },
+      {
+        "name": "run_7x11x12_dt4_off32",
+        "bytes": 924,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.46,
+        "candidate": 2.4299999999999997,
+        "speedup": 1.0123456790123457
+      },
+      {
+        "name": "run_7x11x12_dt9_off0",
+        "bytes": 7392,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.84,
+        "candidate": 1.86,
+        "speedup": 0.989247311827957
+      },
+      {
+        "name": "run_7x11x12_dt9_off32",
+        "bytes": 7392,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.92,
+        "candidate": 1.87,
+        "speedup": 1.0267379679144384
+      },
+      {
+        "name": "run_7x11x24_dt0_off0",
+        "bytes": 7392,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.85,
+        "candidate": 1.92,
+        "speedup": 0.9635416666666667
+      },
+      {
+        "name": "run_7x11x24_dt0_off32",
+        "bytes": 7392,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.88,
+        "candidate": 1.86,
+        "speedup": 1.010752688172043
+      },
+      {
+        "name": "run_7x11x24_dt1_off0",
+        "bytes": 3696,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.89,
+        "candidate": 1.84,
+        "speedup": 1.0271739130434783
+      },
+      {
+        "name": "run_7x11x24_dt1_off32",
+        "bytes": 3696,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.99,
+        "candidate": 2.0,
+        "speedup": 0.995
+      },
+      {
+        "name": "run_7x11x24_dt27_off0",
+        "bytes": 3696,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.87,
+        "candidate": 1.9,
+        "speedup": 0.9842105263157895
+      },
+      {
+        "name": "run_7x11x24_dt27_off32",
+        "bytes": 3696,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.02,
+        "candidate": 1.96,
+        "speedup": 1.030612244897959
+      },
+      {
+        "name": "run_7x11x24_dt4_off0",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.3899999999999997,
+        "candidate": 3.46,
+        "speedup": 0.6907514450867052
+      },
+      {
+        "name": "run_7x11x24_dt4_off32",
+        "bytes": 1848,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.34,
+        "candidate": 3.66,
+        "speedup": 0.6393442622950819
+      },
+      {
+        "name": "run_7x11x24_dt9_off0",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.83,
+        "candidate": 1.88,
+        "speedup": 0.973404255319149
+      },
+      {
+        "name": "run_7x11x24_dt9_off32",
+        "bytes": 14784,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.05,
+        "candidate": 2.09,
+        "speedup": 0.9808612440191388
+      },
+      {
+        "name": "run_7x11x8_dt0_off0",
+        "bytes": 2464,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.59,
+        "candidate": 1.57,
+        "speedup": 1.0127388535031847
+      },
+      {
+        "name": "run_7x11x8_dt0_off32",
+        "bytes": 2464,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.57,
+        "candidate": 1.6,
+        "speedup": 0.98125
+      },
+      {
+        "name": "run_7x11x8_dt1_off0",
+        "bytes": 1232,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.72,
+        "candidate": 1.72,
+        "speedup": 1.0
+      },
+      {
+        "name": "run_7x11x8_dt1_off32",
+        "bytes": 1232,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.86,
+        "candidate": 1.8,
+        "speedup": 1.0333333333333334
+      },
+      {
+        "name": "run_7x11x8_dt27_off0",
+        "bytes": 1232,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.68,
+        "candidate": 1.78,
+        "speedup": 0.9438202247191011
+      },
+      {
+        "name": "run_7x11x8_dt27_off32",
+        "bytes": 1232,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.8,
+        "candidate": 1.86,
+        "speedup": 0.9677419354838709
+      },
+      {
+        "name": "run_7x11x8_dt4_off0",
+        "bytes": 616,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.37,
+        "candidate": 2.3499999999999996,
+        "speedup": 1.0085106382978726
+      },
+      {
+        "name": "run_7x11x8_dt4_off32",
+        "bytes": 616,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.2699999999999996,
+        "candidate": 2.46,
+        "speedup": 0.9227642276422763
+      },
+      {
+        "name": "run_7x11x8_dt9_off0",
+        "bytes": 4928,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.49,
+        "candidate": 1.46,
+        "speedup": 1.0205479452054795
+      },
+      {
+        "name": "run_7x11x8_dt9_off32",
+        "bytes": 4928,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.48,
+        "candidate": 1.54,
+        "speedup": 0.961038961038961
+      }
+    ]
+  },
+  "cold_first40": {
+    "all": {
+      "cases": 28,
+      "geo": 1.0079657945173917,
+      "faster": 21,
+      "slower": 7,
+      "slow_over_10pct": 0
+    },
+    "le32KiB": {
+      "cases": 22,
+      "geo": 1.0050895688146262,
+      "faster": 16,
+      "slower": 6,
+      "slow_over_10pct": 0
+    },
+    "byKey": {
+      "2": {
+        "cases": 2,
+        "geo": 1.012323888930733,
+        "faster": 2,
+        "slower": 0,
+        "slow_over_10pct": 0
+      },
+      "3": {
+        "cases": 6,
+        "geo": 1.0043894483752553,
+        "faster": 4,
+        "slower": 2,
+        "slow_over_10pct": 0
+      },
+      "4": {
+        "cases": 4,
+        "geo": 1.0027930569178076,
+        "faster": 3,
+        "slower": 1,
+        "slow_over_10pct": 0
+      },
+      "5": {
+        "cases": 2,
+        "geo": 1.006210949088241,
+        "faster": 2,
+        "slower": 0,
+        "slow_over_10pct": 0
+      },
+      "6": {
+        "cases": 2,
+        "geo": 1.0508902392447659,
+        "faster": 2,
+        "slower": 0,
+        "slow_over_10pct": 0
+      },
+      "8": {
+        "cases": 2,
+        "geo": 0.96316763397145,
+        "faster": 0,
+        "slower": 2,
+        "slow_over_10pct": 0
+      },
+      "9": {
+        "cases": 6,
+        "geo": 1.0025712694056785,
+        "faster": 5,
+        "slower": 1,
+        "slow_over_10pct": 0
+      },
+      "10": {
+        "cases": 2,
+        "geo": 1.0626412682561404,
+        "faster": 2,
+        "slower": 0,
+        "slow_over_10pct": 0
+      },
+      "11": {
+        "cases": 2,
+        "geo": 0.9933718665207506,
+        "faster": 1,
+        "slower": 1,
+        "slow_over_10pct": 0
+      }
+    },
+    "worst": [
+      {
+        "name": "public1_b0",
+        "bytes": 480,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.502,
+        "candidate": 2.6665,
+        "speedup": 0.9383086442902681
+      },
+      {
+        "name": "seed32_b0",
+        "bytes": 4096,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.9649999999999999,
+        "candidate": 2.074,
+        "speedup": 0.9474445515911283
+      },
+      {
+        "name": "batch7_b0",
+        "bytes": 71680,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 3.436,
+        "candidate": 3.511,
+        "speedup": 0.9786385645115351
+      },
+      {
+        "name": "public1_b32",
+        "bytes": 480,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.1845000000000003,
+        "candidate": 2.2095000000000002,
+        "speedup": 0.9886852229011089
+      },
+      {
+        "name": "half20_b0",
+        "bytes": 2560,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 3.2005,
+        "candidate": 3.227,
+        "speedup": 0.9917880384257824
+      }
+    ],
+    "rows": [
+      {
+        "name": "batch7_b0",
+        "bytes": 71680,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 3.436,
+        "candidate": 3.511,
+        "speedup": 0.9786385645115351
+      },
+      {
+        "name": "batch7_b32",
+        "bytes": 71680,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 7.9315,
+        "candidate": 7.866,
+        "speedup": 1.0083269768624459
+      },
+      {
+        "name": "byte13_b0",
+        "bytes": 845,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 3.1245000000000003,
+        "candidate": 3.0065,
+        "speedup": 1.0392482953600533
+      },
+      {
+        "name": "byte13_b32",
+        "bytes": 845,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 2.8055,
+        "candidate": 2.582,
+        "speedup": 1.0865608055770721
+      },
+      {
+        "name": "grid512_b0",
+        "bytes": 1048576,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 8.6325,
+        "candidate": 8.014,
+        "speedup": 1.0771774394809086
+      },
+      {
+        "name": "grid512_b32",
+        "bytes": 1048576,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 15.25,
+        "candidate": 14.8745,
+        "speedup": 1.025244546035161
+      },
+      {
+        "name": "half20_b0",
+        "bytes": 2560,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 3.2005,
+        "candidate": 3.227,
+        "speedup": 0.9917880384257824
+      },
+      {
+        "name": "half20_b32",
+        "bytes": 2560,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.9725,
+        "candidate": 2.9485,
+        "speedup": 1.0081397320671528
+      },
+      {
+        "name": "perm5_b0",
+        "bytes": 6720,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 3.3585,
+        "candidate": 3.3295,
+        "speedup": 1.0087100165189968
+      },
+      {
+        "name": "perm5_b32",
+        "bytes": 6720,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 3.1045000000000003,
+        "candidate": 3.093,
+        "speedup": 1.0037180730682187
+      },
+      {
+        "name": "public1_b0",
+        "bytes": 480,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.502,
+        "candidate": 2.6665,
+        "speedup": 0.9383086442902681
+      },
+      {
+        "name": "public1_b32",
+        "bytes": 480,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.1845000000000003,
+        "candidate": 2.2095000000000002,
+        "speedup": 0.9886852229011089
+      },
+      {
+        "name": "raw32_b0",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 3.8245,
+        "candidate": 3.7845,
+        "speedup": 1.0105694279297133
+      },
+      {
+        "name": "raw32_b32",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.98,
+        "candidate": 1.9575,
+        "speedup": 1.011494252873563
+      },
+      {
+        "name": "raw64_b0",
+        "bytes": 16384,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.507,
+        "candidate": 2.477,
+        "speedup": 1.0121114251110215
+      },
+      {
+        "name": "raw64_b32",
+        "bytes": 16384,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.692,
+        "candidate": 2.6750000000000003,
+        "speedup": 1.0063551401869157
+      },
+      {
+        "name": "rect200_b0",
+        "bytes": 80000,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 7.226,
+        "candidate": 7.1925,
+        "speedup": 1.0046576294751477
+      },
+      {
+        "name": "rect200_b32",
+        "bytes": 80000,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.9195,
+        "candidate": 6.7835,
+        "speedup": 1.0200486474533796
+      },
+      {
+        "name": "seed32_b0",
+        "bytes": 4096,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.9649999999999999,
+        "candidate": 2.074,
+        "speedup": 0.9474445515911283
+      },
+      {
+        "name": "seed32_b32",
+        "bytes": 4096,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.025,
+        "candidate": 1.9955,
+        "speedup": 1.0147832623402655
+      },
+      {
+        "name": "small20_b0",
+        "bytes": 5120,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.8895,
+        "candidate": 2.8635,
+        "speedup": 1.0090797974506722
+      },
+      {
+        "name": "small20_b32",
+        "bytes": 5120,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.6615,
+        "candidate": 2.6555,
+        "speedup": 1.0022594614950104
+      },
+      {
+        "name": "small32_b0",
+        "bytes": 4928,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.6095,
+        "candidate": 1.614,
+        "speedup": 0.9972118959107805
+      },
+      {
+        "name": "small32_b32",
+        "bytes": 4928,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.6505,
+        "candidate": 1.6425,
+        "speedup": 1.0048706240487062
+      },
+      {
+        "name": "tiny_b0",
+        "bytes": 24,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.8835,
+        "candidate": 1.861,
+        "speedup": 1.0120902740462117
+      },
+      {
+        "name": "tiny_b32",
+        "bytes": 24,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.694,
+        "candidate": 1.7045,
+        "speedup": 0.9938398357289528
+      },
+      {
+        "name": "wide80_b0",
+        "bytes": 12320,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.709,
+        "candidate": 2.6305,
+        "speedup": 1.0298422353164798
+      },
+      {
+        "name": "wide80_b32",
+        "bytes": 12320,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.5255,
+        "candidate": 2.517,
+        "speedup": 1.0033770361541519
+      }
+    ]
+  },
+  "cold_last50": {
+    "all": {
+      "cases": 28,
+      "geo": 1.0140749593376834,
+      "faster": 18,
+      "slower": 3,
+      "slow_over_10pct": 0
+    },
+    "le32KiB": {
+      "cases": 22,
+      "geo": 1.0125043293763383,
+      "faster": 13,
+      "slower": 2,
+      "slow_over_10pct": 0
+    },
+    "byKey": {
+      "2": {
+        "cases": 2,
+        "geo": 0.9985926275719654,
+        "faster": 1,
+        "slower": 1,
+        "slow_over_10pct": 0
+      },
+      "3": {
+        "cases": 6,
+        "geo": 1.0079307087444562,
+        "faster": 4,
+        "slower": 0,
+        "slow_over_10pct": 0
+      },
+      "4": {
+        "cases": 4,
+        "geo": 1.0009705207243045,
+        "faster": 1,
+        "slower": 1,
+        "slow_over_10pct": 0
+      },
+      "5": {
+        "cases": 2,
+        "geo": 1.0132532804817573,
+        "faster": 2,
+        "slower": 0,
+        "slow_over_10pct": 0
+      },
+      "6": {
+        "cases": 2,
+        "geo": 1.0509771440707023,
+        "faster": 2,
+        "slower": 0,
+        "slow_over_10pct": 0
+      },
+      "8": {
+        "cases": 2,
+        "geo": 0.9977453931158976,
+        "faster": 1,
+        "slower": 1,
+        "slow_over_10pct": 0
+      },
+      "9": {
+        "cases": 6,
+        "geo": 1.0057450188767512,
+        "faster": 3,
+        "slower": 0,
+        "slow_over_10pct": 0
+      },
+      "10": {
+        "cases": 2,
+        "geo": 1.0865000510652183,
+        "faster": 2,
+        "slower": 0,
+        "slow_over_10pct": 0
+      },
+      "11": {
+        "cases": 2,
+        "geo": 1.0107259544695495,
+        "faster": 2,
+        "slower": 0,
+        "slow_over_10pct": 0
+      }
+    },
+    "worst": [
+      {
+        "name": "public1_b0",
+        "bytes": 480,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.1900000000000004,
+        "candidate": 2.21,
+        "speedup": 0.990950226244344
+      },
+      {
+        "name": "rect200_b0",
+        "bytes": 80000,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.970000000000001,
+        "candidate": 7.0,
+        "speedup": 0.9957142857142858
+      },
+      {
+        "name": "small20_b0",
+        "bytes": 5120,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.68,
+        "candidate": 2.6900000000000004,
+        "speedup": 0.9962825278810408
+      },
+      {
+        "name": "half20_b0",
+        "bytes": 2560,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.98,
+        "candidate": 2.98,
+        "speedup": 1.0
+      },
+      {
+        "name": "half20_b32",
+        "bytes": 2560,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.94,
+        "candidate": 2.94,
+        "speedup": 1.0
+      }
+    ],
+    "rows": [
+      {
+        "name": "batch7_b0",
+        "bytes": 71680,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 2.88,
+        "candidate": 2.83,
+        "speedup": 1.017667844522968
+      },
+      {
+        "name": "batch7_b32",
+        "bytes": 71680,
+        "baseKey": 11,
+        "key": 11,
+        "v714": 7.86,
+        "candidate": 7.83,
+        "speedup": 1.003831417624521
+      },
+      {
+        "name": "byte13_b0",
+        "bytes": 845,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 2.72,
+        "candidate": 2.54,
+        "speedup": 1.0708661417322836
+      },
+      {
+        "name": "byte13_b32",
+        "bytes": 845,
+        "baseKey": 10,
+        "key": 10,
+        "v714": 2.8,
+        "candidate": 2.54,
+        "speedup": 1.1023622047244093
+      },
+      {
+        "name": "grid512_b0",
+        "bytes": 1048576,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 8.52,
+        "candidate": 8.0,
+        "speedup": 1.065
+      },
+      {
+        "name": "grid512_b32",
+        "bytes": 1048576,
+        "baseKey": 6,
+        "key": 6,
+        "v714": 15.08,
+        "candidate": 14.54,
+        "speedup": 1.0371389270976616
+      },
+      {
+        "name": "half20_b0",
+        "bytes": 2560,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.98,
+        "candidate": 2.98,
+        "speedup": 1.0
+      },
+      {
+        "name": "half20_b32",
+        "bytes": 2560,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.94,
+        "candidate": 2.94,
+        "speedup": 1.0
+      },
+      {
+        "name": "perm5_b0",
+        "bytes": 6720,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 3.0300000000000002,
+        "candidate": 2.98,
+        "speedup": 1.016778523489933
+      },
+      {
+        "name": "perm5_b32",
+        "bytes": 6720,
+        "baseKey": 5,
+        "key": 5,
+        "v714": 3.1100000000000003,
+        "candidate": 3.08,
+        "speedup": 1.0097402597402598
+      },
+      {
+        "name": "public1_b0",
+        "bytes": 480,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.1900000000000004,
+        "candidate": 2.21,
+        "speedup": 0.990950226244344
+      },
+      {
+        "name": "public1_b32",
+        "bytes": 480,
+        "baseKey": 8,
+        "key": 8,
+        "v714": 2.1900000000000004,
+        "candidate": 2.18,
+        "speedup": 1.0045871559633028
+      },
+      {
+        "name": "raw32_b0",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.88,
+        "candidate": 1.88,
+        "speedup": 1.0
+      },
+      {
+        "name": "raw32_b32",
+        "bytes": 8192,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.94,
+        "candidate": 1.94,
+        "speedup": 1.0
+      },
+      {
+        "name": "raw64_b0",
+        "bytes": 16384,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.1,
+        "candidate": 2.06,
+        "speedup": 1.0194174757281553
+      },
+      {
+        "name": "raw64_b32",
+        "bytes": 16384,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 2.66,
+        "candidate": 2.6500000000000004,
+        "speedup": 1.0037735849056604
+      },
+      {
+        "name": "rect200_b0",
+        "bytes": 80000,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.970000000000001,
+        "candidate": 7.0,
+        "speedup": 0.9957142857142858
+      },
+      {
+        "name": "rect200_b32",
+        "bytes": 80000,
+        "baseKey": 2,
+        "key": 2,
+        "v714": 6.77,
+        "candidate": 6.76,
+        "speedup": 1.0014792899408285
+      },
+      {
+        "name": "seed32_b0",
+        "bytes": 4096,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 1.94,
+        "candidate": 1.92,
+        "speedup": 1.0104166666666667
+      },
+      {
+        "name": "seed32_b32",
+        "bytes": 4096,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.02,
+        "candidate": 1.98,
+        "speedup": 1.02020202020202
+      },
+      {
+        "name": "small20_b0",
+        "bytes": 5120,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.68,
+        "candidate": 2.6900000000000004,
+        "speedup": 0.9962825278810408
+      },
+      {
+        "name": "small20_b32",
+        "bytes": 5120,
+        "baseKey": 4,
+        "key": 4,
+        "v714": 2.64,
+        "candidate": 2.62,
+        "speedup": 1.0076335877862594
+      },
+      {
+        "name": "small32_b0",
+        "bytes": 4928,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.58,
+        "candidate": 1.58,
+        "speedup": 1.0
+      },
+      {
+        "name": "small32_b32",
+        "bytes": 4928,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.62,
+        "candidate": 1.6,
+        "speedup": 1.0125
+      },
+      {
+        "name": "tiny_b0",
+        "bytes": 24,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.68,
+        "candidate": 1.68,
+        "speedup": 1.0
+      },
+      {
+        "name": "tiny_b32",
+        "bytes": 24,
+        "baseKey": 3,
+        "key": 3,
+        "v714": 1.68,
+        "candidate": 1.66,
+        "speedup": 1.0120481927710843
+      },
+      {
+        "name": "wide80_b0",
+        "bytes": 12320,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.48,
+        "candidate": 2.48,
+        "speedup": 1.0
+      },
+      {
+        "name": "wide80_b32",
+        "bytes": 12320,
+        "baseKey": 9,
+        "key": 9,
+        "v714": 2.5,
+        "candidate": 2.49,
+        "speedup": 1.004016064257028
+      }
+    ]
+  }
+}

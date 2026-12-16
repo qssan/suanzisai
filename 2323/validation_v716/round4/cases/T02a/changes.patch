@@ -1,0 +1,42 @@
+--- a/op_kernel/confusion_transpose_d.h
++++ b/op_kernel/confusion_transpose_d.h
+@@ -258,11 +258,13 @@
+         for (uint32_t w = 128; w >= 32; w /= 2) {
+             const uint32_t minCols = w == 32 ? 1U : static_cast<uint32_t>(3 * w / (4 * run));
+             if (whole < minCols) continue;
+-            for (uint32_t h = 128; h >= 32; h /= 2) {
++            const uint32_t maxH = 16384U / w;
++            for (uint32_t h = maxH; h >= 32; h /= 2) {
+                 const uint32_t size = h * w;
+                 const uint32_t indexBytes = IsByteRun(run) ? 0 : size / word * sizeof(uint32_t);
+                 const uint32_t reserved = 4 * size + indexBytes;
+-                if (h > (rows < 32 ? 32 : rows) || budget < reserved + slots_ * 1024) continue;
++                const uint64_t rowLimit = IsByteRun(run) ? (rows < 32 ? 32 : rows * 2 - 1) : (rows < 32 ? 32 : rows);
++                if (h > rowLimit || budget < reserved + slots_ * 1024) continue;
+                 cols_ = static_cast<uint32_t>(w / run);
+                 rectRows_ = h;
+                 rectWidth_ = w;
+@@ -328,8 +330,13 @@
+         const uint32_t run = static_cast<uint32_t>(p_->runBytes);
+         const uint32_t perCol = rectRows_ * run / sizeof(T);
+         const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
+-        for (uint64_t r = 0; r < rows; r += rectRows_) {
+-            const uint32_t h = static_cast<uint32_t>(Minimum(rectRows_, rows - r));
++        const uint32_t minTailRows = static_cast<uint32_t>(32 / run);
++        for (uint64_t r = 0; r < rows;) {
++            const uint64_t rem = rows - r;
++            uint32_t h = static_cast<uint32_t>(Minimum(rectRows_, rem));
++            if (rem > rectRows_ && rem - rectRows_ < minTailRows && rectRows_ >= 2 * minTailRows) {
++                h = static_cast<uint32_t>(rem - minTailRows);
++            }
+             const uint32_t width = cols * run;
+             const DataCopyExtParams read{static_cast<uint16_t>(h), width, static_cast<uint32_t>(stride - width),
+                                          (rectWidth_ - Align32(width)) / 32, 0};
+@@ -359,6 +366,7 @@
+                 (rectRows_ * run - Align32(h * run)) / 32, static_cast<uint32_t>((rows - h) * run), 0};
+             DataCopyPad(y_[dst + r * run], output, write);
+             out_.FreeTensor(output);
++            r += h;
+         }
+     }
+ 

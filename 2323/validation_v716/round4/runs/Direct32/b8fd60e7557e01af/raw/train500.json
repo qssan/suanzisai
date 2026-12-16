@@ -1,0 +1,18 @@
+{
+  "attempted": 500,
+  "completed": 500,
+  "executed": 366,
+  "exit": 0,
+  "family": 0,
+  "group": "train500",
+  "input_sha256": "e64c079ef5db95f013e9574a7b2efbb6f711625a0baf3238e21b817cda21d3ea",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "raw",
+  "ok": true,
+  "output_sha256": "2f207f8b4e2227895b241133aa7f93fdcb0a5c6f3dd4acef509fc048b206f09d",
+  "platform": "train500",
+  "profile": null,
+  "skipped": 134,
+  "source": "b8fd60e7557e01af98aa2d9c259edeb7c14455298da46a1a145f9e8fcd921968",
+  "tag": "Direct32"
+}

@@ -42,3 +42,4 @@ inline void InitTilingData(uint8_t *tiling, T *constData)
     InitTilingData(tilingArg, &tilingData)
 
 #endif
+

@@ -1,0 +1,9 @@
+{
+  "baseline": "b5f57cee92de1ddef7cd36645601a0e06f8adf2e61d921100884fd52058a1241",
+  "changed": [
+    "op_kernel/confusion_transpose_d.h"
+  ],
+  "patch_sha256": "86a23640e23c6cf831f32548b09e1e942dc9479ddf668d91572b32b1ffb5e5ae",
+  "tag": "T02a",
+  "tree_sha256": "0f1670eb2036f7160e8a19e58fb17b9514399dc3049917b5e530c7f33aa25f8c"
+}

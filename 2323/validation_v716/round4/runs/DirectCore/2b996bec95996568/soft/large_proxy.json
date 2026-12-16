@@ -1,0 +1,18 @@
+{
+  "attempted": 96,
+  "completed": 96,
+  "executed": 96,
+  "exit": 0,
+  "family": 0,
+  "group": "large_proxy",
+  "input_sha256": "f60b071e768d46768740d7e9c2035a7d0ebb88344699695f8271e2e81731d96a",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "dca1d63165d6705e5ec85201be08b3a3a774ad51fbca2f76b2fa10a2cfbb8c69",
+  "platform": "large_proxy",
+  "profile": null,
+  "skipped": 0,
+  "source": "2b996bec95996568fac0bc7ad968b479166acb81a3f08c5991512c880095123c",
+  "tag": "DirectCore"
+}

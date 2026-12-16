@@ -1,0 +1,20 @@
+Direct32 b8fd60e7557e01af98aa2d9c259edeb7c14455298da46a1a145f9e8fcd921968 2 changed
+replay ok
+500 executed, 30 route differences
+direct ok
+short ok
+regression ok
+extended ok
+stratified ok
+dtype0 ok
+dtype1 ok
+dtype27 ok
+dtype2 ok
+dtype4 ok
+dtype6 ok
+dtype7 ok
+dtype3 ok
+dtype8 ok
+dtype9 ok
+dtype10 ok
+cases\Direct32\results\b8fd60e7557e\all_c40_ub196608_xNone_yNone

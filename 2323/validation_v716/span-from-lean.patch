@@ -1,0 +1,44 @@
+--- a/op_host/confusion_transpose_d_tiling.cpp
++++ b/op_host/confusion_transpose_d_tiling.cpp
+@@ -211,8 +211,13 @@
+ {
+     if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 128 || p.totalBytes > 131072 ||
+         p.runBytes < 2 || p.runBytes % 2 || p.runBytes % 32 == 0) return false;
+-    if (small && SmallGatherHeight(*small, static_cast<uint32_t>(p.extent[p.axisCount - 1]),
+-                                   static_cast<uint32_t>(p.extent[p.axisCount - 2]), wordHint)) return false;
++    const bool smallGather = small && SmallGatherHeight(*small,
++        static_cast<uint32_t>(p.extent[p.axisCount - 1]),
++        static_cast<uint32_t>(p.extent[p.axisCount - 2]), wordHint);
++    // Hundreds of sub-block rows otherwise require hundreds of short writes.
++    // Preserve the small kernel when it already has an unpadded height.
++    if (smallGather && (p.axisCount != 2 || p.extent[0] < 256 ||
++                        p.extent[1] % 8 == 0 || p.extent[1] * p.runBytes >= 32)) return false;
+     // Preserve the established matrix/feature paths where A/B found them faster.
+     const uint32_t last = p.axisCount - 1;
+     if (p.runBytes >= 128) return false;
+@@ -243,7 +248,7 @@
+         seed *= group;
+     }
+     const uint64_t input = (p.totalBytes + 31) / 32 * 32;
+-    if (seed % 8 == 0 && seed <= 64 && 2 * input + ((words * 4 + 31) / 32 * 32) <=
++    if (!smallGather && seed % 8 == 0 && seed <= 64 && 2 * input + ((words * 4 + 31) / 32 * 32) <=
+         (p.runBytes >= 64 ? newBudget : available)) {
+         f.kind = 2; f.seedWords = static_cast<uint32_t>(seed); f.seedAxis = axis;
+         f.seedGroup = group; f.tileWords = static_cast<uint32_t>(words); return true;
+@@ -255,14 +260,14 @@
+     const uint64_t validRow = row / word, rowGroups = validRow / rowSeed;
+     const uint64_t scalarEntries = (rowGroups > 1 ? rowSeed + validRow % rowSeed : validRow) +
+                                   ((row + 31) / 32 * 32 - row) / word;
+-    const bool cheapRow = row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
++    const bool cheapRow = smallGather || row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
+     const uint64_t rowBudget = p.runBytes < 64 && words > 1024 && row >= 32 ? available : newBudget;
+     if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= 192) &&
+         input + out + out / word * 4 <= rowBudget && p.totalBytes / row <= 4095) {
+         f.kind = 1; f.tileWords = static_cast<uint32_t>(out / word); return true;
+     }
+     // Wider feature runs may use cheap integer LUTs, never vector quotient Gather.
+-    if (p.runBytes >= 64) return false;
++    if (smallGather || p.runBytes >= 64) return false;
+     const uint64_t chunk = 1024;
+     const uint64_t scratch = 3 * ((chunk * 4 + 31) / 32 * 32);
+     if (available <= input + scratch + 2 * kAlign) return false;

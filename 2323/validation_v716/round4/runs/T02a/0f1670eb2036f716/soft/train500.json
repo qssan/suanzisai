@@ -1,0 +1,18 @@
+{
+  "attempted": 500,
+  "completed": 500,
+  "executed": 500,
+  "exit": 0,
+  "family": 0,
+  "group": "train500",
+  "input_sha256": "e64c079ef5db95f013e9574a7b2efbb6f711625a0baf3238e21b817cda21d3ea",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "015d21a61d8ff5fd629edd6572d3141d38454c72f1085e6d8c01debf2f3cc1fb",
+  "platform": "train500",
+  "profile": null,
+  "skipped": 0,
+  "source": "0f1670eb2036f7160e8a19e58fb17b9514399dc3049917b5e530c7f33aa25f8c",
+  "tag": "T02a"
+}

@@ -1,0 +1,32 @@
+{
+  "name": "ConfusionTransposeD_2323_v7.16.zip",
+  "size": 60971,
+  "sha256": "b5f57cee92de1ddef7cd36645601a0e06f8adf2e61d921100884fd52058a1241",
+  "files": 38,
+  "crc": "pass",
+  "line_endings": "LF",
+  "terminal_lf": true,
+  "source": "93fee973f53bc3d50512ffe6f7e27908a6be47c97093a6edf7b85da3e35d1eba",
+  "judge": {
+    "status": "Pass",
+    "score": 52.34,
+    "rank": 300,
+    "timestamp": "2026/12/14 17:55:56",
+    "tests_us": [
+      4.95,
+      3.94,
+      6.13,
+      4.39,
+      4.18
+    ],
+    "tbest_us": [
+      3.54,
+      3.28,
+      3.3,
+      3.32,
+      3.24
+    ],
+    "attribution": "User identified V7.16 on the CANNJudge ranking screenshot. 50 scoring points. No submission ID or archive hash displayed."
+  },
+  "judge_status": "Pass"
+}

@@ -8,26 +8,6 @@
 namespace NsConfusionTransposeD {
 using namespace AscendC;
 
-// The standalone mock has no DTYPE_X and tests runtime dtypes in one binary.
-// Every native CANN specialization supplies the actual input element type.
-#ifdef DTYPE_X
-constexpr uint32_t kPayloadBytes = sizeof(DTYPE_X);
-#else
-constexpr uint32_t kPayloadBytes = 0;
-#endif
-
-__aicore__ inline bool IsByteRun(uint64_t run)
-{
-    if constexpr (kPayloadBytes >= 2) return false;
-    return run == 1;
-}
-
-__aicore__ inline uint32_t PackedWord(uint32_t run)
-{
-    if constexpr (kPayloadBytes >= 4) return 4;
-    return run % 4 == 0 ? 4 : 2;
-}
-
 __aicore__ inline uint64_t Minimum(uint64_t a, uint64_t b) { return a < b ? a : b; }
 __aicore__ inline uint32_t Align32(uint32_t n) { return (n + 31U) / 32U * 32U; }
 
@@ -66,6 +46,7 @@ public:
     {
         p_ = plan;
         if (!p_->totalBytes) return;
+        gmAligned_ = ((reinterpret_cast<uint64_t>(x) | reinterpret_cast<uint64_t>(y)) & 31U) == 0U;
         x_.SetGlobalBuffer(x, p_->totalBytes);
         y_.SetGlobalBuffer(y, p_->totalBytes);
         end_ = p_->totalBytes;
@@ -89,7 +70,12 @@ public:
         }
         if constexpr (schMode != CTD_SPANS && schMode != CTD_NLAST) {
             if (p_->axisCount >= 2) ConfigureRect();
-            if (!cols_ && wholeRuns_) {
+        }
+        if constexpr (schMode != CTD_SPANS) {
+            if (!cols_ && p_->axisCount >= 2) ConfigureBlock32();
+        }
+        if constexpr (schMode != CTD_SPANS && schMode != CTD_NLAST) {
+            if (!cols_ && !b32Cols_ && wholeRuns_) {
                 copyBytes_ = static_cast<uint32_t>(wholeRuns_ * padded);
                 slots_ = 1;
             }
@@ -104,6 +90,9 @@ public:
         if (!p_->axisCount) {
             CopySpan(begin_, begin_, end_ - begin_);
             return;
+        }
+        if constexpr (schMode != CTD_SPANS) {
+            if (b32Cols_) { Block32Range(); return; }
         }
         if constexpr (schMode != CTD_SPANS && schMode != CTD_NLAST) {
             if (cols_) { RectRange(); return; }
@@ -155,13 +144,23 @@ private:
         const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
         while (bytes) {
             const uint32_t n = static_cast<uint32_t>(Minimum(bytes, copyBytes_));
-            const DataCopyExtParams one{1, n, 0, 0, 0};
             auto tile = copy_.AllocTensor<uint8_t>();
-            DataCopyPad(tile, x_[src], one, pad);
-            copy_.EnQue(tile);
-            auto ready = copy_.DeQue<uint8_t>();
-            DataCopyPad(y_[dst], ready, one);
-            copy_.FreeTensor(ready);
+            const bool aligned = gmAligned_ && ((src | dst | n) & 31U) == 0U;
+            if (aligned) {
+                const DataCopyParams one{1U, static_cast<uint16_t>(n / 32U), 0U, 0U};
+                DataCopy(tile, x_[src], one);
+                copy_.EnQue(tile);
+                auto ready = copy_.DeQue<uint8_t>();
+                DataCopy(y_[dst], ready, one);
+                copy_.FreeTensor(ready);
+            } else {
+                const DataCopyExtParams one{1, n, 0, 0, 0};
+                DataCopyPad(tile, x_[src], one, pad);
+                copy_.EnQue(tile);
+                auto ready = copy_.DeQue<uint8_t>();
+                DataCopyPad(y_[dst], ready, one);
+                copy_.FreeTensor(ready);
+            }
             src += n;
             dst += n;
             bytes -= n;
@@ -254,13 +253,13 @@ private:
         const uint64_t firstFull = begin_ / row + (begin_ % row != 0);
         if (end_ / row <= firstFull) return;
         const uint64_t whole = Minimum(p_->extent[d - 1], end_ / row - firstFull);
-        const uint32_t word = kPayloadBytes >= 4 ? 4 : (run == 2 ? 2 : 4), budget = slots_ * copyBytes_;
+        const uint32_t word = run == 2 ? 2 : 4, budget = slots_ * copyBytes_;
         for (uint32_t w = 128; w >= 32; w /= 2) {
-            const uint32_t minCols = w == 32 ? 1U : static_cast<uint32_t>(3 * w / (4 * run));
+            const uint32_t minCols = w == 32 ? 4U : static_cast<uint32_t>(3 * w / (4 * run));
             if (whole < minCols) continue;
             for (uint32_t h = 128; h >= 32; h /= 2) {
                 const uint32_t size = h * w;
-                const uint32_t indexBytes = IsByteRun(run) ? 0 : size / word * sizeof(uint32_t);
+                const uint32_t indexBytes = run == 1 ? 0 : size / word * sizeof(uint32_t);
                 const uint32_t reserved = 4 * size + indexBytes;
                 if (h > (rows < 32 ? 32 : rows) || budget < reserved + slots_ * 1024) continue;
                 cols_ = static_cast<uint32_t>(w / run);
@@ -279,7 +278,7 @@ private:
     __aicore__ inline void BuildIndex()
     {
         auto index = index_.Get<int32_t>();
-        const uint32_t run = static_cast<uint32_t>(p_->runBytes), word = kPayloadBytes >= 4 ? 4 : (run == 2 ? 2 : 4);
+        const uint32_t run = static_cast<uint32_t>(p_->runBytes), word = run == 2 ? 2 : 4;
         const uint32_t lanes = run / word, perCol = rectRows_ * lanes;
         for (uint32_t i = 0; i < 8; ++i) {
             index.SetValue(i, static_cast<int32_t>(i / lanes * rectWidth_ + i % lanes * word));
@@ -362,49 +361,6 @@ private:
         }
     }
 
-    // A partial output row otherwise drains one tiny GM segment per element.
-    // Reuse the already-budgeted Rect queues/LUT and write dense bounded chunks.
-    template<class T>
-    __aicore__ inline void RectTail(uint64_t pos, uint64_t bytes)
-    {
-        const uint32_t d = p_->axisCount - 1;
-        const uint32_t run = static_cast<uint32_t>(p_->runBytes), lanes = run / sizeof(T);
-        const uint32_t limit = rectRows_ * rectWidth_ / 32;
-        const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
-        // The same LUT is also used by Band. Finish its vector reads before
-        // scalar stores, build this stride-32 table once, then reuse every chunk.
-        const auto vs = pipe_.FetchEventID(HardEvent::V_S);
-        SetFlag<HardEvent::V_S>(vs); WaitFlag<HardEvent::V_S>(vs);
-        auto index = index_.Get<int32_t>();
-        const uint32_t tableEntries = limit * lanes;
-        for (uint32_t i = 0; i < 8; ++i)
-            index.SetValue(i, static_cast<int32_t>(i / lanes * 32 + i % lanes * sizeof(T)));
-        const auto sv = pipe_.FetchEventID(HardEvent::S_V);
-        SetFlag<HardEvent::S_V>(sv); WaitFlag<HardEvent::S_V>(sv);
-        for (uint32_t count = 8; count < tableEntries; count *= 2) {
-            const uint32_t more = static_cast<uint32_t>(Minimum(count, tableEntries - count));
-            Adds(index[count], index, static_cast<int32_t>(count / lanes * 32), more);
-            PipeBarrier<PIPE_V>();
-        }
-        Locate(pos / run);
-        while (bytes) {
-            const uint32_t n = static_cast<uint32_t>(Minimum(bytes / run, limit));
-            auto a = in_.AllocTensor<uint8_t>();
-            DataCopyPad(a, x_[src_], DataCopyExtParams{static_cast<uint16_t>(n), run,
-                static_cast<uint32_t>(p_->srcStride[d] - run), 0, 0}, pad);
-            in_.EnQue(a); a = in_.DeQue<uint8_t>();
-            auto b = out_.AllocTensor<uint8_t>();
-            Gather(b.template ReinterpretCast<T>(), a.template ReinterpretCast<T>(),
-                   index_.Get<uint32_t>(), 0, n * lanes);
-            out_.EnQue(b); in_.FreeTensor(a); b = out_.DeQue<uint8_t>();
-            DataCopyPad(y_[pos], b, DataCopyExtParams{1, n * run, 0, 0, 0});
-            out_.FreeTensor(b);
-            pos += n * run; bytes -= n * run;
-            Advance(d, n);
-        }
-        SetFlag<HardEvent::V_S>(vs); WaitFlag<HardEvent::V_S>(vs);
-    }
-
     __aicore__ inline void RectRange()
     {
         const uint32_t d = p_->axisCount - 1;
@@ -415,25 +371,145 @@ private:
             const uint64_t left = end_ - pos, inside = pos % rowBytes;
             const uint64_t col = (pos / rowBytes) % p_->extent[d - 1];
             const uint64_t whole = Minimum(left / rowBytes, p_->extent[d - 1] - col);
-            if (!inside && whole >= 1) {
+            if (!inside && whole >= 4) {
                 const uint32_t cols = static_cast<uint32_t>(Minimum(whole, cols_));
-                if (!IsByteRun(run) && !indexed) { BuildIndex(); indexed = true; }
+                if (run != 1 && !indexed) { BuildIndex(); indexed = true; }
                 Locate(pos / run);
-                if constexpr (kPayloadBytes >= 4) Band<uint32_t>(src_, pos, rows, p_->srcStride[d], cols);
-                else if (IsByteRun(run)) Band<uint8_t>(src_, pos, rows, p_->srcStride[d], cols);
+                if (run == 1) Band<uint8_t>(src_, pos, rows, p_->srcStride[d], cols);
                 else if (run == 2) Band<uint16_t>(src_, pos, rows, p_->srcStride[d], cols);
                 else Band<uint32_t>(src_, pos, rows, p_->srcStride[d], cols);
                 pos += cols * rowBytes;
             } else {
                 const uint64_t n = inside ? Minimum(left, rowBytes - inside) : (whole ? whole * rowBytes : left);
-                if (!IsByteRun(run) && pos % run == 0 && n % run == 0) {
-                    if constexpr (kPayloadBytes >= 4) RectTail<uint32_t>(pos, n);
-                    else if (run == 2) RectTail<uint16_t>(pos, n);
-                    else RectTail<uint32_t>(pos, n);
-                    indexed = false;
+                CopyRange(pos, pos + n);
+                pos += n;
+            }
+        }
+    }
+
+    __aicore__ inline void ConfigureBlock32()
+    {
+        const uint32_t d = p_->axisCount - 1;
+        const uint64_t run = p_->runBytes;
+        if (run < 32 || run > 4096 || (run & 31U) != 0U || p_->srcStride[d - 1] != run) return;
+        const uint64_t rows = p_->extent[d], colsTotal = p_->extent[d - 1];
+        if (rows < 2 || colsTotal < 2) return;
+        const uint64_t rowBytes = rows * run;
+        if (rowBytes > UINT32_MAX || p_->srcStride[d] < run || p_->srcStride[d] - run > UINT32_MAX) return;
+        const uint64_t firstFull = begin_ / rowBytes + (begin_ % rowBytes != 0);
+        if (end_ / rowBytes <= firstFull) return;
+        const uint64_t whole = Minimum(colsTotal, end_ / rowBytes - firstFull);
+        if (whole < 2) return;
+        const uint32_t budget = slots_ * copyBytes_;
+        if (budget <= slots_ * 1024U) return;
+        const uint32_t maxBuf = static_cast<uint32_t>(Minimum(65536U, (budget - slots_ * 1024U) / 2U));
+        if (maxBuf < 4U * run) return;
+        uint32_t tileC = static_cast<uint32_t>(Minimum(whole, 32U));
+        while (tileC > 2U && uint64_t(tileC) * 2U * run > maxBuf) --tileC;
+        if (uint64_t(tileC) * 2U * run > maxBuf) return;
+        uint32_t tileH = static_cast<uint32_t>(Minimum(rows, maxBuf / (uint64_t(tileC) * run)));
+        if (tileH < 2U) return;
+        if (tileH > 4095U) tileH = 4095U;
+        while (tileC >= 4U && tileH < rows && tileC * run > 2048U) {
+            const uint32_t halfC = tileC / 2U;
+            const uint32_t candH = static_cast<uint32_t>(Minimum(rows,
+                Minimum(uint64_t(4095U), maxBuf / (uint64_t(halfC) * run))));
+            if (candH <= tileH) break;
+            tileC = halfC;
+            tileH = candH;
+        }
+        const uint32_t tileSize = tileC * tileH * static_cast<uint32_t>(run);
+        if (2U * tileSize + slots_ * 1024U > budget) return;
+        const uint32_t remCopy = (budget - 2U * tileSize) / slots_ / 32U * 32U;
+        if (remCopy < 32U) return;
+        b32Cols_ = tileC;
+        b32Rows_ = tileH;
+        copyBytes_ = remCopy;
+        pipe_.InitBuffer(in_, 1, tileSize);
+        pipe_.InitBuffer(out_, 1, tileSize);
+    }
+
+    __aicore__ inline void Block32Band(uint64_t src, uint64_t dst, uint64_t rows, uint64_t stride, uint32_t cols)
+    {
+        const uint32_t run = static_cast<uint32_t>(p_->runBytes);
+        const uint32_t runBlk = run / 32U;
+        const uint32_t width = cols * run;
+        const uint32_t widthBlk = width / 32U;
+        const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
+        for (uint64_t r = 0; r < rows; r += b32Rows_) {
+            const uint32_t h = static_cast<uint32_t>(Minimum(b32Rows_, rows - r));
+            const uint64_t srcOff = src + r * stride;
+            auto input = in_.AllocTensor<uint8_t>();
+            if (gmAligned_ && ((srcOff | stride) & 31U) == 0U && ((stride - width) / 32U) <= 65535U) {
+                if (stride == width) {
+                    DataCopy(input, x_[srcOff],
+                             DataCopyParams{1U, static_cast<uint16_t>((h * widthBlk)), 0U, 0U});
                 } else {
-                    CopyRange(pos, pos + n);
+                    DataCopy(input, x_[srcOff],
+                             DataCopyParams{static_cast<uint16_t>(h), static_cast<uint16_t>(widthBlk),
+                                            static_cast<uint16_t>((stride - width) / 32U), 0U});
                 }
+            } else {
+                const DataCopyExtParams read{static_cast<uint16_t>(h), width,
+                                             static_cast<uint32_t>(stride - width), 0U, 0U};
+                DataCopyPad(input, x_[srcOff], read, pad);
+            }
+            in_.EnQue(input);
+            input = in_.DeQue<uint8_t>();
+            auto output = out_.AllocTensor<uint8_t>();
+            if (cols <= h) {
+                const DataCopyParams tParams{static_cast<uint16_t>(h), static_cast<uint16_t>(runBlk),
+                                             static_cast<uint16_t>((cols - 1U) * runBlk), 0U};
+                for (uint32_t c = 0; c < cols; ++c) {
+                    DataCopy(output[c * h * run], input[c * run], tParams);
+                }
+            } else {
+                const DataCopyParams tParams{static_cast<uint16_t>(cols), static_cast<uint16_t>(runBlk),
+                                             0U, static_cast<uint16_t>((h - 1U) * runBlk)};
+                for (uint32_t j = 0; j < h; ++j) {
+                    DataCopy(output[j * run], input[j * width], tParams);
+                }
+            }
+            out_.EnQue(output);
+            in_.FreeTensor(input);
+            output = out_.DeQue<uint8_t>();
+            const uint64_t dstOff = dst + r * run;
+            const uint64_t dstGap = (rows - h) * run;
+            if (gmAligned_ && (dstOff & 31U) == 0U && (dstGap / 32U) <= 65535U) {
+                if (dstGap == 0U) {
+                    DataCopy(y_[dstOff], output,
+                             DataCopyParams{1U, static_cast<uint16_t>(cols * h * runBlk), 0U, 0U});
+                } else {
+                    DataCopy(y_[dstOff], output,
+                             DataCopyParams{static_cast<uint16_t>(cols), static_cast<uint16_t>(h * runBlk),
+                                            0U, static_cast<uint16_t>(dstGap / 32U)});
+                }
+            } else {
+                const DataCopyExtParams write{static_cast<uint16_t>(cols), h * run, 0U,
+                                              static_cast<uint32_t>(dstGap), 0U};
+                DataCopyPad(y_[dstOff], output, write);
+            }
+            out_.FreeTensor(output);
+        }
+    }
+
+    __aicore__ inline void Block32Range()
+    {
+        const uint32_t d = p_->axisCount - 1;
+        const uint64_t rows = p_->extent[d], run = p_->runBytes, rowBytes = rows * run;
+        uint64_t pos = begin_;
+        while (pos < end_) {
+            const uint64_t left = end_ - pos, inside = pos % rowBytes;
+            const uint64_t col = (pos / rowBytes) % p_->extent[d - 1];
+            const uint64_t whole = Minimum(left / rowBytes, p_->extent[d - 1] - col);
+            if (!inside && whole >= 2) {
+                const uint32_t cols = static_cast<uint32_t>(Minimum(whole, b32Cols_));
+                Locate(pos / run);
+                Block32Band(src_, pos, rows, p_->srcStride[d], cols);
+                pos += cols * rowBytes;
+            } else {
+                const uint64_t n = inside ? Minimum(left, rowBytes - inside) : (whole ? whole * rowBytes : left);
+                CopyRange(pos, pos + n);
                 pos += n;
             }
         }
@@ -450,6 +526,8 @@ private:
     uint64_t src_ = 0, begin_ = 0, end_ = 0;
     uint32_t copyBytes_ = 0, slots_ = 1, wholeRuns_ = 0;
     uint32_t cols_ = 0, rectRows_ = 0, rectWidth_ = 0;
+    uint32_t b32Cols_ = 0, b32Rows_ = 0;
+    bool gmAligned_ = false;
 };
 }  // namespace NsConfusionTransposeD
 #endif

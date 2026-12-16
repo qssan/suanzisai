@@ -1,0 +1,18 @@
+{
+  "attempted": 96,
+  "completed": 96,
+  "executed": 96,
+  "exit": 0,
+  "family": 0,
+  "group": "large_proxy",
+  "input_sha256": "f60b071e768d46768740d7e9c2035a7d0ebb88344699695f8271e2e81731d96a",
+  "kit": "86fdcb3309ef833a4cf665d31c469b27d77bf1375d10e89cab00e6a773fd591c",
+  "mode": "soft",
+  "ok": true,
+  "output_sha256": "63ae769176a02476daf9e1b3843cb7597343322481adba9d48d4e136d9378b2b",
+  "platform": "large_proxy",
+  "profile": null,
+  "skipped": 0,
+  "source": "93fee973f53bc3d50512ffe6f7e27908a6be47c97093a6edf7b85da3e35d1eba",
+  "tag": "base"
+}

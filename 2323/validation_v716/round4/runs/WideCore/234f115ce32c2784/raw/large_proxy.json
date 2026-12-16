@@ -1,0 +1,18 @@
+{
+  "attempted": 96,
+  "completed": 96,
+  "executed": 16,
+  "exit": 0,
+  "family": 0,
+  "group": "large_proxy",
+  "input_sha256": "f60b071e768d46768740d7e9c2035a7d0ebb88344699695f8271e2e81731d96a",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "raw",
+  "ok": true,
+  "output_sha256": "1c824978f82437d25a19c1a455de3a8869e96238e457640966956db9695d445d",
+  "platform": "large_proxy",
+  "profile": null,
+  "skipped": 80,
+  "source": "234f115ce32c27842db313aa3e0fb88e5bb6e722b0118e7052eb50e2c6f6adb0",
+  "tag": "WideCore"
+}

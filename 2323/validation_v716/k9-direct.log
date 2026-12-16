@@ -1,0 +1,213 @@
+BENCH_K8 descriptor_5x819_dt9_off0 med=12.52 totalB=32760 gatherCalls=3 gatherElems=13104 adds=10 pipeV=11 dmaWBlocks=819 peakUB=137856
+BENCH_K8 descriptor_5x819_dt9_off32 med=12.5 totalB=32760 gatherCalls=3 gatherElems=13104 adds=10 pipeV=11 dmaWBlocks=819 peakUB=137856
+BENCH_K8 descriptor_17x241_dt1_off32 med=6.08 totalB=8194 gatherCalls=2 gatherElems=7712 adds=9 pipeV=10 dmaWBlocks=241 peakUB=54752
+BENCH_K8 descriptor_17x241_dt27_off32 med=6.08 totalB=8194 gatherCalls=2 gatherElems=7712 adds=9 pipeV=10 dmaWBlocks=241 peakUB=54752
+BENCH_K8 descriptor_17x241_dt27_off0 med=6.06 totalB=8194 gatherCalls=2 gatherElems=7712 adds=9 pipeV=10 dmaWBlocks=241 peakUB=54752
+BENCH_K8 descriptor_17x241_dt1_off0 med=6.04 totalB=8194 gatherCalls=2 gatherElems=7712 adds=9 pipeV=10 dmaWBlocks=241 peakUB=54752
+BENCH_K8 descriptor_17x241_dt9_off32 med=5.88 totalB=32776 gatherCalls=3 gatherElems=9640 adds=10 pipeV=11 dmaWBlocks=241 peakUB=110176
+BENCH_K8 descriptor_17x241_dt9_off0 med=5.64 totalB=32776 gatherCalls=3 gatherElems=9640 adds=10 pipeV=11 dmaWBlocks=241 peakUB=110176
+BENCH_K8 descriptor_17x241_dt0_off32 med=5.46 totalB=16388 gatherCalls=2 gatherElems=5784 adds=9 pipeV=10 dmaWBlocks=241 peakUB=62944
+BENCH_K8 descriptor_17x241_dt0_off0 med=5.36 totalB=16388 gatherCalls=2 gatherElems=5784 adds=9 pipeV=10 dmaWBlocks=241 peakUB=62944
+BENCH_K8 descriptor_33x127_dt27_off0 med=4.71 totalB=8382 gatherCalls=2 gatherElems=6096 adds=9 pipeV=10 dmaWBlocks=127 peakUB=45216
+BENCH_K8 descriptor_33x127_dt1_off0 med=4.66 totalB=8382 gatherCalls=2 gatherElems=6096 adds=9 pipeV=10 dmaWBlocks=127 peakUB=45216
+BENCH_K8 descriptor_33x127_dt1_off32 med=4.48 totalB=8382 gatherCalls=2 gatherElems=6096 adds=9 pipeV=10 dmaWBlocks=127 peakUB=45216
+BENCH_K8 descriptor_33x127_dt27_off32 med=4.46 totalB=8382 gatherCalls=2 gatherElems=6096 adds=9 pipeV=10 dmaWBlocks=127 peakUB=45216
+BENCH_K8 public8_u8_9 med=4.04 totalB=5760 gatherCalls=1 gatherElems=2304 adds=8 pipeV=9 dmaWBlocks=144 peakUB=24448
+BENCH_K8 nhwc_c48_p3_dt27_off32 med=4.04 totalB=14784 gatherCalls=1 gatherElems=7680 adds=11 pipeV=12 dmaWBlocks=96 peakUB=61120
+BENCH_K8 nhwc_c48_p3_dt1_off0 med=4 totalB=14784 gatherCalls=1 gatherElems=7680 adds=11 pipeV=12 dmaWBlocks=96 peakUB=61120
+BENCH_K8 nhwc_c48_p3_dt1_off32 med=4 totalB=14784 gatherCalls=1 gatherElems=7680 adds=11 pipeV=12 dmaWBlocks=96 peakUB=61120
+BENCH_K8 nhwc_c48_p3_dt27_off0 med=3.94 totalB=14784 gatherCalls=1 gatherElems=7680 adds=11 pipeV=12 dmaWBlocks=96 peakUB=61120
+BENCH_K8 mat_33x63_dt1_off0 med=3.47 totalB=4158 gatherCalls=2 gatherElems=3024 adds=8 pipeV=9 dmaWBlocks=63 peakUB=22560
+BENCH_K8 mat_33x63_dt27_off0 med=3.38 totalB=4158 gatherCalls=2 gatherElems=3024 adds=8 pipeV=9 dmaWBlocks=63 peakUB=22560
+BENCH_K8 mat_33x63_dt27_off32 med=3.22 totalB=4158 gatherCalls=2 gatherElems=3024 adds=8 pipeV=9 dmaWBlocks=63 peakUB=22560
+BENCH_K8 mat_33x63_dt1_off32 med=3.2 totalB=4158 gatherCalls=2 gatherElems=3024 adds=8 pipeV=9 dmaWBlocks=63 peakUB=22560
+BENCH_K8 mat_33x63_dt0_off32 med=3.08 totalB=8316 gatherCalls=2 gatherElems=2520 adds=8 pipeV=9 dmaWBlocks=63 peakUB=28736
+BENCH_K8 nhwc_c24_p3_dt0_off0 med=3.08 totalB=14784 gatherCalls=1 gatherElems=3840 adds=10 pipeV=11 dmaWBlocks=48 peakUB=45760
+BENCH_K8 nhwc_c24_p3_dt1_off32 med=3.03 totalB=7392 gatherCalls=1 gatherElems=3840 adds=10 pipeV=11 dmaWBlocks=48 peakUB=30688
+BENCH_K8 mat_33x63_dt0_off0 med=3 totalB=8316 gatherCalls=2 gatherElems=2520 adds=8 pipeV=9 dmaWBlocks=63 peakUB=28736
+BENCH_K8 nhwc_c24_p3_dt1_off0 med=2.99 totalB=7392 gatherCalls=1 gatherElems=3840 adds=10 pipeV=11 dmaWBlocks=48 peakUB=30688
+BENCH_K8 nhwc_c24_p3_dt0_off32 med=2.99 totalB=14784 gatherCalls=1 gatherElems=3840 adds=10 pipeV=11 dmaWBlocks=48 peakUB=45760
+BENCH_K8 nhwc_c24_p3_dt27_off32 med=2.98 totalB=7392 gatherCalls=1 gatherElems=3840 adds=10 pipeV=11 dmaWBlocks=48 peakUB=30688
+BENCH_K8 nhwc_c12_p2_dt4_off32 med=2.95 totalB=1848 gatherCalls=2 gatherElems=1056 adds=5 pipeV=6 dmaWBlocks=22 peakUB=8448
+BENCH_K8 nhwc_c24_p3_dt27_off0 med=2.94 totalB=7392 gatherCalls=1 gatherElems=3840 adds=10 pipeV=11 dmaWBlocks=48 peakUB=30688
+BENCH_K8 nhwc_c3_p2_dt27_off0 med=2.9 totalB=924 gatherCalls=2 gatherElems=704 adds=5 pipeV=6 dmaWBlocks=22 peakUB=5408
+BENCH_K8 nhwc_c3_p2_dt1_off0 med=2.84 totalB=924 gatherCalls=2 gatherElems=704 adds=5 pipeV=6 dmaWBlocks=22 peakUB=5408
+BENCH_K8 attn_2x7x12x3_dt27_off32 med=2.84 totalB=1008 gatherCalls=1 gatherElems=768 adds=5 pipeV=6 dmaWBlocks=24 peakUB=5888
+BENCH_K8 nhwc_c6_p2_dt4_off0 med=2.82 totalB=924 gatherCalls=2 gatherElems=704 adds=5 pipeV=6 dmaWBlocks=22 peakUB=5408
+BENCH_K8 nhwc_c6_p2_dt4_off32 med=2.8 totalB=924 gatherCalls=2 gatherElems=704 adds=5 pipeV=6 dmaWBlocks=22 peakUB=5408
+BENCH_K8 nhwc_c3_p2_dt1_off32 med=2.8 totalB=924 gatherCalls=2 gatherElems=704 adds=5 pipeV=6 dmaWBlocks=22 peakUB=5408
+BENCH_K8 nhwc_c24_p2_dt4_off32 med=2.78 totalB=3696 gatherCalls=2 gatherElems=2112 adds=7 pipeV=8 dmaWBlocks=22 peakUB=16640
+BENCH_K8 nhwc_c3_p2_dt9_off32 med=2.77 totalB=3696 gatherCalls=2 gatherElems=1056 adds=5 pipeV=6 dmaWBlocks=22 peakUB=12416
+BENCH_K8 attn_2x7x12x3_dt1_off0 med=2.76 totalB=1008 gatherCalls=1 gatherElems=768 adds=5 pipeV=6 dmaWBlocks=24 peakUB=5888
+BENCH_K8 nhwc_c3_p2_dt27_off32 med=2.74 totalB=924 gatherCalls=2 gatherElems=704 adds=5 pipeV=6 dmaWBlocks=22 peakUB=5408
+BENCH_K8 attn_2x7x12x3_dt1_off32 med=2.72 totalB=1008 gatherCalls=1 gatherElems=768 adds=5 pipeV=6 dmaWBlocks=24 peakUB=5888
+BENCH_K8 attn_2x7x12x3_dt9_off32 med=2.7 totalB=4032 gatherCalls=1 gatherElems=1152 adds=5 pipeV=6 dmaWBlocks=24 peakUB=13504
+BENCH_K8 nhwc_c3_p2_dt9_off0 med=2.69 totalB=3696 gatherCalls=2 gatherElems=1056 adds=5 pipeV=6 dmaWBlocks=22 peakUB=12416
+BENCH_K8 nhwc_c6_p2_dt9_off0 med=2.69 totalB=7392 gatherCalls=2 gatherElems=1936 adds=7 pipeV=8 dmaWBlocks=22 peakUB=23136
+BENCH_K8 attn_2x7x12x3_dt27_off0 med=2.68 totalB=1008 gatherCalls=1 gatherElems=768 adds=5 pipeV=6 dmaWBlocks=24 peakUB=5888
+BENCH_K8 nhwc_c3_p2_dt0_off32 med=2.68 totalB=1848 gatherCalls=2 gatherElems=528 adds=5 pipeV=6 dmaWBlocks=22 peakUB=6336
+BENCH_K8 nhwc_c12_p3_dt9_off32 med=2.68 totalB=14784 gatherCalls=1 gatherElems=3840 adds=10 pipeV=11 dmaWBlocks=24 peakUB=45760
+BENCH_K8 nhwc_c12_p2_dt1_off32 med=2.67 totalB=3696 gatherCalls=2 gatherElems=2112 adds=7 pipeV=8 dmaWBlocks=22 peakUB=16640
+BENCH_K8 nhwc_c12_p2_dt27_off32 med=2.64 totalB=3696 gatherCalls=2 gatherElems=2112 adds=7 pipeV=8 dmaWBlocks=22 peakUB=16640
+BENCH_K8 nhwc_c24_p2_dt4_off0 med=2.63 totalB=3696 gatherCalls=2 gatherElems=2112 adds=7 pipeV=8 dmaWBlocks=22 peakUB=16640
+BENCH_K8 nhwc_c6_p2_dt9_off32 med=2.62 totalB=7392 gatherCalls=2 gatherElems=1936 adds=7 pipeV=8 dmaWBlocks=22 peakUB=23136
+BENCH_K8 nhwc_c12_p3_dt9_off0 med=2.62 totalB=14784 gatherCalls=1 gatherElems=3840 adds=10 pipeV=11 dmaWBlocks=24 peakUB=45760
+BENCH_K8 nhwc_c12_p2_dt0_off0 med=2.61 totalB=7392 gatherCalls=2 gatherElems=1936 adds=7 pipeV=8 dmaWBlocks=22 peakUB=23136
+BENCH_K8 nhwc_c6_p2_dt1_off32 med=2.6 totalB=1848 gatherCalls=2 gatherElems=1056 adds=5 pipeV=6 dmaWBlocks=22 peakUB=8448
+BENCH_K8 nhwc_c12_p2_dt1_off0 med=2.6 totalB=3696 gatherCalls=2 gatherElems=2112 adds=7 pipeV=8 dmaWBlocks=22 peakUB=16640
+BENCH_K8 nhwc_c12_p2_dt0_off32 med=2.6 totalB=7392 gatherCalls=2 gatherElems=1936 adds=7 pipeV=8 dmaWBlocks=22 peakUB=23136
+BENCH_K8 nhwc_c12_p2_dt27_off0 med=2.58 totalB=3696 gatherCalls=2 gatherElems=2112 adds=7 pipeV=8 dmaWBlocks=22 peakUB=16640
+BENCH_K8 attn_2x7x12x3_dt9_off0 med=2.58 totalB=4032 gatherCalls=1 gatherElems=1152 adds=5 pipeV=6 dmaWBlocks=24 peakUB=13504
+BENCH_K8 attn_2x7x12x3_dt0_off32 med=2.57 totalB=2016 gatherCalls=1 gatherElems=576 adds=5 pipeV=6 dmaWBlocks=24 peakUB=6880
+BENCH_K8 public3_u4_0 med=2.56 totalB=240 gatherCalls=2 gatherElems=120 adds=5 pipeV=6 dmaWBlocks=15 peakUB=1472
+BENCH_K8 nhwc_c6_p2_dt27_off32 med=2.55 totalB=1848 gatherCalls=2 gatherElems=1056 adds=5 pipeV=6 dmaWBlocks=22 peakUB=8448
+BENCH_K8 nhwc_c12_p3_dt0_off0 med=2.55 totalB=7392 gatherCalls=1 gatherElems=1920 adds=9 pipeV=10 dmaWBlocks=24 peakUB=23008
+BENCH_K8 public1_u4_0 med=2.53 totalB=480 gatherCalls=1 gatherElems=128 adds=3 pipeV=4 dmaWBlocks=8 peakUB=1760
+BENCH_K8 nhwc_c12_p2_dt4_off0 med=2.52 totalB=1848 gatherCalls=2 gatherElems=1056 adds=5 pipeV=6 dmaWBlocks=22 peakUB=8448
+BENCH_K8 run_7x11x12_dt4_off32 med=2.52 totalB=924 gatherCalls=2 gatherElems=528 adds=4 pipeV=5 dmaWBlocks=11 peakUB=4352
+BENCH_K8 nhwc_c6_p2_dt27_off0 med=2.52 totalB=1848 gatherCalls=2 gatherElems=1056 adds=5 pipeV=6 dmaWBlocks=22 peakUB=8448
+BENCH_K8 nhwc_c6_p2_dt0_off0 med=2.52 totalB=3696 gatherCalls=2 gatherElems=1056 adds=5 pipeV=6 dmaWBlocks=22 peakUB=12416
+BENCH_K8 nhwc_c6_p2_dt1_off0 med=2.51 totalB=1848 gatherCalls=2 gatherElems=1056 adds=5 pipeV=6 dmaWBlocks=22 peakUB=8448
+BENCH_K8 run_7x11x12_dt1_off32 med=2.51 totalB=1848 gatherCalls=2 gatherElems=1056 adds=6 pipeV=7 dmaWBlocks=11 peakUB=8448
+BENCH_K8 attn_2x7x12x3_dt0_off0 med=2.51 totalB=2016 gatherCalls=1 gatherElems=576 adds=5 pipeV=6 dmaWBlocks=24 peakUB=6880
+BENCH_K8 run_7x11x12_dt4_off0 med=2.5 totalB=924 gatherCalls=2 gatherElems=528 adds=4 pipeV=5 dmaWBlocks=11 peakUB=4352
+BENCH_K8 run_7x11x12_dt0_off0 med=2.5 totalB=3696 gatherCalls=2 gatherElems=968 adds=6 pipeV=7 dmaWBlocks=11 peakUB=11712
+BENCH_K8 public2_u2_1 med=2.49 totalB=240 gatherCalls=2 gatherElems=192 adds=3 pipeV=4 dmaWBlocks=6 peakUB=1664
+BENCH_K8 public1_u2_1 med=2.48 totalB=240 gatherCalls=1 gatherElems=128 adds=3 pipeV=4 dmaWBlocks=8 peakUB=1280
+BENCH_K8 nhwc_c12_p3_dt27_off0 med=2.48 totalB=3696 gatherCalls=1 gatherElems=1920 adds=9 pipeV=10 dmaWBlocks=24 peakUB=15488
+BENCH_K8 nhwc_c3_p2_dt0_off0 med=2.48 totalB=1848 gatherCalls=2 gatherElems=528 adds=5 pipeV=6 dmaWBlocks=22 peakUB=6336
+BENCH_K8 nhwc_c12_p3_dt0_off32 med=2.48 totalB=7392 gatherCalls=1 gatherElems=1920 adds=9 pipeV=10 dmaWBlocks=24 peakUB=23008
+BENCH_K8 nhwc_c6_p2_dt0_off32 med=2.45 totalB=3696 gatherCalls=2 gatherElems=1056 adds=5 pipeV=6 dmaWBlocks=22 peakUB=12416
+BENCH_K8 public1_u2_27 med=2.44 totalB=240 gatherCalls=1 gatherElems=128 adds=3 pipeV=4 dmaWBlocks=8 peakUB=1280
+BENCH_K8 run_7x11x8_dt4_off0 med=2.44 totalB=616 gatherCalls=2 gatherElems=352 adds=6 pipeV=7 dmaWBlocks=11 peakUB=3008
+BENCH_K8 run_7x11x12_dt1_off0 med=2.44 totalB=1848 gatherCalls=2 gatherElems=1056 adds=6 pipeV=7 dmaWBlocks=11 peakUB=8448
+BENCH_K8 run_7x11x12_dt27_off0 med=2.44 totalB=1848 gatherCalls=2 gatherElems=1056 adds=6 pipeV=7 dmaWBlocks=11 peakUB=8448
+BENCH_K8 run_7x11x12_dt27_off32 med=2.44 totalB=1848 gatherCalls=2 gatherElems=1056 adds=6 pipeV=7 dmaWBlocks=11 peakUB=8448
+BENCH_K8 public2_u2_27 med=2.4 totalB=240 gatherCalls=2 gatherElems=192 adds=3 pipeV=4 dmaWBlocks=6 peakUB=1664
+BENCH_K8 public1_u8_9 med=2.4 totalB=960 gatherCalls=1 gatherElems=256 adds=3 pipeV=4 dmaWBlocks=8 peakUB=3264
+BENCH_K8 run_7x11x24_dt4_off32 med=2.4 totalB=1848 gatherCalls=2 gatherElems=1056 adds=6 pipeV=7 dmaWBlocks=11 peakUB=8448
+BENCH_K8 nhwc_c3_p3_dt1_off0 med=2.4 totalB=924 gatherCalls=2 gatherElems=480 adds=7 pipeV=8 dmaWBlocks=6 peakUB=4064
+BENCH_K8 nhwc_c12_p3_dt1_off32 med=2.4 totalB=3696 gatherCalls=1 gatherElems=1920 adds=9 pipeV=10 dmaWBlocks=24 peakUB=15488
+BENCH_K8 nhwc_c12_p3_dt1_off0 med=2.39 totalB=3696 gatherCalls=1 gatherElems=1920 adds=9 pipeV=10 dmaWBlocks=24 peakUB=15488
+BENCH_K8 attn_2x17x6x8_dt4_off0 med=2.38 totalB=1632 gatherCalls=2 gatherElems=960 adds=7 pipeV=8 dmaWBlocks=12 peakUB=7648
+BENCH_K8 run_7x11x24_dt4_off0 med=2.35 totalB=1848 gatherCalls=2 gatherElems=1056 adds=6 pipeV=7 dmaWBlocks=11 peakUB=8448
+BENCH_K8 run_7x11x12_dt0_off32 med=2.35 totalB=3696 gatherCalls=2 gatherElems=968 adds=6 pipeV=7 dmaWBlocks=11 peakUB=11712
+BENCH_K8 nhwc_c12_p3_dt27_off32 med=2.34 totalB=3696 gatherCalls=1 gatherElems=1920 adds=9 pipeV=10 dmaWBlocks=24 peakUB=15488
+BENCH_K8 public2_u4_0 med=2.33 totalB=480 gatherCalls=2 gatherElems=144 adds=3 pipeV=4 dmaWBlocks=6 peakUB=1888
+BENCH_K8 nhwc_c3_p3_dt27_off0 med=2.32 totalB=924 gatherCalls=2 gatherElems=480 adds=7 pipeV=8 dmaWBlocks=6 peakUB=4064
+BENCH_K8 public4_u4_0 med=2.3 totalB=240 gatherCalls=2 gatherElems=96 adds=4 pipeV=5 dmaWBlocks=12 peakUB=1280
+BENCH_K8 attn_2x17x6x8_dt4_off32 med=2.28 totalB=1632 gatherCalls=2 gatherElems=960 adds=7 pipeV=8 dmaWBlocks=12 peakUB=7648
+BENCH_K8 nhwc_c6_p3_dt1_off0 med=2.28 totalB=1848 gatherCalls=2 gatherElems=960 adds=8 pipeV=9 dmaWBlocks=12 peakUB=7872
+BENCH_K8 nhwc_c3_p3_dt0_off0 med=2.25 totalB=1848 gatherCalls=2 gatherElems=480 adds=7 pipeV=8 dmaWBlocks=6 peakUB=5952
+BENCH_K8 nhwc_c6_p3_dt27_off0 med=2.22 totalB=1848 gatherCalls=2 gatherElems=960 adds=8 pipeV=9 dmaWBlocks=12 peakUB=7872
+BENCH_K8 run_7x11x8_dt4_off32 med=2.21 totalB=616 gatherCalls=2 gatherElems=352 adds=6 pipeV=7 dmaWBlocks=11 peakUB=3008
+BENCH_K8 nhwc_c6_p3_dt0_off32 med=2.2 totalB=3696 gatherCalls=1 gatherElems=960 adds=8 pipeV=9 dmaWBlocks=12 peakUB=11648
+BENCH_K8 nhwc_c6_p3_dt9_off32 med=2.2 totalB=7392 gatherCalls=1 gatherElems=1920 adds=9 pipeV=10 dmaWBlocks=12 peakUB=23008
+BENCH_K8 nhwc_c3_p3_dt9_off0 med=2.18 totalB=3696 gatherCalls=1 gatherElems=960 adds=8 pipeV=9 dmaWBlocks=6 peakUB=11648
+BENCH_K8 nhwc_c6_p3_dt0_off0 med=2.16 totalB=3696 gatherCalls=1 gatherElems=960 adds=8 pipeV=9 dmaWBlocks=12 peakUB=11648
+BENCH_K8 nhwc_c6_p3_dt27_off32 med=2.15 totalB=1848 gatherCalls=2 gatherElems=960 adds=8 pipeV=9 dmaWBlocks=12 peakUB=7872
+BENCH_K8 attn_1x17x3x8_dt4_off0 med=2.14 totalB=408 gatherCalls=2 gatherElems=240 adds=5 pipeV=6 dmaWBlocks=3 peakUB=2112
+BENCH_K8 attn_1x17x3x8_dt4_off32 med=2.14 totalB=408 gatherCalls=2 gatherElems=240 adds=5 pipeV=6 dmaWBlocks=3 peakUB=2112
+BENCH_K8 nhwc_c3_p3_dt27_off32 med=2.14 totalB=924 gatherCalls=2 gatherElems=480 adds=7 pipeV=8 dmaWBlocks=6 peakUB=4064
+BENCH_K8 nhwc_c6_p3_dt1_off32 med=2.13 totalB=1848 gatherCalls=2 gatherElems=960 adds=8 pipeV=9 dmaWBlocks=12 peakUB=7872
+BENCH_K8 run_17x6x8_dt4_off0 med=2.12 totalB=816 gatherCalls=2 gatherElems=480 adds=6 pipeV=7 dmaWBlocks=6 peakUB=3968
+BENCH_K8 nhwc_c6_p3_dt9_off0 med=2.11 totalB=7392 gatherCalls=1 gatherElems=1920 adds=9 pipeV=10 dmaWBlocks=12 peakUB=23008
+BENCH_K8 nhwc_c3_p3_dt1_off32 med=2.09 totalB=924 gatherCalls=2 gatherElems=480 adds=7 pipeV=8 dmaWBlocks=6 peakUB=4064
+BENCH_K8 nhwc_c3_p3_dt0_off32 med=2.06 totalB=1848 gatherCalls=2 gatherElems=480 adds=7 pipeV=8 dmaWBlocks=6 peakUB=5952
+BENCH_K8 run_17x6x8_dt4_off32 med=2.04 totalB=816 gatherCalls=2 gatherElems=480 adds=6 pipeV=7 dmaWBlocks=6 peakUB=3968
+BENCH_K8 nhwc_c3_p3_dt9_off32 med=2.03 totalB=3696 gatherCalls=1 gatherElems=960 adds=8 pipeV=9 dmaWBlocks=6 peakUB=11648
+BENCH_K9 mat_64x128_dt27_off0 med=4.4 seedW=8 lanes=1 adds=10 pipeV=11 peakUB=65792
+BENCH_K9 mat_64x128_dt1_off0 med=4.39 seedW=8 lanes=1 adds=10 pipeV=11 peakUB=65792
+BENCH_K9 mat_64x128_dt1_off32 med=4.32 seedW=8 lanes=1 adds=10 pipeV=11 peakUB=65792
+BENCH_K9 mat_64x128_dt27_off32 med=4.32 seedW=8 lanes=1 adds=10 pipeV=11 peakUB=65792
+BENCH_K9 descriptor_5x820_dt9_off0 med=4.06 seedW=40 lanes=2 adds=8 pipeV=9 peakUB=98656
+BENCH_K9 descriptor_5x820_dt9_off32 med=3.96 seedW=40 lanes=2 adds=8 pipeV=9 peakUB=98656
+BENCH_K9 mat_64x64_dt0_off0 med=3.14 seedW=8 lanes=1 adds=9 pipeV=10 peakUB=49408
+BENCH_K9 mat_32x64_dt9_off0 med=3.12 seedW=8 lanes=2 adds=9 pipeV=10 peakUB=49408
+BENCH_K9 mat_64x64_dt0_off32 med=3.07 seedW=8 lanes=1 adds=9 pipeV=10 peakUB=49408
+BENCH_K9 mat_32x64_dt9_off32 med=3.04 seedW=8 lanes=2 adds=9 pipeV=10 peakUB=49408
+BENCH_K9 public4_u8_9 med=2.89 seedW=40 lanes=2 adds=2 pipeV=3 peakUB=1696
+BENCH_K9 public2_u8_9 med=2.7 seedW=40 lanes=10 adds=3 pipeV=4 peakUB=3136
+BENCH_K9 mat_32x64_dt0_off0 med=2.68 seedW=8 lanes=1 adds=8 pipeV=9 peakUB=24832
+BENCH_K9 mat_64x64_dt27_off32 med=2.59 seedW=8 lanes=1 adds=9 pipeV=10 peakUB=33024
+BENCH_K9 mat_64x64_dt1_off32 med=2.57 seedW=8 lanes=1 adds=9 pipeV=10 peakUB=33024
+BENCH_K9 nhwc_c80_p2_dt4_off32 med=2.53 seedW=40 lanes=40 adds=8 pipeV=9 peakUB=49536
+BENCH_K9 mat_64x64_dt27_off0 med=2.5 seedW=8 lanes=1 adds=9 pipeV=10 peakUB=33024
+BENCH_K9 perm_3x4x5x17_dt9_off32 med=2.5 seedW=8 lanes=2 adds=10 pipeV=11 peakUB=24736
+BENCH_K9 mat_64x64_dt1_off0 med=2.49 seedW=8 lanes=1 adds=9 pipeV=10 peakUB=33024
+BENCH_K9 mat_32x64_dt0_off32 med=2.49 seedW=8 lanes=1 adds=8 pipeV=9 peakUB=24832
+BENCH_K9 perm_3x4x5x17_dt9_off0 med=2.47 seedW=8 lanes=2 adds=10 pipeV=11 peakUB=24736
+BENCH_K9 nhwc_c80_p2_dt4_off0 med=2.44 seedW=40 lanes=40 adds=8 pipeV=9 peakUB=49536
+BENCH_K9 mat_32x32_dt0_off32 med=2.38 seedW=8 lanes=1 adds=7 pipeV=8 peakUB=12544
+BENCH_K9 mat_32x64_dt27_off0 med=2.34 seedW=8 lanes=1 adds=8 pipeV=9 peakUB=16640
+BENCH_K9 nhwc_c24_p2_dt27_off32 med=2.34 seedW=24 lanes=24 adds=8 pipeV=9 peakUB=29824
+BENCH_K9 nhwc_c24_p2_dt1_off0 med=2.33 seedW=24 lanes=24 adds=8 pipeV=9 peakUB=29824
+BENCH_K9 mat_32x64_dt1_off32 med=2.3 seedW=8 lanes=1 adds=8 pipeV=9 peakUB=16640
+BENCH_K9 nhwc_c48_p2_dt4_off0 med=2.3 seedW=24 lanes=24 adds=8 pipeV=9 peakUB=29824
+BENCH_K9 nhwc_c24_p2_dt27_off0 med=2.26 seedW=24 lanes=24 adds=8 pipeV=9 peakUB=29824
+BENCH_K9 mat_32x64_dt1_off0 med=2.25 seedW=8 lanes=1 adds=8 pipeV=9 peakUB=16640
+BENCH_K9 mat_32x32_dt1_off0 med=2.23 seedW=8 lanes=1 adds=7 pipeV=8 peakUB=8448
+BENCH_K9 nhwc_c48_p2_dt4_off32 med=2.23 seedW=24 lanes=24 adds=8 pipeV=9 peakUB=29824
+BENCH_K9 nhwc_c24_p2_dt1_off32 med=2.23 seedW=24 lanes=24 adds=8 pipeV=9 peakUB=29824
+BENCH_K9 mat_32x32_dt9_off32 med=2.2 seedW=8 lanes=2 adds=8 pipeV=9 peakUB=24832
+BENCH_K9 mat_32x32_dt27_off32 med=2.18 seedW=8 lanes=1 adds=7 pipeV=8 peakUB=8448
+BENCH_K9 mat_32x64_dt27_off32 med=2.17 seedW=8 lanes=1 adds=8 pipeV=9 peakUB=16640
+BENCH_K9 mat_32x32_dt0_off0 med=2.14 seedW=8 lanes=1 adds=7 pipeV=8 peakUB=12544
+BENCH_K9 attn_2x17x6x8_dt27_off0 med=2.14 seedW=8 lanes=8 adds=9 pipeV=10 peakUB=13312
+BENCH_K9 mat_32x32_dt27_off0 med=2.12 seedW=8 lanes=1 adds=7 pipeV=8 peakUB=8448
+BENCH_K9 public3_u8_9 med=2.12 seedW=8 lanes=2 adds=5 pipeV=6 peakUB=1696
+BENCH_K9 attn_2x17x6x8_dt1_off0 med=2.12 seedW=8 lanes=8 adds=9 pipeV=10 peakUB=13312
+BENCH_K9 mat_32x32_dt1_off32 med=2.11 seedW=8 lanes=1 adds=7 pipeV=8 peakUB=8448
+BENCH_K9 mat_32x32_dt9_off0 med=2.11 seedW=8 lanes=2 adds=8 pipeV=9 peakUB=24832
+BENCH_K9 attn_1x17x3x8_dt1_off32 med=2.08 seedW=8 lanes=8 adds=7 pipeV=8 peakUB=3552
+BENCH_K9 run_13x17x16_dt4_off32 med=2.04 seedW=8 lanes=8 adds=9 pipeV=10 peakUB=14432
+BENCH_K9 run_13x17x16_dt4_off0 med=2.01 seedW=8 lanes=8 adds=9 pipeV=10 peakUB=14432
+BENCH_K9 attn_1x17x3x8_dt1_off0 med=2 seedW=8 lanes=8 adds=7 pipeV=8 peakUB=3552
+BENCH_K9 attn_1x17x3x8_dt27_off32 med=2 seedW=8 lanes=8 adds=7 pipeV=8 peakUB=3552
+BENCH_K9 run_7x11x24_dt1_off0 med=1.98 seedW=24 lanes=24 adds=7 pipeV=8 peakUB=15072
+BENCH_K9 run_7x11x24_dt27_off32 med=1.98 seedW=24 lanes=24 adds=7 pipeV=8 peakUB=15072
+BENCH_K9 attn_2x17x6x8_dt1_off32 med=1.94 seedW=8 lanes=8 adds=9 pipeV=10 peakUB=13312
+BENCH_K9 run_17x6x8_dt1_off32 med=1.93 seedW=8 lanes=8 adds=8 pipeV=9 peakUB=6784
+BENCH_K9 run_7x11x24_dt27_off0 med=1.93 seedW=24 lanes=24 adds=7 pipeV=8 peakUB=15072
+BENCH_K9 run_7x11x8_dt1_off32 med=1.92 seedW=8 lanes=8 adds=7 pipeV=8 peakUB=5216
+BENCH_K9 attn_1x17x3x8_dt27_off0 med=1.92 seedW=8 lanes=8 adds=7 pipeV=8 peakUB=3552
+BENCH_K9 attn_1x33x6x16_dt4_off32 med=1.91 seedW=8 lanes=8 adds=9 pipeV=10 peakUB=12928
+BENCH_K9 attn_1x33x6x16_dt4_off0 med=1.9 seedW=8 lanes=8 adds=9 pipeV=10 peakUB=12928
+BENCH_K9 run_7x11x24_dt1_off32 med=1.9 seedW=24 lanes=24 adds=7 pipeV=8 peakUB=15072
+BENCH_K9 run_17x6x8_dt27_off32 med=1.9 seedW=8 lanes=8 adds=8 pipeV=9 peakUB=6784
+BENCH_K9 attn_2x17x6x8_dt27_off32 med=1.89 seedW=8 lanes=8 adds=9 pipeV=10 peakUB=13312
+BENCH_K9 run_7x11x8_dt27_off32 med=1.87 seedW=8 lanes=8 adds=7 pipeV=8 peakUB=5216
+BENCH_K9 attn_2x7x3x16_dt4_off32 med=1.81 seedW=8 lanes=8 adds=6 pipeV=7 peakUB=2944
+BENCH_K9 run_7x11x8_dt1_off0 med=1.8 seedW=8 lanes=8 adds=7 pipeV=8 peakUB=5216
+BENCH_K9 run_17x6x8_dt1_off0 med=1.76 seedW=8 lanes=8 adds=8 pipeV=9 peakUB=6784
+BENCH_K9 run_7x11x8_dt27_off0 med=1.73 seedW=8 lanes=8 adds=7 pipeV=8 peakUB=5216
+BENCH_K9 run_17x6x8_dt27_off0 med=1.7 seedW=8 lanes=8 adds=8 pipeV=9 peakUB=6784
+BENCH_K9 attn_2x7x3x16_dt4_off0 med=1.64 seedW=8 lanes=8 adds=6 pipeV=7 peakUB=2944
+BENCH_K10 descriptor_5x820_dt4_off0 med=6.16 totalB=4100 kind=0 axisCnt=2 peakUB=53408
+BENCH_K10 descriptor_5x819_dt4_off0 med=6.12 totalB=4095 kind=0 axisCnt=2 peakUB=53248
+BENCH_K10 descriptor_5x820_dt4_off32 med=6.06 totalB=4100 kind=0 axisCnt=2 peakUB=53408
+BENCH_K10 descriptor_5x819_dt4_off32 med=6.05 totalB=4095 kind=0 axisCnt=2 peakUB=53248
+BENCH_K10 nhwc_c24_p3_dt4_off32 med=5.94 totalB=3696 kind=0 axisCnt=3 peakUB=49280
+BENCH_K10 nhwc_c24_p3_dt4_off0 med=5.79 totalB=3696 kind=0 axisCnt=3 peakUB=49280
+BENCH_K10 nhwc_c12_p3_dt4_off0 med=3.9 totalB=1848 kind=0 axisCnt=3 peakUB=30816
+BENCH_K10 nhwc_c12_p3_dt4_off32 med=3.82 totalB=1848 kind=0 axisCnt=3 peakUB=30816
+BENCH_K10 perm_3x4x5x17_dt4_off32 med=3.44 totalB=1020 kind=0 axisCnt=4 peakUB=22528
+BENCH_K10 perm_3x17x19_dt4_off0 med=3.37 totalB=969 kind=0 axisCnt=3 peakUB=21504
+BENCH_K10 public8_u1_4 med=3.3 totalB=720 kind=0 axisCnt=5 peakUB=15872
+BENCH_K10 perm_2x3x4x5x7_dt4_off0 med=3.27 totalB=840 kind=0 axisCnt=5 peakUB=18560
+BENCH_K10 perm_3x17x19_dt4_off32 med=3.26 totalB=969 kind=0 axisCnt=3 peakUB=21504
+BENCH_K10 mat_13x65_dt4_off32 med=3.11 totalB=845 kind=0 axisCnt=2 peakUB=18688
+BENCH_K10 nhwc_c3_p2_dt4_off0 med=3.08 totalB=462 kind=0 axisCnt=3 peakUB=10240
+BENCH_K10 perm_3x4x5x17_dt4_off0 med=3.06 totalB=1020 kind=0 axisCnt=4 peakUB=22528
+BENCH_K10 mat_13x65_dt4_off0 med=3.03 totalB=845 kind=0 axisCnt=2 peakUB=18688
+BENCH_K10 nhwc_c3_p2_dt4_off32 med=3 totalB=462 kind=0 axisCnt=3 peakUB=10240
+BENCH_K10 perm_2x3x4x5x7_dt4_off32 med=2.98 totalB=840 kind=0 axisCnt=5 peakUB=18560
+BENCH_K10 nhwc_c6_p3_dt4_off0 med=2.96 totalB=924 kind=0 axisCnt=3 peakUB=20416
+BENCH_K10 nhwc_c3_p3_dt4_off0 med=2.95 totalB=462 kind=0 axisCnt=3 peakUB=10240
+BENCH_K10 nhwc_c6_p3_dt4_off32 med=2.92 totalB=924 kind=0 axisCnt=3 peakUB=20416
+BENCH_K10 nhwc_c3_p3_dt4_off32 med=2.74 totalB=462 kind=0 axisCnt=3 peakUB=10240
+BENCH_K10 attn_2x7x12x3_dt4_off32 med=2.66 totalB=504 kind=0 axisCnt=3 peakUB=11136
+BENCH_K10 attn_2x7x12x3_dt4_off0 med=2.63 totalB=504 kind=0 axisCnt=3 peakUB=11136
+ROUTED_BY_KEY 2:102 3:20 4:77 5:63 8:390 9:101 10:279 
+EXECUTED_BY_KEY 3:20 4:77 5:63 8:390 9:101 10:279 
+METRICS key8CompactHits=0 key9IncHits=53 key10Kind0Exec=223 key10Kind2Exec=56 key8PeakUB=137856 key9PeakUB=98656 key10PeakUB=176000 globalRawPeakUB=137856

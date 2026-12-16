@@ -1,0 +1,138 @@
+order,id,stage,scope,inputs,deliverable
+1,B01,baseline,重新生成模型参数与分层,V7.16,data + test
+2,B02,baseline,双语义与步长链独立参考,V7.16,data + test
+3,B03,baseline,执行计数及负控,V7.16,data + test
+4,B04,baseline,成对连续拷贝与首尾偏移,V7.16,data + test
+5,G05A,replay,字节尾,B01-B04,patch + direct hit + neighbor
+6,G06D,replay,批量回退,B01-B04,patch + direct hit + neighbor
+7,G08D,replay,多通道字节,B01-B04,patch + direct hit + neighbor
+8,G09B,replay,行种子对齐,B01-B04,patch + direct hit + neighbor
+9,G09C,replay,行尾递推,B01-B04,patch + direct hit + neighbor
+10,G10D,replay,宽特征均衡,B01-B04,patch + direct hit + neighbor
+11,G18D,replay,首读重叠,B01-B04,patch + direct hit + neighbor
+12,G04A,replay,整数建表,B01-B04,patch + direct hit + neighbor
+13,G12A,replay,向量种子1,B01-B04,patch + direct hit + neighbor
+14,G16A,replay,向量种子2,B01-B04,patch + direct hit + neighbor
+15,T01,factorial,逐项开关与交叉,G05A G06D G08D,8 subsets + conflict record
+16,T03,factorial,逐项开关与交叉,G05A G08D G09B,8 subsets + conflict record
+17,T02,factorial,逐项开关与交叉,G05A G06D G09B,8 subsets + conflict record
+18,H01A,roofline,模型可信度 / 按讲义逐核计费并复现零算术 F,B01-B04,single delta + proof + measurements
+19,H01B,roofline,模型可信度 / 用按依赖就绪时间调度替代理想重叠,B01-B04,single delta + proof + measurements
+20,H01C,roofline,模型可信度 / 按形状族留一验证排序和残差,B01-B04,single delta + proof + measurements
+21,H01D,roofline,模型可信度 / 核数、同步与带宽敏感性及反例,B01-B04,single delta + proof + measurements
+22,H02A,roofline,R 识别 / 对照 CompactAxes 识别跨单例连续段,B01-B04,single delta + proof + measurements
+23,H02B,roofline,R 识别 / 以输出行组的恒差区间替代逐行 Locate,B01-B04,single delta + proof + measurements
+24,H02C,roofline,R 识别 / 预分首段、周期体和末段,B01-B04,single delta + proof + measurements
+25,H02D,roofline,R 识别 / 分离跨批进位并复用完整周期描述,B01-B04,single delta + proof + measurements
+26,H03A,roofline,R 双向 DMA / 固定输出连续尝试多段跨步读,B01-B04,single delta + proof + measurements
+27,H03B,roofline,R 双向 DMA / 同一核内固定源连续尝试跨步写,B01-B04,single delta + proof + measurements
+28,H03C,roofline,R 双向 DMA / 双边步长均合法时直接拼描述,B01-B04,single delta + proof + measurements
+29,H03D,roofline,R 双向 DMA / 对短 run 整组读入 UB 再按页连续写,B01-B04,single delta + proof + measurements
+30,H04A,roofline,T 二维 tile / 约束有效载荷 8–32 KiB 搜索 Rb×Cb,B01-B04,single delta + proof + measurements
+31,H04B,roofline,T 二维 tile / 按转置前后最小有效段长选长宽,B01-B04,single delta + proof + measurements
+32,H04C,roofline,T 二维 tile / 主块、右边、底边、角块分别择形,B01-B04,single delta + proof + measurements
+33,H04D,roofline,T 二维 tile / 用有限表逼近穷举最优并计算选错代价,B01-B04,single delta + proof + measurements
+34,H05A,roofline,T 成批同步 / 同一缓冲内合并两步后各付一次必要同步,B01-B04,single delta + proof + measurements
+35,H05B,roofline,T 成批同步 / 三步批并处理余 1/2,B01-B04,single delta + proof + measurements
+36,H05C,roofline,T 成批同步 / 四步批并处理余 1/2/3,B01-B04,single delta + proof + measurements
+37,H05D,roofline,T 成批同步 / 根据合法驻留数及本核剩余工作自适应,B01-B04,single delta + proof + measurements
+38,H06A,roofline,T 两槽流水 / 两个输入区预取下一块,B01-B04,single delta + proof + measurements
+39,H06B,roofline,T 两槽流水 / 两个输出区延迟回收上一块,B01-B04,single delta + proof + measurements
+40,H06C,roofline,T 两槽流水 / 双输入双输出且共享只读 LUT,B01-B04,single delta + proof + measurements
+41,H06D,roofline,T 两槽流水 / 只在多波次分支启用，单波走原路,B01-B04,single delta + proof + measurements
+42,H07A,roofline,T 表与尾块 / 本核同构 tile 只生成一次相对索引,B01-B04,single delta + proof + measurements
+43,H07B,roofline,T 表与尾块 / 规律内块用基址增量和常驻表,B01-B04,single delta + proof + measurements
+44,H07C,roofline,T 表与尾块 / 最后的部分行使用有效向量长度,B01-B04,single delta + proof + measurements
+45,H07D,roofline,T 表与尾块 / 多批矩阵复用行列坐标且不复用越界尾表,B01-B04,single delta + proof + measurements
+46,H08A,roofline,T 非对齐页 / 按真实首址剥出页头页尾，规则页组独占,B01-B04,single delta + proof + measurements
+47,H08B,roofline,T 非对齐页 / 行跨页时只在本核对应的切面重排,B01-B04,single delta + proof + measurements
+48,H08C,roofline,T 非对齐页 / 以行字节和 512 的最小公倍数恢复内区,B01-B04,single delta + proof + measurements
+49,H08D,roofline,T 非对齐页 / 内部连续区迁移，边界走原 RectTail,B01-B04,single delta + proof + measurements
+50,H09A,roofline,瘦矩阵和字节尾 / 3 元素 FP16 多行并成满块,B01-B04,single delta + proof + measurements
+51,H09B,roofline,瘦矩阵和字节尾 / UINT8 奇宽以分离输入行距消除填充读,B01-B04,single delta + proof + measurements
+52,H09C,roofline,瘦矩阵和字节尾 / UB 内紧凑末组单独拼接,B01-B04,single delta + proof + measurements
+53,H09D,roofline,瘦矩阵和字节尾 / 有界跨行窗口对照逐段读，量化读放大,B01-B04,single delta + proof + measurements
+54,H10A,roofline,调度上限 / 每核最低 16 KiB 的字节 LPT 离线参照,B01-B04,single delta + proof + measurements
+55,H10B,roofline,调度上限 / 按真实输出页组 LPT 离线参照,B01-B04,single delta + proof + measurements
+56,H10C,roofline,调度上限 / 以读写段、尾块、同步为权重的 LPT,B01-B04,single delta + proof + measurements
+57,H10D,roofline,调度上限 / 小规模穷举最优负载校验三种调度,B01-B04,single delta + proof + measurements
+58,H11A,roofline,低成本调度 / 连续前缀配额和剩余页均摊,B01-B04,single delta + proof + measurements
+59,H11B,roofline,低成本调度 / 蛇形分配完整周期组,B01-B04,single delta + proof + measurements
+60,H11C,roofline,低成本调度 / 大小组配对后闭式算核号,B01-B04,single delta + proof + measurements
+61,H11D,roofline,低成本调度 / 短任务比较 4/8/16/32 KiB 开核阈值并压成有限规则,B01-B04,single delta + proof + measurements
+62,H12A,roofline,批量未对齐 / 每核仅承担完整可独占页的多个批次,B01-B04,single delta + proof + measurements
+63,H12B,roofline,批量未对齐 / 共享边界页由一个核拼接两侧,B01-B04,single delta + proof + measurements
+64,H12C,roofline,批量未对齐 / 一核一组相同模板并复用 LUT,B01-B04,single delta + proof + measurements
+65,H12D,roofline,批量未对齐 / 依实际批次与页数选择整批或页切分,B01-B04,single delta + proof + measurements
+66,H13A,roofline,宽特征路由 / run 64–126 B 在 32 KiB 边界分流,B01-B04,single delta + proof + measurements
+67,H13B,roofline,宽特征路由 / 按行补齐比例预判 Row 成本,B01-B04,single delta + proof + measurements
+68,H13C,roofline,宽特征路由 / 用最忙核的短段数选择 Flat 或多核,B01-B04,single delta + proof + measurements
+69,H13D,roofline,宽特征路由 / 用重读上限和首尾代价拒绝劣化的宽块,B01-B04,single delta + proof + measurements
+70,H14A,roofline,小核整数建表 / Key 5 首轴折叠与高轴进位分离,B01-B04,single delta + proof + measurements
+71,H14B,roofline,小核整数建表 / 固定种子展开前消除重复商,B01-B04,single delta + proof + measurements
+72,H14C,roofline,小核整数建表 / Key 8/13 尾行以合法步长一次矢量补齐,B01-B04,single delta + proof + measurements
+73,H14D,roofline,小核整数建表 / Key 9 预求进位修正量并缩短标量依赖链,B01-B04,single delta + proof + measurements
+74,H15A,roofline,小核首包 / Key 10 首读与整数种子生成重叠,B01-B04,single delta + proof + measurements
+75,H15B,roofline,小核首包 / Key 11 首批读与相对表生成重叠,B01-B04,single delta + proof + measurements
+76,H15C,roofline,小核首包 / 同构批次复用只读索引与掩码,B01-B04,single delta + proof + measurements
+77,H15D,roofline,小核首包 / 仅一次有效迭代时去除循环准备并保留收尾,B01-B04,single delta + proof + measurements
+78,H16A,roofline,热入口与冷分支 / 将低频溢出回退独立 noinline,B01-B04,single delta + proof + measurements
+79,H16B,roofline,热入口与冷分支 / 以已有 dtype 特化裁剪不可达分支,B01-B04,single delta + proof + measurements
+80,H16C,roofline,热入口与冷分支 / 用短路径守卫阻断无效初始化,B01-B04,single delta + proof + measurements
+81,H16D,roofline,热入口与冷分支 / 为高频小形状做不增加 ABI 的单次分发,B01-B04,single delta + proof + measurements
+82,R01A,explore,用固定模增量生成单核二维索引，跨界时只减一次模数。先处理 M 或 N 为 1 的情况。,B01-B04,prototype + counterexample + integration decision
+83,R01B,explore,将模序列拆为无回绕区间，按区间生成等差向量并一次修正区间起点。,B01-B04,prototype + counterexample + integration decision
+84,R01C,explore,对共同批次复用同一模置换，末端连续特征作为不可拆分的一组。,B01-B04,prototype + counterexample + integration decision
+85,R02A,explore,将合数维度逻辑拆成商轴与余数轴，仅当两侧线性地址不变时让余数轴适配向量宽度。,B01-B04,prototype + counterexample + integration decision
+86,R02B,explore,枚举两个轴的公共因数，构造规则小方块和独立外轴平面，复用一个局部转置。,B01-B04,prototype + counterexample + integration decision
+87,R02C,explore,离线动态规划搜索轴因数分配给核、UB、向量通道的方案，提炼常数时间选择规则。,B01-B04,prototype + counterexample + integration decision
+88,R03A,explore,对方形小矩阵仅交换对称位置，保留对角线，用单输入缓冲与小型中转区写回。,B01-B04,prototype + counterexample + integration decision
+89,R03B,explore,对非方形矩阵求置换环，用位图标记已处理位置，沿环轮换完整载荷。,B01-B04,prototype + counterexample + integration decision
+90,R03C,explore,对高维自逆置换配对等长小块，整块读出双方后交换到 UB 目标位置。,B01-B04,prototype + counterexample + integration decision
+91,R04A,explore,将行主序轴映射为位区间，按连续位段平移合并生成源坐标。,B01-B04,prototype + counterexample + integration decision
+92,R04B,explore,预计算低位与高位的两张短表，按位域不相交性合成局部字节偏移。,B01-B04,prototype + counterexample + integration decision
+93,R04C,explore,对仅交换两个等长位段的排列，按成对掩码交换索引位，避免逐轴生成商。,B01-B04,prototype + counterexample + integration decision
+94,R05A,explore,对输出坐标盒计算各轴一阶差分，按进位边界建立有证明的仿射区间。,B01-B04,prototype + counterexample + integration decision
+95,R05B,explore,对小张量建立“变换轴集合”为状态的离线动态规划，在跨步读、局部置换、跨步写之间选最小中间布局。,B01-B04,prototype + counterexample + integration decision
+96,R05C,explore,对可分离排列构造轴交换树，融合共享中间布局的相邻变换，仅在 UB 内物化必要节点。,B01-B04,prototype + counterexample + integration decision
+97,R06A,explore,对按固定间隔交错的两个通道组，用两条有界跨步读将奇偶组映入分开的 UB 区域。,B01-B04,prototype + counterexample + integration decision
+98,R06B,explore,对三路或五路交错按余数类分组，分别计算末组真实长度，再按输出顺序汇合。,B01-B04,prototype + counterexample + integration decision
+99,R06C,explore,若载荷与步距均满足整组条件，按最大公因数决定交错条数，让各组有效起点对齐。,B01-B04,prototype + counterexample + integration decision
+100,R07A,explore,在同一核内把近邻读区间覆盖为一个合法连续窗口，通过局部偏移取出有效位置。,B01-B04,prototype + counterexample + integration decision
+101,R07B,explore,对有重叠的相邻源窗口保留公共区，轮转 UB 槽位，只补读新增部分。,B01-B04,prototype + counterexample + integration decision
+102,R07C,explore,枚举窗口边界，离线求额外读字节与减少的 DMA 调用之间的帕累托前沿，实现有界选择器。,B01-B04,prototype + counterexample + integration decision
+103,R08A,explore,对二次幂行距尝试插入一个对齐块的行间空隙，重算所有合法步距。,B01-B04,prototype + counterexample + integration decision
+104,R08B,explore,给不同 UB 行分配循环移位的列块，反向修正读索引，保持整块 DMA 合法。,B01-B04,prototype + counterexample + integration decision
+105,R08C,explore,对二次幂块阵列试验以行号低位异或列块号的可逆布局，严格区分块号与字节地址。,B01-B04,prototype + counterexample + integration decision
+106,R09A,explore,用读写依赖图求最后消费者，尝试让已结束使用的建表临时空间承载后续输出。,B01-B04,prototype + counterexample + integration decision
+107,R09B,explore,在分块 RawFlat 中分别记录输入块被引用的最后阶段，只复用已确认无剩余读取的区域。,B01-B04,prototype + counterexample + integration decision
+108,R09C,explore,对 ByteGather 的独立阶段做对齐区间着色，比较静态分配与复用后能支持的最大合法输入。,B01-B04,prototype + counterexample + integration decision
+109,R10A,explore,在单核拥有的完整矩形内蛇形遍历，使相邻行末与下一行首的源块接近。,B01-B04,prototype + counterexample + integration decision
+110,R10B,explore,在既有输出所有权内按 Morton 次序访问完整方块，边缘采用有界独立枚举。,B01-B04,prototype + counterexample + integration decision
+111,R10C,explore,使用迭代式长边二分安排局部任务，限制显式栈深和附加状态。,B01-B04,prototype + counterexample + integration decision
+112,R11A,explore,离线估计每个输出页的完整行与尾行成本，用前缀权重等分连续页。,B01-B04,prototype + counterexample + integration decision
+113,R11B,explore,用二分搜索负载上界与贪心可行性检查求最小最大负载，作为离线对照。,B01-B04,prototype + counterexample + integration decision
+114,R11C,explore,利用行长与 512 的最小公倍数推导周期权重，设备侧按真实 y 偏移直接计算相邻核公共切点。,B01-B04,prototype + counterexample + integration decision
+115,R12A,explore,对小且有界的无符号商，用乘法与移位构造可证明正确的定点倒数，先证中间量不溢出。,B01-B04,prototype + counterexample + integration decision
+116,R12B,explore,对允许商差一的近似值，以余数进行一次整数校正，给出适用范围。,B01-B04,prototype + counterexample + integration decision
+117,R12C,explore,对同除数多次解码建立高位商与余数短表，低位只做有限校正。,B01-B04,prototype + counterexample + integration decision
+118,X01,interaction,两族分别选最优合法实现,H02 H03,00/01/10/11 evidence
+119,X02,interaction,两族分别选最优合法实现,H03 H04,00/01/10/11 evidence
+120,X03,interaction,两族分别选最优合法实现,H04 H05,00/01/10/11 evidence
+121,X04,interaction,两族分别选最优合法实现,H05 H06,00/01/10/11 evidence
+122,X05,interaction,两族分别选最优合法实现,H06 H07,00/01/10/11 evidence
+123,X06,interaction,两族分别选最优合法实现,H04 H08,00/01/10/11 evidence
+124,X07,interaction,两族分别选最优合法实现,H05 H09,00/01/10/11 evidence
+125,X08,interaction,两族分别选最优合法实现,H10 H11,00/01/10/11 evidence
+126,X09,interaction,两族分别选最优合法实现,H11 H12,00/01/10/11 evidence
+127,X10,interaction,两族分别选最优合法实现,H12 H13,00/01/10/11 evidence
+128,X11,interaction,两族分别选最优合法实现,H14 H15,00/01/10/11 evidence
+129,X12,interaction,两族分别选最优合法实现,H15 H16,00/01/10/11 evidence
+130,Q01,review,空闲核与尾波,shortlist,counterexample + audit
+131,Q02,review,异步写后读和事件失配,shortlist,counterexample + audit
+132,Q03,review,全 512 偏移与跨页,shortlist,counterexample + audit
+133,Q04,review,UB 生命周期与低容量,shortlist,counterexample + audit
+134,Q05,review,32 位溢出与极限 DMA,shortlist,counterexample + audit
+135,Q06,review,双语义与高维逆置换,shortlist,counterexample + audit
+136,Q07,review,冷启动与编译计划,shortlist,counterexample + audit
+137,Q08,review,独立复现与最终交接,shortlist,counterexample + audit

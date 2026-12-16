@@ -1,0 +1,10 @@
+{
+  "baseline": "b5f57cee92de1ddef7cd36645601a0e06f8adf2e61d921100884fd52058a1241",
+  "changed": [
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "op_kernel/confusion_transpose_d.h"
+  ],
+  "patch_sha256": "61db14e47b4b01569a5fe945ebe6cd342d27f8c244a114156ff88cbcb666916d",
+  "tag": "Direct32",
+  "tree_sha256": "b8fd60e7557e01af98aa2d9c259edeb7c14455298da46a1a145f9e8fcd921968"
+}

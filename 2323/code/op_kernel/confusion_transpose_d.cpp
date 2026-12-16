@@ -470,19 +470,26 @@ __aicore__ inline void ByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
     auto a = input.AllocTensor<uint8_t>();
     DataCopyPad(a, src, DataCopyExtParams{1, total, 0, 0, 0},
                 DataCopyPadExtParams<uint8_t>{false, 0, 0, 0});
-    input.EnQue(a); a = input.DeQue<uint8_t>();
-    auto wide = widened.Get<half>();
-    Cast(wide, a, RoundMode::CAST_NONE, total);
-    PipeBarrier<PIPE_V>();
+    input.EnQue(a);
+    // Build LUT while input MTE2 DMA is in flight; dequeue and widen right before Reorder.
     auto index = table.Get<int32_t>();
     if (p.kind == 2) {
-        for (uint32_t i = 0; i < p.seedWords; ++i) {
-            uint32_t linear = i / p.runBytes, offset = i % p.runBytes;
-            for (uint32_t d = p.rank; d && linear; --d) {
-                offset += (linear % p.extent[d - 1]) * p.srcStride[d - 1];
-                linear /= p.extent[d - 1];
+        if (p.seedWords == p.runBytes) {
+            for (uint32_t i = 0; i < p.seedWords; ++i) index.SetValue(i, static_cast<int32_t>(2 * i));
+        } else {
+            const uint32_t runs = p.seedWords / p.runBytes;
+            uint8_t coord[16]{};
+            uint32_t off = 0, at = 0;
+            for (uint32_t r = 0; r < runs; ++r) {
+                for (uint32_t l = 0; l < p.runBytes; ++l) index.SetValue(at++, static_cast<int32_t>(2 * (off + l)));
+                if (r + 1 < runs) {
+                    for (uint32_t d = p.rank; d-- > 0;) {
+                        if (++coord[d] < p.extent[d]) { off += p.srcStride[d]; break; }
+                        off -= (p.extent[d] - 1U) * p.srcStride[d];
+                        coord[d] = 0;
+                    }
+                }
             }
-            index.SetValue(i, static_cast<int32_t>(2 * offset));
         }
         const auto event = pipe.FetchEventID(HardEvent::S_V);
         SetFlag<HardEvent::S_V>(event); WaitFlag<HardEvent::S_V>(event);
@@ -499,13 +506,23 @@ __aicore__ inline void ByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
     } else {
         auto pos = position.Get<float>(), q = quotient.Get<float>();
         auto iq = integer.Get<int32_t>();
+        const bool foldFirst = p.axisCount > 0 && p.inverse[0] == 1.0f;
+        const int32_t step = foldFirst ? (2 + p.coefficient[0]) : 2;
+        const uint32_t startAxis = foldFirst ? 1U : 0U;
         for (uint32_t start = 0; start < total; start += scratchWords) {
             const uint32_t n = static_cast<uint32_t>(Minimum(scratchWords, total - start));
-            CreateVecIndex(index[start], static_cast<int32_t>(start), n);
-            CreateVecIndex(pos, static_cast<float>(static_cast<int32_t>(start)) + 0.5f, n);
-            PipeBarrier<PIPE_V>();
-            Muls(index[start], index[start], 2, n); PipeBarrier<PIPE_V>();
-            for (uint32_t d = 0; d < p.axisCount; ++d) {
+            if (start == 0) {
+                CreateVecIndex(index[0], static_cast<int32_t>(0), n);
+                CreateVecIndex(pos, 0.5f, n);
+                PipeBarrier<PIPE_V>();
+            } else {
+                Adds(pos, pos, static_cast<float>(static_cast<int32_t>(scratchWords)), n);
+                PipeBarrier<PIPE_V>();
+                Cast(index[start], pos, RoundMode::CAST_FLOOR, n);
+                PipeBarrier<PIPE_V>();
+            }
+            Muls(index[start], index[start], step, n); PipeBarrier<PIPE_V>();
+            for (uint32_t d = startAxis; d < p.axisCount; ++d) {
                 Muls(q, pos, p.inverse[d], n); PipeBarrier<PIPE_V>();
                 Cast(iq, q, RoundMode::CAST_FLOOR, n); PipeBarrier<PIPE_V>();
                 Muls(iq, iq, p.coefficient[d], n); PipeBarrier<PIPE_V>();
@@ -513,6 +530,10 @@ __aicore__ inline void ByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
             }
         }
     }
+    a = input.DeQue<uint8_t>();
+    auto wide = widened.Get<half>();
+    Cast(wide, a, RoundMode::CAST_NONE, total);
+    PipeBarrier<PIPE_V>();
     Reorder(gathered.Get<uint8_t>(), widened.Get<uint8_t>(), table.Get<uint32_t>(), 2, total * 2);
     PipeBarrier<PIPE_V>();
     auto b = output.AllocTensor<uint8_t>();
@@ -604,18 +625,64 @@ __aicore__ inline void RawSeedGeneral(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
     RawRead(in,x,total);
     if(p.seedWords==lanes){
         for(uint32_t i=0;i<p.seedWords;++i)index[i]=static_cast<int32_t>(i*word);
-    }else{
-    for(uint32_t i=0;i<p.seedWords;++i){
-        uint32_t linear=i/lanes,offset=i%lanes*word;
-        for(uint32_t d=p.rank;d&&linear;--d){offset+=(linear%p.extent[d-1])*p.srcStride[d-1];linear/=p.extent[d-1];}
-        index[i]=static_cast<int32_t>(offset);
-    }
+    } else {
+        // Walk each contiguous run once. Decode only the outer coordinates
+        // when a seed spans more than one row of the innermost axis.
+        const uint32_t last = p.rank - 1, width = p.extent[last];
+        const uint32_t runs = p.seedWords / lanes;
+        uint32_t at = 0;
+        for (uint32_t first = 0, row = 0; first < runs; first += width, ++row) {
+            uint32_t outer = row, off = 0;
+            for (uint32_t d = last; d && outer; --d) {
+                off += (outer % p.extent[d - 1]) * p.srcStride[d - 1];
+                outer /= p.extent[d - 1];
+            }
+            const uint32_t n = static_cast<uint32_t>(Minimum(width, runs - first));
+            for (uint32_t i = 0; i < n; ++i) {
+                for (uint32_t l = 0; l < lanes; ++l) index[at++] = static_cast<int32_t>(off + l * word);
+                off += p.srcStride[last];
+            }
+        }
     }
     RawScalarReady();uint32_t entries=p.seedWords;
     if(p.seedAxis<p.rank){const uint32_t n=p.extent[p.seedAxis]/p.seedGroup;RawRepeat(index,entries,n,p.seedGroup*p.srcStride[p.seedAxis]);entries*=n;}
     for(uint32_t d=p.seedAxis;d>0;--d){RawRepeat(index,entries,p.extent[d-1],p.srcStride[d-1]);entries*=p.extent[d-1];}
     wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
     RawReorderWord(out,in,index,word,total,total);RawWrite(y,out,1,total);
+}
+// Only for two-axis row plans. The host has bounded the scalar seed and
+// guaranteed that the dense buffers fit inside the original padded budget.
+__aicore__ inline void RawMergedRows(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
+{
+    if (GetBlockIdx()) return;
+    const uint32_t word = kPayloadBytes ? (kPayloadBytes >= 4 ? 4U : 2U) : p.wordBytes;
+    const uint32_t total = p.totalBytes, lanes = p.runBytes / word;
+    const uint32_t width = p.extent[1], group = p.seedGroup, unit = p.seedWords;
+    const uint32_t copies = p.extent[0] / group, delta = group * p.srcStride[0];
+    auto in = (__ubuf__ uint8_t*)uint64_t(256);
+    auto out = (__ubuf__ uint8_t*)uint64_t(256 + Align32(total));
+    auto index = (__ubuf__ int32_t*)uint64_t(256 + 2 * Align32(total));
+    RawRead(in, x, total);
+    uint32_t at = 0;
+    for (uint32_t j = 0; j < group; ++j) {
+        uint32_t off = j * p.srcStride[0];
+        for (uint32_t i = 0; i < width; ++i) {
+            for (uint32_t l = 0; l < lanes; ++l) index[at++] = static_cast<int32_t>(off + l * word);
+            off += p.srcStride[1];
+        }
+    }
+    RawScalarReady();
+    RawRepeat(index, unit, copies, delta);
+    const uint32_t tail = total / word - unit * copies;
+    if (tail) {
+        // Only valid offsets are produced. Each full group occupies whole UB lines.
+        AddsImpl<int32_t>(index + copies * unit, index, static_cast<int32_t>(copies * delta),
+                         static_cast<int32_t>(tail));
+        pipe_barrier(PIPE_V);
+    }
+    wait_flag(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    RawReorderWord(out, in, index, word, total, total);
+    RawWrite(y, out, 1, total);
 }
 __aicore__ inline void RawRows(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
 {
@@ -723,48 +790,32 @@ __aicore__ inline void RawIota(__ubuf__ T* dst,T first,T step,uint32_t n)
 }
 __aicore__ inline void RawFlat(GM_ADDR x,GM_ADDR y,const CTDFlat& p)
 {
+    if(GetBlockIdx())return;
     const uint32_t total=p.totalBytes,word=kPayloadBytes?(kPayloadBytes>=4?4U:2U):p.wordBytes,words=total/word,scratch=1024;
-    const uint32_t id=GetBlockIdx(), bias=reinterpret_cast<uint64_t>(y)&511U;
-    uint32_t begin=0, end=words;
-    if (p.seedWords && bias%word==0) {
-        // Each internal cut is aligned in physical GM. A spare tail core may be idle.
-        begin=id ? id*p.seedWords-bias/word : 0U;
-        if (begin>=words) return;
-        end=static_cast<uint32_t>(Minimum(words,(id+1U)*p.seedWords-bias/word));
-    } else if (id) {
-        // An unaligned word would straddle a cut. Let core 0 handle the entire output.
-        return;
-    }
     const uint32_t outAt=256+Align32(total),indexAt=outAt+Align32(p.tileWords*word),posAt=indexAt+Align32(p.tileWords*4);
     auto in=(__ubuf__ uint8_t*)uint64_t(256);auto out=(__ubuf__ uint8_t*)uint64_t(outAt);
-    auto index=(__ubuf__ int32_t*)uint64_t(indexAt);
-    RawRead(in,x,total);
-    auto pos=(__ubuf__ float*)uint64_t(posAt);
+    auto index=(__ubuf__ int32_t*)uint64_t(indexAt);auto pos=(__ubuf__ float*)uint64_t(posAt);
     auto q=(__ubuf__ float*)uint64_t(posAt+Align32(scratch*4));auto iq=(__ubuf__ int32_t*)uint64_t(posAt+2*Align32(scratch*4));
-    // When inverse[0]==1.0f (divisor==1), floor((i+0.5)*1)==i: fold d=0 directly into initial iota step.
-    const bool foldFirst=p.axisCount>0&&p.inverse[0]==1.0f;
-    const int32_t step=foldFirst?(static_cast<int32_t>(word)+p.coefficient[0]):static_cast<int32_t>(word);
-    const uint32_t startAxis=foldFirst?1U:0U;
-    for(uint32_t first=begin;first<end;first+=p.tileWords){
-        const uint32_t active=static_cast<uint32_t>(Minimum(p.tileWords,end-first));
+    RawRead(in,x,total);wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
+    for(uint32_t first=0;first<words;first+=p.tileWords){
+        const uint32_t active=static_cast<uint32_t>(Minimum(p.tileWords,words-first));
         for(uint32_t start=0;start<active;start+=scratch){
             if(start){set_flag(PIPE_V,PIPE_S,EVENT_ID0);wait_flag(PIPE_V,PIPE_S,EVENT_ID0);}
             const uint32_t n=static_cast<uint32_t>(Minimum(scratch,active-start));
-            for(uint32_t i=0;i<8;++i){index[start+i]=static_cast<int32_t>(uint32_t(first+start+i)*static_cast<uint32_t>(step));pos[i]=static_cast<float>(static_cast<int32_t>(first+start+i))+0.5f;}
+            for(uint32_t i=0;i<8;++i){index[start+i]=static_cast<int32_t>((first+start+i)*word);pos[i]=static_cast<float>(static_cast<int32_t>(first+start+i))+0.5f;}
             RawScalarReady();
             for(uint32_t at=8;at<n;at*=2){
                 const int32_t more=static_cast<int32_t>(Minimum(at,n-at));
-                AddsImpl<int32_t>(index+start+at,index+start,static_cast<int32_t>(at)*step,more);
+                AddsImpl<int32_t>(index+start+at,index+start,static_cast<int32_t>(at*word),more);
                 AddsImpl<float>(pos+at,pos,static_cast<float>(static_cast<int32_t>(at)),more);pipe_barrier(PIPE_V);
             }
-            for(uint32_t d=startAxis;d<p.axisCount;++d){
+            for(uint32_t d=0;d<p.axisCount;++d){
                 MulsImpl<float>(q,pos,p.inverse[d],static_cast<int32_t>(n));pipe_barrier(PIPE_V);
                 CastImpl<int32_t,float>(iq,q,RoundMode::CAST_FLOOR,n);pipe_barrier(PIPE_V);
                 MulsImpl<int32_t>(iq,iq,p.coefficient[d],static_cast<int32_t>(n));pipe_barrier(PIPE_V);
                 AddImpl<int32_t>(index+start,index+start,iq,static_cast<int32_t>(n));pipe_barrier(PIPE_V);
             }
         }
-        if(first==begin)wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
         RawReorderWord(out,in,index,word,active*word,total);RawWrite(y+first*word,out,1,active*word);
         // RawWrite waits MTE3->S, after its V->MTE3 dependency: no live LUT reads remain.
     }
@@ -841,6 +892,7 @@ __global__ __aicore__ void confusion_transpose_d(GM_ADDR x, GM_ADDR y, GM_ADDR w
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 10", CTDFlat);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 11", CTDSmall);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 12", CTDSmall);
+    REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 13", CTDFlat);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 7", CTDCompact);
     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 6", CTDGrid);
     if constexpr (schMode == CTD_SMALL) {
@@ -872,6 +924,13 @@ __global__ __aicore__ void confusion_transpose_d(GM_ADDR x, GM_ADDR y, GM_ADDR w
         BatchGather(x, y, data);
 #else
         RawBatch<schMode == CTD_BATCH_LARGE>(x, y, data);
+#endif
+    } else if constexpr (schMode == CTD_MERGED_ROWS) {
+        GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling);
+#if defined(CTD_SOFT_MOCK) || (defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1)
+        FlatRowGather(x, y, data);
+#else
+        RawMergedRows(x, y, data);
 #endif
     } else if constexpr (schMode == CTD_ROW) {
         GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling);

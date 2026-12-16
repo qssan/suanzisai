@@ -1,0 +1,10 @@
+{
+  "baseline": "b5f57cee92de1ddef7cd36645601a0e06f8adf2e61d921100884fd52058a1241",
+  "changed": [
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "op_kernel/confusion_transpose_d.h"
+  ],
+  "patch_sha256": "8fdd087af98aa729331886c1dce134ede86bf2ff5c256c24854db824c71989c9",
+  "tag": "EvalBand",
+  "tree_sha256": "2d58ec66a894ab3439e3c4ab4f9699ddf00457313da9da33665a8e747beef818"
+}

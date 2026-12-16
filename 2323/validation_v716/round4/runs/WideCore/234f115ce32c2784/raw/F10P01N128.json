@@ -1,0 +1,23 @@
+{
+  "attempted": 128,
+  "completed": 128,
+  "executed": 43,
+  "exit": 0,
+  "family": 10,
+  "group": "dense_tails",
+  "input_sha256": "b9064804ab8af52399b81f86e31ef382ab50bedff65e79cf9a1bb196b62b729c",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "raw",
+  "ok": true,
+  "output_sha256": "4024de551fc0d8a2af876617bcaae832768a32689242847304f556b72c634389",
+  "platform": {
+    "cores": 40,
+    "ub": 196608,
+    "x": 0,
+    "y": 32
+  },
+  "profile": 1,
+  "skipped": 85,
+  "source": "234f115ce32c27842db313aa3e0fb88e5bb6e722b0118e7052eb50e2c6f6adb0",
+  "tag": "WideCore"
+}

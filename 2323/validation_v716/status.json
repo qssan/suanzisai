@@ -1,0 +1,119 @@
+{
+  "as_of": "2026-12-14",
+  "selected_for_validation": "span",
+  "main_tree": "v7.16",
+  "official_package": true,
+  "fingerprint": "93fee973f53bc3d50512ffe6f7e27908a6be47c97093a6edf7b85da3e35d1eba",
+  "changed_vs_v714": [
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "op_kernel/confusion_transpose_d.cpp",
+    "op_kernel/confusion_transpose_d_tiling_key.h",
+    "tests/ut/op_kernel/test_confusion_transpose_d.cpp"
+  ],
+  "files": {
+    "build.sh": "8b063ed52a4e8ee7862c8301e8733134a2d45c05b26cac5f8b097e1691f538f2",
+    "CMakeLists.txt": "664bd756fdb04df9e4410ebafd996b402790969d5904b8acbe91eae809d90a56",
+    "README.md": "7f9bf3a841a3988ffb551f5ad168d00abc24e8f043be996c856d06c9d508e1a4",
+    "examples/CMakeLists.txt": "9aa470a61d26c0b138dbe980a20e3c1335438505f66fa86dd9969e129127c84d",
+    "examples/run.sh": "e97b3128fa1652adbf640b8554af83390a6c6e13ce9316c119aba9896ab9a0c3",
+    "examples/sample_support.h": "1e3ce5d7a19afd69e4d9c75df7802e9be63db9ec61d9840ed7bda7e6a426d5f7",
+    "examples/test_aclnn_confusion_transpose_d.cpp": "5df9d627a890514c2b357269d512297ac9b131676c50235dc56ada723785ecad",
+    "op_host/CMakeLists.txt": "1de444d1f669aabeb63b73b636b64a1532d74d7e056956150ba1465073aed96b",
+    "op_host/confusion_transpose_d_def.cpp": "d85c3ef446c9d173a11880bb3fb9319f120efbe44ba2f5334833201715ed5a25",
+    "op_host/confusion_transpose_d_infershape.cpp": "214d02dc8e4957aa1a9e3d132c061da2bb32b5ed02625970d133ae9e413c8b88",
+    "op_host/confusion_transpose_d_tiling.cpp": "ef0946f15eaf126d137aa88251f17e21d52711dc9c09a9b46a4a7a4b1debdae6",
+    "op_kernel/CMakeLists.txt": "803fb189cb5bb83c1003e43e7df99db42fc838fa53ea8f0fce9dc6ccd3561d6b",
+    "op_kernel/confusion_transpose_d.cpp": "02e8beca2ed590b8b1b36a20894c9f99286e38cf478357f9b68d386c829e040a",
+    "op_kernel/confusion_transpose_d.h": "a71e6de92db915ef96fb461c68cb52575e4e05e01d6dd061cac57f5f9225ef47",
+    "op_kernel/confusion_transpose_d_tiling_data.h": "7f037fa962d259ea5a851ad741477ba0cd7a98cf7d283130540b708da74e9b55",
+    "op_kernel/confusion_transpose_d_tiling_key.h": "b0004acc245ea2af416fd76dddad67a81aebe938a6e2df11f36ee605fd45e7b8",
+    "samples/case.json": "dda404bd27c244c4cf0e5728e281b6c82e84e884f8982ea1d0ef8163374bf43a",
+    "samples/reference.py": "52be19982ba9528c80a3b35d78cd09ba2bb44380754c90c199cdb83693225e9d",
+    "samples/sample.py": "2a1a90bfd9d6060a05f619ad70696fc34f4327a1731cf1206175bf2374d668d5",
+    "tests/ut/CMakeLists.txt": "8d5c1ef5b39bb2c5f8cab518e56908d8bb23f3dd722301efe38c1366c69f7b95",
+    "tests/ut/run.sh": "b2fe6a70795cc442f94c57e08cb4768e96254e77d4861dbae7f477a6b6b7434b",
+    "tests/ut/cmake/BuildGoogleTest.cmake": "51270daff5b349ce5f21f73e18d0b561f179541864158cafdef440ac7f81de93",
+    "tests/ut/common/any_value.h": "a87712f3994f12cfd0c145c72dfdd117e7a9e732fd2babc8363be3daa803bd61",
+    "tests/ut/common/infershape_case_executor.cpp": "ac45cda21b36cfec973f8b9faf17609c40ec0b1bb3505c5fa5b66a9f06239540",
+    "tests/ut/common/infershape_case_executor.h": "3b0c20d4447a08ae134b1bb473272d035b6cc91002200f0cef2ac146a1df4c5b",
+    "tests/ut/common/infershape_context_faker.cpp": "5362aca7c89c708d8afbbdf32bc58e8a97ff96257d2fd60b669b410e765367c0",
+    "tests/ut/common/infershape_context_faker.h": "4154d87c522c3154753f31ad049719811103585871134b490ffde9fd69514ba9",
+    "tests/ut/common/tiling_case_executor.cpp": "33e8ca85f0a52bf90382404e10085d4c25e33c6b8e7c755240e39ff6228d7943",
+    "tests/ut/common/tiling_case_executor.h": "d644edcb016b2159d9dc4669bf93566068e89ab47594db26fba0a736cef80d78",
+    "tests/ut/common/tiling_context_faker.cpp": "966c05f053d931b983ed5f146d4d9a71fe68c143098ce9ac48c079020e774b66",
+    "tests/ut/common/tiling_context_faker.h": "d881ebd71f0a4c3062efd425ba213cb6a875e8494860e77d76ce1fdd19846bc0",
+    "tests/ut/op_host/CMakeLists.txt": "40677d06bb4556f4a86c140be3b3e434cb87fd1ca96c2559c302fd6f2095731e",
+    "tests/ut/op_host/test_confusion_transpose_d_tiling.cpp": "91f51c444f229fbc1b7fe7ed0ccd3c9db86e340a364da77c840bf9b4a5e7d00c",
+    "tests/ut/op_host/test_op_host_main.cpp": "19519207c63624429eea8ca9d854e4b6804c16f8df6f1b143403e11f7ee7c12e",
+    "tests/ut/op_kernel/CMakeLists.txt": "656c07f8e66ec7038c200434e31981cf32c8528502ae7ead1f33449ef63196f4",
+    "tests/ut/op_kernel/confusion_transpose_d_tiling.h": "63c859c1e647baa6e4c61e0e66bad86c3ead2296836c2b5e3a8367ad20ce42b6",
+    "tests/ut/op_kernel/test_confusion_transpose_d.cpp": "331a7bdd474f46fc7505084d8742e2b6b22e28dfa8ee904a1e99581e5fe48610",
+    "tests/ut/op_kernel/confusion_transpose_d_data/README.md": "ffd9bb0b039727b52ed5ea3df627fb669ccd53b6752297d93bc8de786f76a934"
+  },
+  "local_byte_exact_executions": 73783,
+  "local_breakdown": {
+    "high_level": 30527,
+    "raw": 2614,
+    "direct": 930,
+    "extra": 9145,
+    "typed_replay": 3240,
+    "short": 27327
+  },
+  "local_tiling_only": 3053,
+  "v714_rawflat_source_equal": true,
+  "pending": [],
+  "remote": "/workspace/ctd_v716_hw",
+  "package": {
+    "name": "ConfusionTransposeD_2323_v7.16.zip",
+    "size": 60971,
+    "sha256": "b5f57cee92de1ddef7cd36645601a0e06f8adf2e61d921100884fd52058a1241",
+    "files": 38,
+    "crc": "pass",
+    "line_endings": "LF",
+    "terminal_lf": true,
+    "source": "93fee973f53bc3d50512ffe6f7e27908a6be47c97093a6edf7b85da3e35d1eba",
+    "judge": {
+      "status": "Pass",
+      "score": 52.34,
+      "rank": 300,
+      "timestamp": "2026/12/14 17:55:56",
+      "tests_us": [
+        4.95,
+        3.94,
+        6.13,
+        4.39,
+        4.18
+      ],
+      "tbest_us": [
+        3.54,
+        3.28,
+        3.3,
+        3.32,
+        3.24
+      ],
+      "attribution": "User identified V7.16 on the CANNJudge ranking screenshot. 50 scoring points. No submission ID or archive hash displayed."
+    },
+    "judge_status": "Pass"
+  },
+  "native": {
+    "Ascend910B3": {
+      "executions": 4449,
+      "geomean_vs_v714": {
+        "500": 1.0441600380013962,
+        "hold": 1.0159802018451962,
+        "focus_first40": 1.3588903742547014,
+        "focus_last50": 1.403622971321093,
+        "small500": 1.0515265097274058
+      },
+      "report": "b3span-hardware.json",
+      "evidence_sha256": "df2a02ba18f4b3ed7f820d99898e58f90bf61eaa05d041e65edb71e301cffb50"
+    }
+  },
+  "simulator_B3": 10,
+  "earlier_lean_ablations": [
+    "lean-hardware.json",
+    "board3-hardware.json",
+    "recheck3-hardware.json"
+  ],
+  "state": "judge_pass_reported"
+}

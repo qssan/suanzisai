@@ -1,0 +1,54 @@
+{
+ "attn_core": [
+  "float32",
+  "7c1feb6b686465e4ee5befffd2fd0745075c9a73626f690eb127a18553f56790"
+ ],
+ "attn_fast": [
+  "float32",
+  "7c1feb6b686465e4ee5befffd2fd0745075c9a73626f690eb127a18553f56790"
+ ],
+ "base": [
+  "uint8",
+  "c0431236bd8f89645aa9d6dce3949c3322ffcb1bcf705fd1181e03e1804ad76d"
+ ],
+ "c21": [
+  "uint8",
+  "3119a37cd4a99554246fd17e12c631fc159e66da919ca8159d20bd62c8b29eab"
+ ],
+ "core": [
+  "uint8",
+  "51eff9a6214ee2f6b7d79077d05bd8c96afcac168cac8d2163a09f799a3c7798"
+ ],
+ "fast": [
+  "uint8",
+  "51eff9a6214ee2f6b7d79077d05bd8c96afcac168cac8d2163a09f799a3c7798"
+ ],
+ "i64_c21": [
+  "int64",
+  "366c34f4d090e4d9406dba7faccd3a1b29acfe55d9cebfe78733d91b86d0bf18"
+ ],
+ "i64_core": [
+  "int64",
+  "ecc896e661b15747fe274adf422b187bf9930aacf05284944f61abf215e13c34"
+ ],
+ "i64_t20": [
+  "int64",
+  "4636cf0b15d2f1dfd93231b48dc6047d1f7665441b02766e3dbc3b5a210b1c57"
+ ],
+ "i64_wide": [
+  "int64",
+  "c251b718b6647b542fa8084fda16c311d2d5ca3e6dc06faf96d734baa2abc686"
+ ],
+ "t20": [
+  "uint8",
+  "52cb2bac36115ebf6351d1cfc2cc5189ec5d40134c37994d7e01224779d6e4f5"
+ ],
+ "top": [
+  "uint8",
+  "fa460e0e29b0626f792a9d7d4ddbafe8e3f65982eac27c9de2e373ad8f67145b"
+ ],
+ "wide": [
+  "uint8",
+  "633357cc6a2eee4908d842d574433fefc859facac81e67e3e4ea25dbf76ba2f1"
+ ]
+}

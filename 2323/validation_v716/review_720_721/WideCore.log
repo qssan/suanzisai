@@ -1,0 +1,20 @@
+WideCore 234f115ce32c27842db313aa3e0fb88e5bb6e722b0118e7052eb50e2c6f6adb0 2 changed
+replay ok
+500 executed, 28 route differences
+direct ok
+short ok
+regression ok
+extended ok
+stratified ok
+dtype0 ok
+dtype1 ok
+dtype27 ok
+dtype2 ok
+dtype4 ok
+dtype6 ok
+dtype7 ok
+dtype3 ok
+dtype8 ok
+dtype9 ok
+dtype10 ok
+cases\WideCore\results\234f115ce32c\all_c40_ub196608_xNone_yNone

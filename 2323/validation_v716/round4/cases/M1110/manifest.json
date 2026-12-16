@@ -1,0 +1,10 @@
+{
+  "baseline": "b5f57cee92de1ddef7cd36645601a0e06f8adf2e61d921100884fd52058a1241",
+  "changed": [
+    "op_host/confusion_transpose_d_tiling.cpp",
+    "op_kernel/confusion_transpose_d.h"
+  ],
+  "patch_sha256": "b5c41a073acdc92bf4a0e29dd489be06c8d911af701c3fa9860915f89791646c",
+  "tag": "M1110",
+  "tree_sha256": "2ec283ffc6b64fb5a84242f5444ef7a64430152f1fe4cfdc63d2f6bc727b86a3"
+}

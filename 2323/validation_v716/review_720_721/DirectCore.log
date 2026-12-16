@@ -1,0 +1,20 @@
+DirectCore 2b996bec95996568fac0bc7ad968b479166acb81a3f08c5991512c880095123c 2 changed
+replay ok
+500 executed, 28 route differences
+direct ok
+short ok
+regression ok
+extended ok
+stratified ok
+dtype0 ok
+dtype1 ok
+dtype27 ok
+dtype2 ok
+dtype4 ok
+dtype6 ok
+dtype7 ok
+dtype3 ok
+dtype8 ok
+dtype9 ok
+dtype10 ok
+cases\DirectCore\results\2b996bec9599\all_c40_ub196608_xNone_yNone

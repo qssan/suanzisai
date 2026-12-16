@@ -1,0 +1,79 @@
+--- baseline_v714/code/op_kernel/confusion_transpose_d.cpp	2026-12-12 07:06:14.312120984 +0000
++++ candidates/cand_03_key10_byte_gather/op_kernel/confusion_transpose_d.cpp	2026-12-12 07:09:05.238121395 +0000
+@@ -470,19 +470,26 @@
+     auto a = input.AllocTensor<uint8_t>();
+     DataCopyPad(a, src, DataCopyExtParams{1, total, 0, 0, 0},
+                 DataCopyPadExtParams<uint8_t>{false, 0, 0, 0});
+-    input.EnQue(a); a = input.DeQue<uint8_t>();
+-    auto wide = widened.Get<half>();
+-    Cast(wide, a, RoundMode::CAST_NONE, total);
+-    PipeBarrier<PIPE_V>();
++    input.EnQue(a);
++    // Build LUT while input MTE2 DMA is in flight; dequeue and widen right before Reorder.
+     auto index = table.Get<int32_t>();
+     if (p.kind == 2) {
+-        for (uint32_t i = 0; i < p.seedWords; ++i) {
+-            uint32_t linear = i / p.runBytes, offset = i % p.runBytes;
+-            for (uint32_t d = p.rank; d && linear; --d) {
+-                offset += (linear % p.extent[d - 1]) * p.srcStride[d - 1];
+-                linear /= p.extent[d - 1];
++        if (p.seedWords == p.runBytes) {
++            for (uint32_t i = 0; i < p.seedWords; ++i) index.SetValue(i, static_cast<int32_t>(2 * i));
++        } else {
++            const uint32_t runs = p.seedWords / p.runBytes;
++            uint8_t coord[16]{};
++            uint32_t off = 0, at = 0;
++            for (uint32_t r = 0; r < runs; ++r) {
++                for (uint32_t l = 0; l < p.runBytes; ++l) index.SetValue(at++, static_cast<int32_t>(2 * (off + l)));
++                if (r + 1 < runs) {
++                    for (uint32_t d = p.rank; d-- > 0;) {
++                        if (++coord[d] < p.extent[d]) { off += p.srcStride[d]; break; }
++                        off -= (p.extent[d] - 1U) * p.srcStride[d];
++                        coord[d] = 0;
++                    }
++                }
+             }
+-            index.SetValue(i, static_cast<int32_t>(2 * offset));
+         }
+         const auto event = pipe.FetchEventID(HardEvent::S_V);
+         SetFlag<HardEvent::S_V>(event); WaitFlag<HardEvent::S_V>(event);
+@@ -499,13 +506,23 @@
+     } else {
+         auto pos = position.Get<float>(), q = quotient.Get<float>();
+         auto iq = integer.Get<int32_t>();
++        const bool foldFirst = p.axisCount > 0 && p.inverse[0] == 1.0f;
++        const int32_t step = foldFirst ? (2 + p.coefficient[0]) : 2;
++        const uint32_t startAxis = foldFirst ? 1U : 0U;
+         for (uint32_t start = 0; start < total; start += scratchWords) {
+             const uint32_t n = static_cast<uint32_t>(Minimum(scratchWords, total - start));
+-            CreateVecIndex(index[start], static_cast<int32_t>(start), n);
+-            CreateVecIndex(pos, static_cast<float>(static_cast<int32_t>(start)) + 0.5f, n);
+-            PipeBarrier<PIPE_V>();
+-            Muls(index[start], index[start], 2, n); PipeBarrier<PIPE_V>();
+-            for (uint32_t d = 0; d < p.axisCount; ++d) {
++            if (start == 0) {
++                CreateVecIndex(index[0], static_cast<int32_t>(0), n);
++                CreateVecIndex(pos, 0.5f, n);
++                PipeBarrier<PIPE_V>();
++            } else {
++                Adds(pos, pos, static_cast<float>(static_cast<int32_t>(scratchWords)), n);
++                PipeBarrier<PIPE_V>();
++                Cast(index[start], pos, RoundMode::CAST_FLOOR, n);
++                PipeBarrier<PIPE_V>();
++            }
++            Muls(index[start], index[start], step, n); PipeBarrier<PIPE_V>();
++            for (uint32_t d = startAxis; d < p.axisCount; ++d) {
+                 Muls(q, pos, p.inverse[d], n); PipeBarrier<PIPE_V>();
+                 Cast(iq, q, RoundMode::CAST_FLOOR, n); PipeBarrier<PIPE_V>();
+                 Muls(iq, iq, p.coefficient[d], n); PipeBarrier<PIPE_V>();
+@@ -513,6 +530,10 @@
+             }
+         }
+     }
++    a = input.DeQue<uint8_t>();
++    auto wide = widened.Get<half>();
++    Cast(wide, a, RoundMode::CAST_NONE, total);
++    PipeBarrier<PIPE_V>();
+     Reorder(gathered.Get<uint8_t>(), widened.Get<uint8_t>(), table.Get<uint32_t>(), 2, total * 2);
+     PipeBarrier<PIPE_V>();
+     auto b = output.AllocTensor<uint8_t>();

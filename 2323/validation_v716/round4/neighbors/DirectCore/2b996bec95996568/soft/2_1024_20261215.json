@@ -1,0 +1,14 @@
+{
+  "executed": 6144,
+  "exit": 0,
+  "family": 2,
+  "input": "1f79b6281f721da28a7a372cef6625d6afefe6197b9715e5750739ec0fab439f",
+  "mode": "soft",
+  "n": 1024,
+  "ok": true,
+  "output": "ec39bc0b0e69a6a1fe67ee1e52a51ae7e385b38fa0d603f4b92653bd56ef9001",
+  "rows": 6144,
+  "seed": 20261215,
+  "skipped": 0,
+  "source": "2b996bec95996568fac0bc7ad968b479166acb81a3f08c5991512c880095123c"
+}

@@ -1,0 +1,34 @@
+{
+  "version": 721,
+  "zip_sha": "5d869e7d729bc208f19ed54906bcfcdb93d104bd651c1e91c242af05aa7673eb",
+  "nfiles": 6910,
+  "indexed": 6909,
+  "bad": [],
+  "missing": [
+    "INDEX_SHA256.txt"
+  ],
+  "patch_mismatch": [
+    "cases/V21_A2_RECT_COST16K/manifest.json",
+    "cases/V21_A3_GRID_W256/manifest.json",
+    "cases/V21_A4_S06A_ONLY/manifest.json",
+    "cases/V21_A5_S05B_GUARD/manifest.json",
+    "cases/V21_M1100_COST32K/manifest.json"
+  ],
+  "tasks": 20,
+  "progress_equal": true,
+  "report_equal": true,
+  "manifests": 10,
+  "unique": 10,
+  "full": {
+    "M1110_T02a": "57c6026c28c98b0e5e9a6b89f465f9f25e0e156bb846badc7a576ca95bebbb04",
+    "V21_A1_RECT_COST32K": "e1afb613ea026d8b3493bbcda541ac10b6d879761f878a31c920ac8c7f174a76",
+    "V21_A2_RECT_COST16K": "28e27f8b88eb113a124c3312cd61761f832d950403edeb5be70e5d515042d9de",
+    "V21_A3_GRID_W256": "2d34ff17737e45a43951dd59b830591afce3401dc70ed717b596d8c42e7cfc31",
+    "V21_A4_S06A_ONLY": "dab466d453e228a18e9f2e8e69018d17e6bb9978b627b9e740fbdf9ca83da1f5",
+    "V21_A5_S05B_GUARD": "0216b47a9e1b1b47b0385980af3a8d7eb80a080e0f216da4fbbb453c896839e5",
+    "V21_CHAMP16K": "40f99e6faee2fcba4ce3cf578812ce59a890679ecc5c133831bcc7b26ffd1ac1",
+    "V21_CHAMP32K": "839e5574f633f4c883dc8fab4c1d6204bb5ea5762f22caae3087abb8a7ab3c12",
+    "V21_M1100_COST32K": "ec102e3606c0fc39f4480a705c717cec86e89b48efbbf3affc0654d0179a48f0",
+    "base": "93fee973f53bc3d50512ffe6f7e27908a6be47c97093a6edf7b85da3e35d1eba"
+  }
+}

@@ -1,0 +1,24 @@
+--- a/code/op_host/confusion_transpose_d_tiling.cpp
++++ b/code/op_host/confusion_transpose_d_tiling.cpp
+@@ -103,12 +103,16 @@
+     if (plan.axisCount >= 2 && plan.runBytes <= 64 && used > kGrain) {
+         grain = kGrain / 2;
+         const uint32_t last = plan.axisCount - 1;
+-        if (plan.srcStride[last - 1] == plan.runBytes && extentLast >= 32 &&
++        if (plan.srcStride[last - 1] == plan.runBytes && extentLast >= 16 &&
+             (plan.runBytes == 1 || plan.runBytes == 2 || plan.runBytes == 4 || plan.runBytes == 8)) {
+-            grain = std::max(grain, std::min<uint64_t>(extentLast, kGrain / 32) * 32);
+-        }
+-    }
+-    if (plan.runBytes >= 32 && plan.runBytes <= 512 && 512 % plan.runBytes == 0 && used >= 32768) grain = 2048;
++            const uint64_t rowBytes = extentLast * plan.runBytes;
++            const uint64_t minRectGrain = std::max<uint64_t>(2048ULL, 4ULL * rowBytes);
++            grain = std::min<uint64_t>(kGrain / 2, minRectGrain);
++        }
++    }
++    if (plan.runBytes >= 32 && plan.runBytes % 32 == 0 && used >= 32768) {
++        grain = std::min<uint64_t>(grain, std::max<uint64_t>(2048ULL, std::min<uint64_t>(plan.runBytes, 8192ULL)));
++    }
+     plan.blockCount = static_cast<uint32_t>(std::min<uint64_t>(cores, 1 + (used - 1) / grain));
+     if (paddedRun && plan.srcStride[plan.axisCount - 1] - plan.runBytes <= UINT32_MAX) {
+         plan.batchRuns = static_cast<uint32_t>(std::max<uint64_t>(1,

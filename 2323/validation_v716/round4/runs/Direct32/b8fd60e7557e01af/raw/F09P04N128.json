@@ -1,0 +1,23 @@
+{
+  "attempted": 128,
+  "completed": 128,
+  "executed": 3,
+  "exit": 0,
+  "family": 9,
+  "group": "wide_grid",
+  "input_sha256": "0c1da38a705ccc2b4a72af0d816ee7822e20f17677f6d575394dab411108e0c7",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "raw",
+  "ok": true,
+  "output_sha256": "048e3567fb6699fbc522ff1f79ef7d0fc8115da69565b10a5c20d6ba76e6611b",
+  "platform": {
+    "cores": 48,
+    "ub": 32768,
+    "x": 511,
+    "y": 0
+  },
+  "profile": 4,
+  "skipped": 125,
+  "source": "b8fd60e7557e01af98aa2d9c259edeb7c14455298da46a1a145f9e8fcd921968",
+  "tag": "Direct32"
+}

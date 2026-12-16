@@ -1,0 +1,23 @@
+{
+  "attempted": 128,
+  "completed": 128,
+  "executed": 44,
+  "exit": 0,
+  "family": 10,
+  "group": "dense_tails",
+  "input_sha256": "2a2c4a686b40cbf3996f575246fcba4b5f5f5ea935083ae71b5febe501f93cfd",
+  "kit": "642bc12aabe32115009adf38caf9fb5f51ce5d8d316d1033b47fe6a0e64b384b",
+  "mode": "raw",
+  "ok": true,
+  "output_sha256": "743765f321aa614f6fc68ceb6e5ac0b9dfaee86abdac1c2b1eb2a73ab8b6b759",
+  "platform": {
+    "cores": 48,
+    "ub": 196608,
+    "x": -1,
+    "y": -1
+  },
+  "profile": 9,
+  "skipped": 84,
+  "source": "2b996bec95996568fac0bc7ad968b479166acb81a3f08c5991512c880095123c",
+  "tag": "DirectCore"
+}

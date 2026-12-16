@@ -1,0 +1,272 @@
+--- a/op_host/confusion_transpose_d_tiling.cpp
++++ b/op_host/confusion_transpose_d_tiling.cpp
+@@ -211,8 +211,13 @@
+ {
+     if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 128 || p.totalBytes > 131072 ||
+         p.runBytes < 2 || p.runBytes % 2 || p.runBytes % 32 == 0) return false;
+-    if (small && SmallGatherHeight(*small, static_cast<uint32_t>(p.extent[p.axisCount - 1]),
+-                                   static_cast<uint32_t>(p.extent[p.axisCount - 2]), wordHint)) return false;
++    const bool smallGather = small && SmallGatherHeight(*small,
++        static_cast<uint32_t>(p.extent[p.axisCount - 1]),
++        static_cast<uint32_t>(p.extent[p.axisCount - 2]), wordHint);
++    // Hundreds of sub-block rows otherwise require hundreds of short writes.
++    // Preserve the small kernel when it already has an unpadded height.
++    if (smallGather && (p.axisCount != 2 || p.extent[0] < 256 ||
++                        p.extent[1] % 8 == 0 || p.extent[1] * p.runBytes >= 32)) return false;
+     // Preserve the established matrix/feature paths where A/B found them faster.
+     const uint32_t last = p.axisCount - 1;
+     if (p.runBytes >= 128) return false;
+@@ -243,7 +248,7 @@
+         seed *= group;
+     }
+     const uint64_t input = (p.totalBytes + 31) / 32 * 32;
+-    if (seed % 8 == 0 && seed <= 64 && 2 * input + ((words * 4 + 31) / 32 * 32) <=
++    if (!smallGather && seed % 8 == 0 && seed <= 64 && 2 * input + ((words * 4 + 31) / 32 * 32) <=
+         (p.runBytes >= 64 ? newBudget : available)) {
+         f.kind = 2; f.seedWords = static_cast<uint32_t>(seed); f.seedAxis = axis;
+         f.seedGroup = group; f.tileWords = static_cast<uint32_t>(words); return true;
+@@ -255,14 +260,14 @@
+     const uint64_t validRow = row / word, rowGroups = validRow / rowSeed;
+     const uint64_t scalarEntries = (rowGroups > 1 ? rowSeed + validRow % rowSeed : validRow) +
+                                   ((row + 31) / 32 * 32 - row) / word;
+-    const bool cheapRow = row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
++    const bool cheapRow = smallGather || row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
+     const uint64_t rowBudget = p.runBytes < 64 && words > 1024 && row >= 32 ? available : newBudget;
+     if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= 192) &&
+         input + out + out / word * 4 <= rowBudget && p.totalBytes / row <= 4095) {
+         f.kind = 1; f.tileWords = static_cast<uint32_t>(out / word); return true;
+     }
+     // Wider feature runs may use cheap integer LUTs, never vector quotient Gather.
+-    if (p.runBytes >= 64) return false;
++    if (smallGather || p.runBytes >= 64) return false;
+     const uint64_t chunk = 1024;
+     const uint64_t scratch = 3 * ((chunk * 4 + 31) / 32 * 32);
+     if (available <= input + scratch + 2 * kAlign) return false;
+@@ -490,8 +495,23 @@
+         context->SetTilingKey(plan.totalBytes>81920?GET_TPL_TILING_KEY(CTD_BATCH_LARGE):GET_TPL_TILING_KEY(CTD_BATCH));
+     } else if (FlatPlan(plan, ub, useSmall ? &small : nullptr, flat, wordHint)) {
+         context->SetBlockDim(1);
++        // A full group forms a 32-byte multiple. Limit setup to long runs
++        // of equally spaced output rows with enough work to amortize it.
++        if (flat.kind == 1 && flat.rank == 2 && flat.extent[0] >= 128) {
++            const uint32_t row = flat.extent[1] * flat.runBytes;
++            if (row % 32) {
++                const uint32_t group = 32U / (row & (0U - row));
++                const uint32_t seed = group * row / flat.wordBytes;
++                if (seed <= 288 && seed <= 2U * flat.extent[0]) {
++                    flat.kind = 3;
++                    flat.seedGroup = group;
++                    flat.seedWords = seed;
++                }
++            }
++        }
+         if (!Store(context, flat)) return ge::GRAPH_FAILED;
+-        context->SetTilingKey(flat.kind == 2 ? GET_TPL_TILING_KEY(CTD_SEED) :
++        context->SetTilingKey(flat.kind == 3 ? GET_TPL_TILING_KEY(CTD_MERGED_ROWS) :
++                              flat.kind == 2 ? GET_TPL_TILING_KEY(CTD_SEED) :
+                               flat.kind == 1 ? GET_TPL_TILING_KEY(CTD_ROW) : GET_TPL_TILING_KEY(CTD_FLAT));
+     } else if (BytePlan(plan, ub, useSmall ? &small : nullptr, flat)) {
+         context->SetBlockDim(1);
+--- a/op_kernel/confusion_transpose_d.cpp
++++ b/op_kernel/confusion_transpose_d.cpp
+@@ -470,19 +470,26 @@
+     auto a = input.AllocTensor<uint8_t>();
+     DataCopyPad(a, src, DataCopyExtParams{1, total, 0, 0, 0},
+                 DataCopyPadExtParams<uint8_t>{false, 0, 0, 0});
+-    input.EnQue(a); a = input.DeQue<uint8_t>();
+-    auto wide = widened.Get<half>();
+-    Cast(wide, a, RoundMode::CAST_NONE, total);
+-    PipeBarrier<PIPE_V>();
++    input.EnQue(a);
++    // Build LUT while input MTE2 DMA is in flight; dequeue and widen right before Reorder.
+     auto index = table.Get<int32_t>();
+     if (p.kind == 2) {
+-        for (uint32_t i = 0; i < p.seedWords; ++i) {
+-            uint32_t linear = i / p.runBytes, offset = i % p.runBytes;
+-            for (uint32_t d = p.rank; d && linear; --d) {
+-                offset += (linear % p.extent[d - 1]) * p.srcStride[d - 1];
+-                linear /= p.extent[d - 1];
+-            }
+-            index.SetValue(i, static_cast<int32_t>(2 * offset));
++        if (p.seedWords == p.runBytes) {
++            for (uint32_t i = 0; i < p.seedWords; ++i) index.SetValue(i, static_cast<int32_t>(2 * i));
++        } else {
++            const uint32_t runs = p.seedWords / p.runBytes;
++            uint8_t coord[16]{};
++            uint32_t off = 0, at = 0;
++            for (uint32_t r = 0; r < runs; ++r) {
++                for (uint32_t l = 0; l < p.runBytes; ++l) index.SetValue(at++, static_cast<int32_t>(2 * (off + l)));
++                if (r + 1 < runs) {
++                    for (uint32_t d = p.rank; d-- > 0;) {
++                        if (++coord[d] < p.extent[d]) { off += p.srcStride[d]; break; }
++                        off -= (p.extent[d] - 1U) * p.srcStride[d];
++                        coord[d] = 0;
++                    }
++                }
++            }
+         }
+         const auto event = pipe.FetchEventID(HardEvent::S_V);
+         SetFlag<HardEvent::S_V>(event); WaitFlag<HardEvent::S_V>(event);
+@@ -499,13 +506,23 @@
+     } else {
+         auto pos = position.Get<float>(), q = quotient.Get<float>();
+         auto iq = integer.Get<int32_t>();
++        const bool foldFirst = p.axisCount > 0 && p.inverse[0] == 1.0f;
++        const int32_t step = foldFirst ? (2 + p.coefficient[0]) : 2;
++        const uint32_t startAxis = foldFirst ? 1U : 0U;
+         for (uint32_t start = 0; start < total; start += scratchWords) {
+             const uint32_t n = static_cast<uint32_t>(Minimum(scratchWords, total - start));
+-            CreateVecIndex(index[start], static_cast<int32_t>(start), n);
+-            CreateVecIndex(pos, static_cast<float>(static_cast<int32_t>(start)) + 0.5f, n);
+-            PipeBarrier<PIPE_V>();
+-            Muls(index[start], index[start], 2, n); PipeBarrier<PIPE_V>();
+-            for (uint32_t d = 0; d < p.axisCount; ++d) {
++            if (start == 0) {
++                CreateVecIndex(index[0], static_cast<int32_t>(0), n);
++                CreateVecIndex(pos, 0.5f, n);
++                PipeBarrier<PIPE_V>();
++            } else {
++                Adds(pos, pos, static_cast<float>(static_cast<int32_t>(scratchWords)), n);
++                PipeBarrier<PIPE_V>();
++                Cast(index[start], pos, RoundMode::CAST_FLOOR, n);
++                PipeBarrier<PIPE_V>();
++            }
++            Muls(index[start], index[start], step, n); PipeBarrier<PIPE_V>();
++            for (uint32_t d = startAxis; d < p.axisCount; ++d) {
+                 Muls(q, pos, p.inverse[d], n); PipeBarrier<PIPE_V>();
+                 Cast(iq, q, RoundMode::CAST_FLOOR, n); PipeBarrier<PIPE_V>();
+                 Muls(iq, iq, p.coefficient[d], n); PipeBarrier<PIPE_V>();
+@@ -513,6 +530,10 @@
+             }
+         }
+     }
++    a = input.DeQue<uint8_t>();
++    auto wide = widened.Get<half>();
++    Cast(wide, a, RoundMode::CAST_NONE, total);
++    PipeBarrier<PIPE_V>();
+     Reorder(gathered.Get<uint8_t>(), widened.Get<uint8_t>(), table.Get<uint32_t>(), 2, total * 2);
+     PipeBarrier<PIPE_V>();
+     auto b = output.AllocTensor<uint8_t>();
+@@ -604,18 +625,64 @@
+     RawRead(in,x,total);
+     if(p.seedWords==lanes){
+         for(uint32_t i=0;i<p.seedWords;++i)index[i]=static_cast<int32_t>(i*word);
+-    }else{
+-    for(uint32_t i=0;i<p.seedWords;++i){
+-        uint32_t linear=i/lanes,offset=i%lanes*word;
+-        for(uint32_t d=p.rank;d&&linear;--d){offset+=(linear%p.extent[d-1])*p.srcStride[d-1];linear/=p.extent[d-1];}
+-        index[i]=static_cast<int32_t>(offset);
+-    }
++    } else {
++        // Walk each contiguous run once. Decode only the outer coordinates
++        // when a seed spans more than one row of the innermost axis.
++        const uint32_t last = p.rank - 1, width = p.extent[last];
++        const uint32_t runs = p.seedWords / lanes;
++        uint32_t at = 0;
++        for (uint32_t first = 0, row = 0; first < runs; first += width, ++row) {
++            uint32_t outer = row, off = 0;
++            for (uint32_t d = last; d && outer; --d) {
++                off += (outer % p.extent[d - 1]) * p.srcStride[d - 1];
++                outer /= p.extent[d - 1];
++            }
++            const uint32_t n = static_cast<uint32_t>(Minimum(width, runs - first));
++            for (uint32_t i = 0; i < n; ++i) {
++                for (uint32_t l = 0; l < lanes; ++l) index[at++] = static_cast<int32_t>(off + l * word);
++                off += p.srcStride[last];
++            }
++        }
+     }
+     RawScalarReady();uint32_t entries=p.seedWords;
+     if(p.seedAxis<p.rank){const uint32_t n=p.extent[p.seedAxis]/p.seedGroup;RawRepeat(index,entries,n,p.seedGroup*p.srcStride[p.seedAxis]);entries*=n;}
+     for(uint32_t d=p.seedAxis;d>0;--d){RawRepeat(index,entries,p.extent[d-1],p.srcStride[d-1]);entries*=p.extent[d-1];}
+     wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
+     RawReorderWord(out,in,index,word,total,total);RawWrite(y,out,1,total);
++}
++// Only for two-axis row plans. The host has bounded the scalar seed and
++// guaranteed that the dense buffers fit inside the original padded budget.
++__aicore__ inline void RawMergedRows(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
++{
++    if (GetBlockIdx()) return;
++    const uint32_t word = kPayloadBytes ? (kPayloadBytes >= 4 ? 4U : 2U) : p.wordBytes;
++    const uint32_t total = p.totalBytes, lanes = p.runBytes / word;
++    const uint32_t width = p.extent[1], group = p.seedGroup, unit = p.seedWords;
++    const uint32_t copies = p.extent[0] / group, delta = group * p.srcStride[0];
++    auto in = (__ubuf__ uint8_t*)uint64_t(256);
++    auto out = (__ubuf__ uint8_t*)uint64_t(256 + Align32(total));
++    auto index = (__ubuf__ int32_t*)uint64_t(256 + 2 * Align32(total));
++    RawRead(in, x, total);
++    uint32_t at = 0;
++    for (uint32_t j = 0; j < group; ++j) {
++        uint32_t off = j * p.srcStride[0];
++        for (uint32_t i = 0; i < width; ++i) {
++            for (uint32_t l = 0; l < lanes; ++l) index[at++] = static_cast<int32_t>(off + l * word);
++            off += p.srcStride[1];
++        }
++    }
++    RawScalarReady();
++    RawRepeat(index, unit, copies, delta);
++    const uint32_t tail = total / word - unit * copies;
++    if (tail) {
++        // Only valid offsets are produced. Each full group occupies whole UB lines.
++        AddsImpl<int32_t>(index + copies * unit, index, static_cast<int32_t>(copies * delta),
++                         static_cast<int32_t>(tail));
++        pipe_barrier(PIPE_V);
++    }
++    wait_flag(PIPE_MTE2, PIPE_V, EVENT_ID0);
++    RawReorderWord(out, in, index, word, total, total);
++    RawWrite(y, out, 1, total);
+ }
+ __aicore__ inline void RawRows(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
+ {
+@@ -825,6 +892,7 @@
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 10", CTDFlat);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 11", CTDSmall);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 12", CTDSmall);
++    REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 13", CTDFlat);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 7", CTDCompact);
+     REGISTER_TILING_FOR_TILINGKEY("TILING_KEY_VAR == 6", CTDGrid);
+     if constexpr (schMode == CTD_SMALL) {
+@@ -856,6 +924,13 @@
+         BatchGather(x, y, data);
+ #else
+         RawBatch<schMode == CTD_BATCH_LARGE>(x, y, data);
++#endif
++    } else if constexpr (schMode == CTD_MERGED_ROWS) {
++        GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling);
++#if defined(CTD_SOFT_MOCK) || (defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1)
++        FlatRowGather(x, y, data);
++#else
++        RawMergedRows(x, y, data);
+ #endif
+     } else if constexpr (schMode == CTD_ROW) {
+         GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling);
+--- a/op_kernel/confusion_transpose_d_tiling_key.h
++++ b/op_kernel/confusion_transpose_d_tiling_key.h
+@@ -15,13 +15,14 @@
+ #define CTD_BYTE 10
+ #define CTD_BATCH 11
+ #define CTD_BATCH_LARGE 12
++#define CTD_MERGED_ROWS 13
+ ASCENDC_TPL_ARGS_DECL(ConfusionTransposeD,
+     ASCENDC_TPL_UINT_DECL(schMode, 4, ASCENDC_TPL_UI_LIST,
+         CTD_SPANS, CTD_STRIDED, CTD_COMPACT, CTD_SMALL,
+-        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH, CTD_BATCH_LARGE));
++        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH, CTD_BATCH_LARGE, CTD_MERGED_ROWS));
+ ASCENDC_TPL_SEL(ASCENDC_TPL_ARGS_SEL(
+     ASCENDC_TPL_KERNEL_TYPE_SEL(ASCENDC_TPL_AIV_ONLY),
+     ASCENDC_TPL_UINT_SEL(schMode, ASCENDC_TPL_UI_LIST,
+         CTD_SPANS, CTD_STRIDED, CTD_COMPACT, CTD_SMALL,
+-        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH, CTD_BATCH_LARGE)));
++        CTD_SMALL_GATHER, CTD_FLAT, CTD_GRID, CTD_NLAST, CTD_ROW, CTD_SEED, CTD_BYTE, CTD_BATCH, CTD_BATCH_LARGE, CTD_MERGED_ROWS)));
+ #endif
+--- a/tests/ut/op_kernel/test_confusion_transpose_d.cpp
++++ b/tests/ut/op_kernel/test_confusion_transpose_d.cpp
+@@ -44,7 +44,7 @@
+         ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
+     } else if constexpr (key == CTD_SMALL || key == CTD_SMALL_GATHER) {
+         ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
+-    } else if constexpr (key == CTD_FLAT || key == CTD_ROW || key == CTD_SEED || key == CTD_BYTE) {
++    } else if constexpr (key == CTD_FLAT || key == CTD_ROW || key == CTD_SEED || key == CTD_BYTE || key == CTD_MERGED_ROWS) {
+         ASSERT_EQ(input.size(), plan.totalBytes);
+     } else if constexpr (key == CTD_GRID) {
+         ASSERT_EQ(input.size(), plan.plan.totalBytes);

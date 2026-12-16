@@ -1,0 +1,131 @@
+{
+ "attn_core": {
+  "binary": "7c1feb6b686465e4ee5befffd2fd0745075c9a73626f690eb127a18553f56790",
+  "checks": [
+   [
+    "d0_2x17x6x8_0",
+    6528,
+    "6fb89e86f5801d78218fa35e8b2b1f7efccd23516362f8523559a1353c31fca0"
+   ]
+  ],
+  "cores": 1,
+  "first": "d0_2x17x6x8_0",
+  "stats": [
+   [
+    "core0.veccore0",
+    {
+     "ADD": 52,
+     "ADD_IMM": 7,
+     "AND": 8,
+     "BAR": 1,
+     "CMP": 1,
+     "CMP_IMM": 12,
+     "DCCI": 1,
+     "END": 1,
+     "JUMP": 2,
+     "JUMPC": 12,
+     "JUMPCMP": 7,
+     "LDP_XI_XJ_XN": 4,
+     "MADD": 1,
+     "MOVEMASK": 2,
+     "MOVK": 5,
+     "MOVX8_XD_IMM": 1,
+     "MOV_OUT_TO_UB": 1,
+     "MOV_SRC_TO_DST_ALIGN": 13,
+     "MOV_XD_IMM": 22,
+     "MOV_XD_SPR": 7,
+     "MOV_XD_XN": 6,
+     "MUL": 9,
+     "NEG": 4,
+     "NOP": 1,
+     "OR": 3,
+     "SEL": 2,
+     "SET_FLAG": 3,
+     "SHL": 5,
+     "SHR": 5,
+     "SIGNEXT": 1,
+     "ST_XD_XN_IMM": 1,
+     "SUB_IMM": 13,
+     "WAIT_FLAG": 3,
+     "ZEROEXT": 36,
+     "_all": 252,
+     "_pipe_ALL": 1,
+     "_pipe_FLOWCTRL": 24,
+     "_pipe_MTE2": 15,
+     "_pipe_MTE3": 3,
+     "_pipe_SCALAR": 207,
+     "_pipe_VECTOR": 2
+    }
+   ]
+  ]
+ },
+ "attn_fast": {
+  "binary": "7c1feb6b686465e4ee5befffd2fd0745075c9a73626f690eb127a18553f56790",
+  "checks": [
+   [
+    "d0_2x17x6x8_0",
+    6528,
+    "6fb89e86f5801d78218fa35e8b2b1f7efccd23516362f8523559a1353c31fca0"
+   ]
+  ],
+  "cores": 1,
+  "first": "d0_2x17x6x8_0",
+  "stats": [
+   [
+    "core0.veccore0",
+    {
+     "ADD": 23,
+     "ADD_IMM": 27,
+     "AND": 7,
+     "BAR": 11,
+     "CMP": 12,
+     "DCCI": 1,
+     "END": 1,
+     "ENDLOOP": 8,
+     "INSERT_XD": 19,
+     "JUMP": 9,
+     "JUMPC": 11,
+     "JUMPCMP": 13,
+     "LDP_XI_XJ_XN": 19,
+     "LD_XD_XN_IMM": 10,
+     "LOOP": 1,
+     "MADD": 1,
+     "MIN": 9,
+     "MOVEMASK": 42,
+     "MOVK": 13,
+     "MOV_OUT_TO_UB": 1,
+     "MOV_SPR_XN": 18,
+     "MOV_SRC_TO_DST_ALIGN": 2,
+     "MOV_XD_IMM": 36,
+     "MOV_XD_SPR": 25,
+     "MOV_XD_XN": 16,
+     "MUL": 31,
+     "NEG": 7,
+     "NOP": 4,
+     "NOT": 1,
+     "OR": 1,
+     "SEL": 1,
+     "SET_FLAG": 5,
+     "SHL": 35,
+     "SHR": 6,
+     "SIGNEXT": 19,
+     "STP_XI_XJ_XN": 18,
+     "ST_XD_XN_IMM": 10,
+     "SUB": 11,
+     "SUB_IMM": 23,
+     "VADDS": 9,
+     "VGATHER": 2,
+     "WAIT_FLAG": 5,
+     "ZEROEXT": 40,
+     "_all": 563,
+     "_pipe_ALL": 1,
+     "_pipe_FLOWCTRL": 48,
+     "_pipe_MTE2": 4,
+     "_pipe_MTE3": 3,
+     "_pipe_SCALAR": 441,
+     "_pipe_VECTOR": 66
+    }
+   ]
+  ]
+ }
+}

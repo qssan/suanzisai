@@ -1,0 +1,15 @@
+--- a/code/op_host/confusion_transpose_d_tiling.cpp
++++ b/code/op_host/confusion_transpose_d_tiling.cpp
+@@ -178,10 +178,10 @@
+     // Larger unaligned tensors must retain the existing parallel 512B owners.
+     if (p.axisCount != 3 || p.totalBytes < 16384 || p.totalBytes > uint64_t(cores) * 32768ULL ||
+         p.extent[0] < 2 || p.extent[0] > cores || p.extent[0] >= 32768 ||
+-        (p.runBytes != 2 && p.runBytes != 4 && p.runBytes != 8)) return false;
++        (p.runBytes != 2 && p.runBytes != 4 && p.runBytes != 8 && p.runBytes != 16)) return false;
+     const uint64_t rows = p.extent[2], cols = p.extent[1];
+     const uint64_t batch = rows * cols * p.runBytes;
+-    if (rows < 4 || rows >= 32 || cols < 8 || cols > 1024 ||
++    if (rows < 4 || rows >= 64 || (rows >= 32 && rows % 32 == 0) || cols < 8 || cols > 1024 ||
+         batch < 2048 || batch > 32768 || batch % 512 ||
+         p.srcStride[0] != batch || p.srcStride[1] != p.runBytes ||
+         p.srcStride[2] != cols * p.runBytes) return false;

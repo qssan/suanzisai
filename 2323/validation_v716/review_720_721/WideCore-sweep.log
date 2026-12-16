@@ -1,0 +1,25 @@
+kit files verified
+WideCore 234f115ce32c2784 soft new shards 290 cached 0 failed 0 rows 37460 executed 37460 skipped 0
+kit files verified
+1 6144 6144 True
+2 6144 6144 True
+3 6144 6144 True
+4 6144 6144 True
+5 6144 6144 True
+6 6144 6144 True
+7 6144 6144 True
+8 6144 6144 True
+kit files verified
+WideCore 234f115ce32c2784 raw new shards 290 cached 0 failed 0 rows 37460 executed 25437 skipped 12023
+kit files verified
+1 6144 3165 True
+2 6144 4463 True
+3 6144 5077 True
+4 6144 4180 True
+5 6144 2433 True
+6 6144 2518 True
+7 6144 5460 True
+8 6144 1406 True
+kit files verified
+soft {'shards': 290, 'routed': 37460, 'executed': 37460, 'skipped': 0} executed by key {1: 685, 2: 7573, 3: 3322, 4: 2388, 5: 4949, 6: 2021, 7: 1744, 8: 2556, 9: 5829, 10: 3798, 11: 721, 12: 312, 13: 1562} bad 0 []
+raw {'shards': 290, 'routed': 37460, 'executed': 25437, 'skipped': 12023} executed by key {3: 3322, 4: 2388, 5: 4949, 8: 2556, 9: 5829, 10: 3798, 11: 721, 12: 312, 13: 1562} bad 0 []

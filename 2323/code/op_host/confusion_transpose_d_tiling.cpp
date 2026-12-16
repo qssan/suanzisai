@@ -211,8 +211,13 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
 {
     if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 128 || p.totalBytes > 131072 ||
         p.runBytes < 2 || p.runBytes % 2 || p.runBytes % 32 == 0) return false;
-    if (small && SmallGatherHeight(*small, static_cast<uint32_t>(p.extent[p.axisCount - 1]),
-                                   static_cast<uint32_t>(p.extent[p.axisCount - 2]), wordHint)) return false;
+    const bool smallGather = small && SmallGatherHeight(*small,
+        static_cast<uint32_t>(p.extent[p.axisCount - 1]),
+        static_cast<uint32_t>(p.extent[p.axisCount - 2]), wordHint);
+    // Hundreds of sub-block rows otherwise require hundreds of short writes.
+    // Preserve the small kernel when it already has an unpadded height.
+    if (smallGather && (p.axisCount != 2 || p.extent[0] < 256 ||
+                        p.extent[1] % 8 == 0 || p.extent[1] * p.runBytes >= 32)) return false;
     // Preserve the established matrix/feature paths where A/B found them faster.
     const uint32_t last = p.axisCount - 1;
     if (p.runBytes >= 128) return false;
@@ -243,7 +248,7 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
         seed *= group;
     }
     const uint64_t input = (p.totalBytes + 31) / 32 * 32;
-    if (seed % 8 == 0 && seed <= 64 && 2 * input + ((words * 4 + 31) / 32 * 32) <=
+    if (!smallGather && seed % 8 == 0 && seed <= 64 && 2 * input + ((words * 4 + 31) / 32 * 32) <=
         (p.runBytes >= 64 ? newBudget : available)) {
         f.kind = 2; f.seedWords = static_cast<uint32_t>(seed); f.seedAxis = axis;
         f.seedGroup = group; f.tileWords = static_cast<uint32_t>(words); return true;
@@ -255,23 +260,20 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
     const uint64_t validRow = row / word, rowGroups = validRow / rowSeed;
     const uint64_t scalarEntries = (rowGroups > 1 ? rowSeed + validRow % rowSeed : validRow) +
                                   ((row + 31) / 32 * 32 - row) / word;
-    const bool cheapRow = row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
+    const bool cheapRow = smallGather || row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
     const uint64_t rowBudget = p.runBytes < 64 && words > 1024 && row >= 32 ? available : newBudget;
     if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= 192) &&
         input + out + out / word * 4 <= rowBudget && p.totalBytes / row <= 4095) {
         f.kind = 1; f.tileWords = static_cast<uint32_t>(out / word); return true;
     }
     // Wider feature runs may use cheap integer LUTs, never vector quotient Gather.
-    if (p.runBytes >= 64) return false;
+    if (smallGather || p.runBytes >= 64) return false;
     const uint64_t chunk = 1024;
     const uint64_t scratch = 3 * ((chunk * 4 + 31) / 32 * 32);
     if (available <= input + scratch + 2 * kAlign) return false;
-    // Reserve whole DMA blocks, but keep the exact number of valid words when
-    // the final partial block fits. Rounding down first forces a tiny second Gather.
-    const uint64_t capacity = (available - input - scratch) / (word + 4);
-    const uint64_t aligned = capacity - capacity % (32 / word);
-    if (!aligned) return false;
-    const uint64_t tile = std::min(words, aligned);
+    uint64_t tile = std::min(words, (available - input - scratch) / (word + 4));
+    tile -= tile % (32 / word);
+    if (tile < 32 / word) return false;
     f.totalBytes = static_cast<uint32_t>(p.totalBytes);
     f.wordBytes = static_cast<uint32_t>(word);
     f.tileWords = static_cast<uint32_t>(tile);
@@ -492,20 +494,24 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
         if (!Store(context, batch)) return ge::GRAPH_FAILED;
         context->SetTilingKey(plan.totalBytes>81920?GET_TPL_TILING_KEY(CTD_BATCH_LARGE):GET_TPL_TILING_KEY(CTD_BATCH));
     } else if (FlatPlan(plan, ub, useSmall ? &small : nullptr, flat, wordHint)) {
-        // Key 5 alone uses seedWords as its output stripe length. Budget room for
-        // the initial GM bias so that interior boundaries are physical 512 B lines.
-        uint32_t blocks = 1;
-        if (flat.kind == 0 && flat.totalBytes > 1024U * flat.wordBytes && cores > 1) {
-            const uint32_t limit = std::min(cores, 32U);
-            const uint32_t span = flat.totalBytes + 511U;
-            const uint32_t pitch = std::max(1024U * flat.wordBytes,
-                ((span + limit * 512U - 1U) / (limit * 512U)) * 512U);
-            flat.seedWords = pitch / flat.wordBytes;
-            blocks = (span + pitch - 1U) / pitch;
+        context->SetBlockDim(1);
+        // A full group forms a 32-byte multiple. Limit setup to long runs
+        // of equally spaced output rows with enough work to amortize it.
+        if (flat.kind == 1 && flat.rank == 2 && flat.extent[0] >= 128) {
+            const uint32_t row = flat.extent[1] * flat.runBytes;
+            if (row % 32) {
+                const uint32_t group = 32U / (row & (0U - row));
+                const uint32_t seed = group * row / flat.wordBytes;
+                if (seed <= 288 && seed <= 2U * flat.extent[0]) {
+                    flat.kind = 3;
+                    flat.seedGroup = group;
+                    flat.seedWords = seed;
+                }
+            }
         }
-        context->SetBlockDim(blocks);
         if (!Store(context, flat)) return ge::GRAPH_FAILED;
-        context->SetTilingKey(flat.kind == 2 ? GET_TPL_TILING_KEY(CTD_SEED) :
+        context->SetTilingKey(flat.kind == 3 ? GET_TPL_TILING_KEY(CTD_MERGED_ROWS) :
+                              flat.kind == 2 ? GET_TPL_TILING_KEY(CTD_SEED) :
                               flat.kind == 1 ? GET_TPL_TILING_KEY(CTD_ROW) : GET_TPL_TILING_KEY(CTD_FLAT));
     } else if (BytePlan(plan, ub, useSmall ? &small : nullptr, flat)) {
         context->SetBlockDim(1);
