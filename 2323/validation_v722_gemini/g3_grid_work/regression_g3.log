@@ -1,0 +1,26 @@
+=== G3 Offline Regression & Pre-Flight Verification (2026-12-16 10:01:21) ===
+[PATCH] G3A_GRID_WIDE_SPAN.patch: 57 lines (< 200: PASS)
+[PATCH] G3B_GRID_SINGLE_OFF32.patch: 194 lines (< 200: PASS)
+[CCE] G3A: PASS BiSheng CCE pre-flight
+[CCE] G3B: PASS BiSheng CCE pre-flight
+[AUDIT] G3B CTD_GRID GridTranspose call sites = 1 (expected == 1)
+[EDGE_SPEC] 1624 combinations from 39 G2_repro_edge_cases.json cases (yBias in {0,32,64,480}, cores in {20,24,32,40}, UB in {32K,160K,192K})
+
+--- G3A Full Gates ---
+  [regression] PASS (18632 cases): KEY_CASES 1:150 2:1953 3:2179 4:1914 5:2479 6:142 7:255 8:2412 9:3347 10:3256 11:433 12:108 13:22
+  [extended] PASS (10080 cases): EXTENDED_CASES=10080 BATCH_SELECTED=960 IDLE_GUARDS=5 MAX_UB=192512
+  [stratified] PASS (528 cases): STRATIFIED_CASES=528 MAX_UB=192512
+  [dtype_specialized 11/11] PASS (all 11 DTYPE_X specializations)
+  [replay500] PASS 500/500 | Key6_GridTranspose_MAX_UB=163840 B (<=163840) | MAX_DMA_BLOCKS=819 (<=4095)
+  [G2_repro_edge_cases 39xSweep] PASS 1624/1624 (75.4s) | Key6_GridTranspose_MAX_UB=163840 B (<=163840) | MAX_DMA_BLOCKS=1504 (<=4095)
+
+--- G3B Full Gates ---
+  [regression] PASS (11.5s): KEY_CASES 1:150 2:1953 3:2179 4:1914 5:2479 6:142 7:255 8:2412 9:3347 10:3256 11:433 12:108 13:22
+  [extended] PASS (35.7s): EXTENDED_CASES=10080 BATCH_SELECTED=960 IDLE_GUARDS=5 MAX_UB=192512
+  [stratified] PASS (8.1s): STRATIFIED_CASES=528 MAX_UB=192512
+  [dtype_specialized 11/11] PASS (75.4s)
+  [replay500] PASS 500/500 (7.6s) | Key6_o0_MAX_UB=139264 B | Key6_off_MAX_UB=139264 B | MAX_DMA_BLOCKS=819 (<=4095)
+  [G2_repro_edge_cases 39xSweep] PASS 1624/1624 (75.2s) | Key6_o0_MAX_UB=188416 B | MAX_DMA_BLOCKS=1504 (<=4095)
+
+--- Orthogonality Smoke Test (G3A + G3B combined) ---
+  [G3A+G3B Combined 42-case Bench] PASS 42/42 | MAX_UB=163840 B (<=163840) | MAX_DMA_BLOCKS=1024 (<=4095)

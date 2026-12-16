@@ -1,0 +1,57 @@
+--- a/op_host/confusion_transpose_d_tiling.cpp
++++ b/op_host/confusion_transpose_d_tiling.cpp
+@@ -403,14 +403,15 @@
+     const uint32_t total = p.totalBytes;
+     const uint32_t word = run == 1 ? 1U : (run % 4 == 0 ? 4U : 2U);
+     const uint32_t lanes = run / word;
+-    const uint64_t safeUb = ub > 16384 ? std::min<uint64_t>(ub - 16384, 180224ULL) : (ub > 4096 ? ub - 4096 : ub);
+-    const uint32_t budget = static_cast<uint32_t>(std::max<uint64_t>(uint64_t(p.tileBytes) * p.slots, safeUb));
++    const uint64_t maxGridUb = 163840ULL;
++    const uint64_t safeUb = ub > 16384 ? std::min<uint64_t>(ub - 16384, maxGridUb) : (ub > 4096 ? ub - 4096 : ub);
++    const uint32_t budget = static_cast<uint32_t>(std::min<uint64_t>(maxGridUb, std::max<uint64_t>(uint64_t(p.tileBytes) * p.slots, safeUb)));
+     uint32_t step = run;
+     for (uint32_t i = fast + 1; i <= last; ++i) step *= p.extent[i];
+     const uint32_t align = p.blockCount == 1 ? 32U : 512U;
+     const uint32_t lineUnit = 32U / (run & (0U - run));
+     uint64_t best = UINT64_MAX;
+-    for (uint32_t span = 8; span <= 512; span *= 2) {
++    for (uint32_t span = 8; span <= 2048; span *= 2) {
+         const uint32_t block = span * run;
+         if (block % 32 || step % block || (run == 1 && span % 32)) continue;
+         // One core owns all writes to a shared 512-byte output region.
+@@ -428,11 +429,14 @@
+         uint32_t width = std::min<uint32_t>(rows, 256);
+         const bool use5hd = run == 1 || run == 2 || (run == 4 && span >= 16);
+         const uint32_t maxTableRows = 8192 / (span * lanes);
++        if (!use5hd && !maxTableRows) continue;
+         const uint32_t tableBytes = use5hd ? 0U : span * lanes * 4U;
++        if (2ULL * block + tableBytes > budget) continue;
+         const uint32_t full = budget / (2 * block + tableBytes);
+         if (use5hd || full <= maxTableRows) {
+             width = std::min(width, full);
+         } else {
++            if (uint64_t(maxTableRows) * tableBytes >= budget) continue;
+             width = std::min(width, (budget - maxTableRows * tableBytes) / (2 * block));
+         }
+         const uint32_t ownerUnit = wholeRow ? perLine : 1U;
+@@ -448,11 +452,16 @@
+         const uint32_t jobs = groups * planes;
+         const uint32_t waves = (jobs - 1) / p.blockCount + 1;
+         const uint32_t area = width * span;
+-        const uint32_t tableRows = std::min(width, maxTableRows);
++        const uint32_t tableRows = use5hd ? width : std::min(width, maxTableRows);
++        if (2ULL * area * run + uint64_t(tableRows) * tableBytes > budget) continue;
+         const bool multiTile = waves > 1 || pack > 1;
+-        const uint32_t depth = multiTile && 4 * area * run + tableRows * tableBytes <= budget ? 2U : 1U;
+-        const uint64_t score = uint64_t(waves) * pack *
+-            (96 * (1 + std::min(n1, n2)) + span / 2 + width / 4 + area * run / 128 + 12 * (width / tableRows)) *
++        const uint32_t depth = multiTile && 4ULL * area * run + uint64_t(tableRows) * tableBytes <= budget ? 2U : 1U;
++        const bool dense = block == step;
++        const uint64_t writePenalty = dense ? 16ULL : uint64_t(width) * (block < 512U ? 96ULL : 48ULL);
++        const uint64_t corePenalty = (p.blockCount >= 16U && jobs < 8U && total >= 65536U) ? 2ULL : 1ULL;
++        const uint64_t score = uint64_t(waves) * pack * corePenalty *
++            (96ULL * (1 + std::min(n1, n2)) + writePenalty + uint64_t(area) * run / 64ULL +
++             12ULL * ((width + tableRows - 1) / tableRows)) *
+             (depth == 1 && multiTile ? 5ULL : 4ULL);
+         if (score < best) {
+             best = score;
