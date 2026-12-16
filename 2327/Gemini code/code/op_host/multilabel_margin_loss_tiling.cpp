@@ -58,13 +58,14 @@ static ge::graphStatus Plan(gert::TilingContext* ctx)
         const uint64_t rawGroups = (un + rawCountRowUnit - 1) / rawCountRowUnit;
         const uint64_t maxByWork = std::max<uint64_t>(1, (un * uc) / 256);
         const uint64_t targetWorkers = std::min<uint64_t>({static_cast<uint64_t>(cores), un, maxByWork});
-        const bool canStageCounts = (un * uc <= 4194304ULL);
+        // Hybrid 512B Staging: parallel slotted for <= 1MB, Boundary-Only (1.00x GM traffic, no cap!) for > 1MB!
+        const bool canStageCounts = true;
+        const bool useFullSlotted = (un * uc <= 1048576ULL && uc < 2048ULL);
         const bool rawLimitsParallel = (rawCountRowUnit > 1ULL) &&
             ((un < cores && uc >= 512) || (rawGroups * 2ULL <= targetWorkers));
         const uint64_t effRowUnit = (canStageCounts && rawLimitsParallel) ? 1ULL : rawCountRowUnit;
 
         if (un < cores && uc >= 512 && effRowUnit == 1ULL) {
-            // Intra-row target parallelism for wide rows (including non-128-multiple C).
             const uint64_t subWorkers = std::min<uint64_t>(cores / un, std::max<uint64_t>(1, uc / 128));
             workers = un * subWorkers;
         } else if (un > effRowUnit) {
@@ -85,7 +86,7 @@ static ge::graphStatus Plan(gert::TilingContext* ctx)
                 }
             }
             uint64_t countsStageBytes = 0;
-            if (canStageCounts) {
+            if (useFullSlotted) {
                 if (intraRow) {
                     const uint64_t rowSlotBytes = ((uc * 4 + 511) / 512) * 512;
                     countsStageBytes = un * rowSlotBytes;
@@ -93,6 +94,9 @@ static ge::graphStatus Plan(gert::TilingContext* ctx)
                     const uint64_t workerSlotBytes = ((maxRowsPerCore * uc * 4 + 511) / 512) * 512;
                     countsStageBytes = workers * workerSlotBytes;
                 }
+            } else {
+                // 1536B (384 int32s, 512B aligned) per writer: 192 head + 192 tail -> 32B-aligned interior always!
+                countsStageBytes = workers * 1536ULL;
             }
             wsSize = yWsBytes + countsStageBytes;
         }
@@ -108,8 +112,17 @@ static ge::graphStatus Plan(gert::TilingContext* ctx)
     raw->SetDataSize(sizeof(*p));
     ws[0] = wsSize ? (wsSize + platform.GetLibApiWorkSpaceSize()) : 0;
     ctx->SetBlockDim(workers);
-    ctx->SetTilingKey(dtype == ge::DT_FLOAT ? GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_1)
-                                            : GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_0));
+    const bool useTinySmallKey = (workers == 1 && un >= 1 && uc > 0 && uc < 16 &&
+                                  k > 0 && un * uc <= 2048 && un * static_cast<uint64_t>(k) <= 2048);
+    if (useTinySmallKey) {
+        if (dtype == ge::DT_FLOAT) ctx->SetTilingKey(GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_3));
+        else if (dtype == ge::DT_BF16) ctx->SetTilingKey(GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_5));
+        else ctx->SetTilingKey(GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_4));
+    } else {
+        if (dtype == ge::DT_FLOAT) ctx->SetTilingKey(GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_1));
+        else if (dtype == ge::DT_BF16) ctx->SetTilingKey(GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_2));
+        else ctx->SetTilingKey(GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_0));
+    }
     return ge::GRAPH_SUCCESS;
 }
 struct MultilabelMarginLossCompileInfo {};
