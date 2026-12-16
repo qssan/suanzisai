@@ -136,7 +136,7 @@ static ge::graphStatus Plan(gert::TilingContext* c)
                                            ? 0
                                            : (gSlots + bSlots) * (p.floatParams ? 4 : elemSize);
         const uint64_t required = (2 * alignedW + gSlots + bSlots) * 4 + ioExtra + paramRawExtra + 4096 + 12288;
-        if (!p.bf16 && p.width > 2048) p.wideRow = required <= ubBytes ? 1 : 0;
+        if (p.width > 2048) p.wideRow = required <= ubBytes ? 1 : 0;
     }
 
     const uint64_t statAlign32 = 32ULL / elemSize;   // 8 for FP32, 16 for FP16/BF16 (32B cacheline safe, zero SyncAll)
@@ -165,7 +165,7 @@ static ge::graphStatus Plan(gert::TilingContext* c)
 
         // Check Split-Reduction along D (512B-aligned chunks) for few-row wide tensors (N <= 16, D >= 4096, !bf16)
         const uint64_t colChunkAlign = 512ULL / elemSize;  // 128 for FP32, 256 for FP16
-        const bool canSplitD = simpleParams && !p.bf16 && !p.floatParams &&
+        const bool canSplitD = simpleParams && !p.floatParams &&
                                p.rows >= 1 && p.rows <= 16 &&
                                p.width >= 4096 && totalBytes >= 32768ULL;
         uint64_t splitK = 1;

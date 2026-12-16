@@ -1,0 +1,14 @@
+{
+  "device":"Ascend 910B3 NPU 6, logical 0, CANN 9.1.0",
+  "remote":"/workspace/ctd_2323_re.C9wVTD6q/run.Z7T0Ra/G3.Ho1jhs",
+  "mapping":{"GA":"G3A","GB":"G3B","GAB":"G3A+G3B"},
+  "method":"msprof Task Duration (us), discard first 5 of each 25 per case, pooled median of 40. First 500 cases for geomean H2/candidate, bench_ cases separate. focus.json uses 105 launches, first 5 discarded.",
+  "orders":["H2 GA GB","GB GA H2","H2 GAB","GAB H2"],
+  "edge39_pass":["H2","M1","N1","N2","GA","GB","GAB"],
+  "main500_hold400_pass":["H2","GA","GB","GAB"],
+  "extra160_pass":["GA","GB","GAB"],
+  "checks":"Random byte input and NumPy reference output SHA256, x/y GM padding 0xA5, stream sync. No failures.",
+  "geomean500":{"GA":[0.999629,0.998413,0.999550],"GB":[1.006742,1.018722,1.013457],"GAB":[1.009170,1.032541,1.021361]},
+  "winner":"GAB",
+  "zip_sha256":"7fe29cf2365c339a97972dacaf2ce27fd7d61bf016ae841eaf38bab96a80896d"
+}

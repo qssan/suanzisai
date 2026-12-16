@@ -39,9 +39,12 @@ void Run(const std::vector<uint8_t>& input, const Plan& plan,
 {
     ASSERT_EQ(input.size(), golden.size());
     uint32_t blocks = 1;
-    if constexpr (key == CTD_SMALL || key == CTD_SMALL_GATHER) {
-        ASSERT_EQ(input.size(), plan.total);
-    } else if constexpr (key == CTD_FLAT) {
+    if constexpr (key == CTD_BATCH || key == CTD_BATCH_LARGE) {
+        blocks = plan.ubStride;
+        ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
+    } else if constexpr (key == CTD_SMALL || key == CTD_SMALL_GATHER) {
+        ASSERT_EQ(input.size(), uint64_t(plan.total) * blocks);
+    } else if constexpr (key == CTD_FLAT || key == CTD_ROW || key == CTD_SEED || key == CTD_BYTE || key == CTD_MERGED_ROWS) {
         ASSERT_EQ(input.size(), plan.totalBytes);
     } else if constexpr (key == CTD_GRID) {
         ASSERT_EQ(input.size(), plan.plan.totalBytes);
@@ -76,6 +79,12 @@ TEST(ConfusionTransposeDKernel, PublicFloat32AllIsolatedPaths)
     Run<CTD_STRIDED>(x, plan, golden, actual);
     const CTDFlat flat{480, 4, 3, 120, {60, -220, 160}, {1.0f/5, 1.0f/15, 1.0f/60}};
     Run<CTD_FLAT>(x, flat, golden, actual);
+    CTDFlat row{};
+    row.totalBytes = 480; row.wordBytes = 4; row.tileWords = 128;
+    row.kind = 1; row.rank = 3; row.runBytes = 20;
+    row.extent[0] = 2; row.extent[1] = 4; row.extent[2] = 3;
+    row.srcStride[0] = 240; row.srcStride[1] = 20; row.srcStride[2] = 80;
+    Run<CTD_ROW>(x, row, golden, actual);
     const CTDSmall small{480, 768, 20, 0, 80, 32, 2, 3, 4, 2};
     Run<CTD_SMALL>(x, small, golden, actual);
     std::ofstream file(root + "/output/y.bin", std::ios::binary);
@@ -95,6 +104,38 @@ TEST(ConfusionTransposeDKernel, OddByteMatrixOverMultipleCores)
     const ConfusionTransposeDTilingData plan{x.size(), 1, 2, 1024, 3, 32, {cols, rows}, {1, cols}};
     Run<CTD_SPANS>(x, plan, golden, actual);
     Run<CTD_STRIDED>(x, plan, golden, actual);
+}
+
+TEST(ConfusionTransposeDKernel, BatchedSmallGatherUnalignedOwnershipFallback)
+{
+    constexpr uint32_t batches = 7, rows = 20, cols = 64, word = 4;
+    std::vector<uint8_t> x(batches * rows * cols * word), golden(x.size()), actual;
+    for (uint32_t i = 0; i < x.size(); ++i) x[i] = static_cast<uint8_t>(i * 73 + i / 256);
+    for (uint32_t b = 0; b < batches; ++b)
+        for (uint32_t r = 0; r < rows; ++r)
+            for (uint32_t c = 0; c < cols; ++c)
+                std::memcpy(golden.data() + ((b * cols + c) * rows + r) * word,
+                            x.data() + ((b * rows + r) * cols + c) * word, word);
+    const CTDSmall plan{rows * cols * word, 184 * 1024, word, 40, 2, word,
+                        batches, rows, cols, batches};
+    Run<CTD_BATCH>(x, plan, golden, actual);
+}
+
+TEST(ConfusionTransposeDKernel, ByteGatherPreservesEveryPayloadValue)
+{
+    constexpr uint32_t rows = 13, cols = 65;
+    std::vector<uint8_t> x(rows * cols), golden(x.size()), actual;
+    for (uint32_t i = 0; i < x.size(); ++i) x[i] = static_cast<uint8_t>(i);
+    for (uint32_t r = 0; r < rows; ++r)
+        for (uint32_t c = 0; c < cols; ++c) golden[c * rows + r] = x[r * cols + c];
+    CTDFlat plan{};
+    plan.totalBytes = rows * cols; plan.wordBytes = 1; plan.tileWords = rows * cols;
+    plan.axisCount = 2; plan.coefficient[0] = 128; plan.coefficient[1] = -1688;
+    plan.inverse[0] = 1.0f; plan.inverse[1] = 1.0f / rows;
+    plan.rank = 2; plan.runBytes = 1;
+    plan.extent[0] = cols; plan.extent[1] = rows;
+    plan.srcStride[0] = 1; plan.srcStride[1] = cols;
+    Run<CTD_BYTE>(x, plan, golden, actual);
 }
 
 TEST(ConfusionTransposeDKernel, CompactByteTilesWithTailAndGridFallback)
@@ -127,4 +168,3 @@ TEST(ConfusionTransposeDKernel, CompactByteTilesWithTailAndGridFallback)
     Run<CTD_GRID>(gx, CTDGrid{gPlan, gMeta}, gGolden, gActual);
 }
 }  // namespace
-

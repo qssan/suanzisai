@@ -25,7 +25,9 @@ struct CTDCompact {
 // Single-core DMA schedule for a complete small tensor. GM steps use bytes.
 struct CTDSmall {
     uint32_t total, tile, run, srcGap, srcLine, ubLine;
-    uint16_t groups, lines, blocks, ubStride; // ubStride is the gap in 32-byte blocks.
+    // CTD_BATCH: srcGap=seed words, srcLine=seed columns, ubLine=word bytes,
+    // groups=max batch group, ubStride=batch count; other keys retain DMA units.
+    uint16_t groups, lines, blocks, ubStride;
 };
 static_assert(sizeof(CTDCompact) == 64 && sizeof(CTDSmall) == 32, "Host/kernel short tiling ABI");
 
@@ -178,4 +180,3 @@ inline bool Resolve(const gert::Shape& input, const gert::RuntimeAttrs* attrs, L
 }
 }  // namespace ctd
 #endif
-

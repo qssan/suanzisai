@@ -20,6 +20,7 @@
 | Wave 16A | `V716_M1_PURE_GRAIN` | `1989142` | 2026/12/16 15:06:26 | **RE** | 0.00 | `4.86 / 3.91 / 3.96 / 4.24 / 4.05` | 相对 `H2` Kernel 0 差异；回退 `BytePlan` 与 `RawSeedGeneral`，仅留 `grain 2048` + `BatchGatherPlan` 扩展 → Tests 1–5 变快但隐藏点仍 RE |
 | Wave 16B | `V716_N1_H2_OFF32_GRID` | `1990321` | 2026/12/16 16:10:40 | **RE** | 0.00 | `4.89 / 3.80 / 4.10 / 4.45 / 4.38` | 相对 `H2` Host 0 差异；仅改 `CTD_GRID` 20 行（`GridTranspose` 同分支两次内联 + `shiftBias` 512B 移位）→ 隐藏点 RE |
 | Wave 16C | `V716_N2_H2_RAWNLAST` | `1990589` | 2026/12/16 16:25:28 | **RE** | 0.00 | `4.90 / 4.04 / 4.28 / 4.45 / 4.34` | 相对 `H2` Host 与 `CTD_GRID` 均 0 差异；仅将 `CTD_NLAST`/`CTD_SPANS` 换为零 `TPipe` 的 `RawNLast`（`dstGap==0`、`<=160.25 KB` UB、`capacity<=4095`）→ 隐藏点仍 RE |
+| Wave 17 | `V717_CODEX_G3` (`H2+G3A+G3B`) | — | 2026/12/16 20:07:47 | **RE** | 0.00 | `4.79 / 3.90 / 4.39 / 4.56 / 4.41` | 910B3 实机 1,099/1,099 PASS（500 主+400 留出+39 G2+160 偏移）且 500 例 1.021×、大矩阵 1.183×，但 CANNJudge 隐藏点 6–50 仍 RE（Rank 793） |
 
 ---
 

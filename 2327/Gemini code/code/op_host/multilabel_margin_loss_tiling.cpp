@@ -58,7 +58,7 @@ static ge::graphStatus Plan(gert::TilingContext* ctx)
         const uint64_t rawGroups = (un + rawCountRowUnit - 1) / rawCountRowUnit;
         const uint64_t maxByWork = std::max<uint64_t>(1, (un * uc) / 256);
         const uint64_t targetWorkers = std::min<uint64_t>({static_cast<uint64_t>(cores), un, maxByWork});
-        const bool canStageCounts = (un * uc <= 262144ULL);
+        const bool canStageCounts = (un * uc <= 4194304ULL);
         const bool rawLimitsParallel = (rawCountRowUnit > 1ULL) &&
             ((un < cores && uc >= 512) || (rawGroups * 2ULL <= targetWorkers));
         const uint64_t effRowUnit = (canStageCounts && rawLimitsParallel) ? 1ULL : rawCountRowUnit;
