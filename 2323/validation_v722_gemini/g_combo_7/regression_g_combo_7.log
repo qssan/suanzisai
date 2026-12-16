@@ -1,0 +1,15 @@
+=== G_COMBO_7 Combined 7-Patch Offline Verification (2026-12-16) ===
+Base Trunk: ConfusionTransposeD_2323_V718_CODEX_G4.zip (commit 85eebba6dc40ed6c4ee3c49366ca5b3236d76135)
+Patches Applied (--fuzz=0, 0 conflicts): G5A + G5B + G6A + G7A + G8A + G9A + G10A
+Combined Diff: G_COMBO_7_V718_ALL.patch (627 lines: tiling.cpp 52, .h 150, .cpp 425)
+[CCE+AUDIT] PASS BiSheng CCE pre-flight: 2323/validation_v722_gemini/g_combo_7/combo
+
+--- G_COMBO_7 Full Gates ---
+  [regression]          PASS: 18632 cases (KEY_CASES 1:150 2:1430 3:2172 4:1914 5:2310 6:188 7:778 8:2392 9:3302 10:3256 11:433 12:108 13:217)
+                        MAX_UB=192512, MAX_DMA_BLOCKS=4095, rect_200x100_fp32_bias64 dmaR/dmaW/5hd 61->37 (-39.3%)
+  [replay500]           PASS: 500/500 cases (89/500 mock-metric improved + 36 Key 6 codegen-improved, 0 regressions)
+                        G10A+G5B Synergy: 12 cases (Key 2->7 + wrC/wrS 4->2 -50% + UB -75%)
+  [extended]            PASS: 10080 cases (BATCH_SELECTED=960, IDLE_GUARDS=5), MAX_UB=192512
+  [stratified]          PASS: 528 cases, MAX_UB=192512
+  [dtype_specialized]   PASS: 11/11 DTYPE_X specializations (DT=0,1,2,3,4,6,7,8,9,10,27), MAX_UB=192512
+  [combo_merged_audit]  PASS: tested=616 key13_verified=137 max_dense_ub=163456

@@ -1,0 +1,627 @@
+--- a/op_host/confusion_transpose_d_tiling.cpp
++++ b/op_host/confusion_transpose_d_tiling.cpp
+@@ -221,7 +221,7 @@
+     // Preserve the established matrix/feature paths where A/B found them faster.
+     const uint32_t last = p.axisCount - 1;
+     if (p.runBytes >= 128) return false;
+-    if (p.totalBytes > 16384 && p.axisCount <= 3 && p.extent[last] >= 32 && p.extent[last - 1] >= 24 &&
++    if ((p.totalBytes > 16384 || (p.totalBytes == 16384 && p.runBytes <= 4)) && p.axisCount <= 3 && p.extent[last] >= 32 && p.extent[last - 1] >= 24 &&
+         p.srcStride[last - 1] == p.runBytes &&
+         p.srcStride[last] == p.extent[last - 1] * p.runBytes &&
+         (p.totalBytes > 32768 || (p.extent[last] * p.runBytes) % 32 == 0)) return false;
+@@ -264,7 +264,8 @@
+     const bool cheapRow = smallGather || row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16) ||
+                           (words <= 128 && row >= 8 && p.totalBytes / row <= 32);
+     const uint64_t rowBudget = p.runBytes < 64 && words > 1024 && row >= 32 ? available : newBudget;
+-    if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= 192) &&
++    const uint64_t maxScalar = (small && p.totalBytes / p.runBytes >= 64 && p.totalBytes / row * 4 <= p.totalBytes / p.runBytes) ? 384ULL : 192ULL;
++    if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= maxScalar) &&
+         input + out + out / word * 4 <= rowBudget && p.totalBytes / row <= 4095) {
+         f.kind = 1; f.tileWords = static_cast<uint32_t>(out / word); return true;
+     }
+@@ -502,12 +503,19 @@
+         context->SetBlockDim(1);
+         // A full group forms a 32-byte multiple. Limit setup to long runs
+         // of equally spaced output rows with enough work to amortize it.
+-        if (flat.kind == 1 && flat.rank == 2 && flat.extent[0] >= 128) {
++        if ((flat.kind == 1 || flat.kind == 0) && flat.rank == 2 && flat.extent[0] >= 120) {
+             const uint32_t row = flat.extent[1] * flat.runBytes;
+             if (row % 32) {
+                 const uint32_t group = 32U / (row & (0U - row));
+                 const uint32_t seed = group * row / flat.wordBytes;
+-                if (seed <= 288 && seed <= 2U * flat.extent[0]) {
++                const uint64_t denseIn = (uint64_t(flat.totalBytes) + 31ULL) / 32ULL * 32ULL;
++                const uint64_t denseIdx = (uint64_t(flat.totalBytes) / flat.wordBytes * 4ULL + 31ULL) / 32ULL * 32ULL;
++                const uint64_t budget = ub > 8192 ? std::min<uint64_t>(ub - 8192, 184U * 1024U) - 256U : 0ULL;
++                const uint64_t padOut = uint64_t(flat.extent[0]) * ((uint64_t(row) + 31ULL) / 32ULL * 32ULL);
++                if (flat.extent[0] >= group && flat.extent[0] <= 4095 &&
++                    2ULL * denseIn + denseIdx <= budget &&
++                    denseIn + padOut + padOut / flat.wordBytes * 4ULL <= budget &&
++                    seed <= 576 && (seed <= 288 || flat.extent[0] >= 120)) {
+                     flat.kind = 3;
+                     flat.seedGroup = group;
+                     flat.seedWords = seed;
+@@ -555,7 +563,7 @@
+             if (count <= 4095 && count * pitch <= t.slots * t.tileBytes) t.packedRuns = count;
+         }
+         CTDGridMeta grid{};
+-        if (t.runBytes >= 32 && t.runBytes % 32 == 0 && t.totalBytes >= 32768) {
++        if (t.runBytes >= 32 && ((t.runBytes % 32 == 0 && t.totalBytes >= 32768) || (t.totalBytes >= 16384 && t.blockCount > 1))) {
+             const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
+             const uint64_t cap2 = (ub - reserve) / 2 / kAlign * kAlign;
+             const uint64_t bestTile = std::min<uint64_t>({kMaxTile, std::max(kAlign, cap2),
+--- a/op_kernel/confusion_transpose_d.h
++++ b/op_kernel/confusion_transpose_d.h
+@@ -268,6 +268,62 @@
+         q.FreeTensor(ready);
+     }
+ 
++    __aicore__ inline void IssueDensePackTo(TQueBind<QuePosition::VECIN, QuePosition::VECOUT, 1>& q,
++                                            uint32_t bytes, uint64_t& inside, uint32_t run)
++    {
++        const uint32_t d = p_->axisCount - 1;
++        const uint64_t rows = p_->extent[d];
++        const uint32_t gap = static_cast<uint32_t>(p_->srcStride[d] - run);
++        const uint64_t colStride = d ? p_->srcStride[d - 1] : 0;
++        const bool canBatchCols = colStride >= run && colStride <= p_->srcStride[d] &&
++                                  colStride - run <= UINT32_MAX;
++        const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
++        auto tile = q.AllocTensor<uint8_t>();
++        uint32_t used = 0;
++        if (inside) {
++            const uint32_t h = static_cast<uint32_t>(Minimum(bytes, run - inside));
++            DataCopyPad(tile[0], x_[src_ + inside], DataCopyExtParams{1, h, 0, 0, 0}, pad);
++            used += h;
++            inside += h;
++            if (inside == run) {
++                inside = 0;
++                Advance(d, 1);
++            }
++        }
++        const uint32_t fullRuns = (bytes - used) / run;
++        uint32_t doneRuns = 0;
++        while (doneRuns < fullRuns) {
++            if (canBatchCols && coord_[d] == 0 && rows < fullRuns - doneRuns) {
++                const uint32_t cols = static_cast<uint32_t>(Minimum(4095ULL, Minimum((fullRuns - doneRuns) / rows,
++                                               p_->extent[d - 1] - coord_[d - 1])));
++                if (cols > rows) {
++                    const uint32_t r = static_cast<uint32_t>(rows);
++                    const DataCopyExtParams read{static_cast<uint16_t>(cols), run,
++                                                 static_cast<uint32_t>(colStride - run),
++                                                 (r - 1) * (run / 32), 0};
++                    for (uint32_t j = 0; j < r; ++j) {
++                        DataCopyPad(tile[used + (doneRuns + j) * run], x_[src_ + j * p_->srcStride[d]], read, pad);
++                    }
++                    Advance(d - 1, cols);
++                    doneRuns += r * cols;
++                    continue;
++                }
++            }
++            const uint32_t n = static_cast<uint32_t>(Minimum(4095ULL, Minimum(fullRuns - doneRuns, rows - coord_[d])));
++            const DataCopyExtParams read{static_cast<uint16_t>(n), run, gap, 0, 0};
++            DataCopyPad(tile[used + doneRuns * run], x_[src_], read, pad);
++            Advance(d, n);
++            doneRuns += n;
++        }
++        used += doneRuns * run;
++        if (used < bytes) {
++            const uint32_t t = bytes - used;
++            DataCopyPad(tile[used], x_[src_], DataCopyExtParams{1, t, 0, 0, 0}, pad);
++            inside = t;
++        }
++        q.EnQue(tile);
++    }
++
+     // Assemble complete output runs in padded UB slots, then drain the tile once.
+     __aicore__ inline void Pack(uint64_t dst, uint32_t count, uint32_t run, uint32_t pitch)
+     {
+@@ -292,6 +348,51 @@
+         uint32_t activeSlot = 0;
+         uint64_t pendingDst = 0;
+         uint32_t pendingCount = 0;
++        if constexpr (schMode == CTD_NLAST) {
++            if (capacity && pitch == run && (inside & 31ULL) == 0ULL) {
++                const uint32_t run32 = static_cast<uint32_t>(run);
++                while (pos < stop) {
++                    const uint64_t left = stop - pos;
++                    uint32_t chunk = 0;
++                    if (left <= copyBytes_) {
++                        chunk = static_cast<uint32_t>(left);
++                    } else {
++                        const uint32_t headBytes = inside ? static_cast<uint32_t>(run - inside) : 0U;
++                        const uint64_t remAfterHead = left - headBytes;
++                        const uint64_t availRuns = remAfterHead / run;
++                        uint32_t n = static_cast<uint32_t>(Minimum(availRuns, (copyBytes_ - headBytes) / run32));
++                        if (n > 1U && n < availRuns) {
++                            const uint64_t rows = p_->extent[d];
++                            const uint64_t nextCoord = inside ? (coord_[d] + 1U == rows ? 0U : coord_[d] + 1U) : coord_[d];
++                            const uint64_t headRows = rows - nextCoord;
++                            if (n > headRows) n -= static_cast<uint32_t>((n - headRows) % rows);
++                        }
++                        chunk = headBytes + n * run32;
++                    }
++                    if (dualCopy_) {
++                        if (activeSlot == 0) IssueDensePackTo(copy_, chunk, inside, run32);
++                        else IssueDensePackTo(copy1_, chunk, inside, run32);
++                        if (pending) {
++                            if (activeSlot == 0) DrainSpanFrom(copy1_, pendingDst, pendingCount);
++                            else DrainSpanFrom(copy_, pendingDst, pendingCount);
++                        }
++                        pendingDst = pos;
++                        pendingCount = chunk;
++                        pending = true;
++                        activeSlot ^= 1U;
++                    } else {
++                        IssueDensePackTo(copy_, chunk, inside, run32);
++                        DrainSpanFrom(copy_, pos, chunk);
++                    }
++                    pos += chunk;
++                }
++                if (pending) {
++                    if (activeSlot == 0) DrainSpanFrom(copy1_, pendingDst, pendingCount);
++                    else DrainSpanFrom(copy_, pendingDst, pendingCount);
++                }
++                return;
++            }
++        }
+         while (pos < stop) {
+             const uint64_t left = stop - pos;
+             if (capacity && !inside && left >= run) {
+@@ -352,14 +453,20 @@
+         if (end_ / row <= firstFull) return;
+         const uint64_t whole = Minimum(p_->extent[d - 1], end_ / row - firstFull);
+         const uint32_t word = kPayloadBytes >= 4 ? 4 : (run == 2 ? 2 : 4), budget = slots_ * copyBytes_;
++        const uint32_t hStep = IsByteRun(run) ? 32U : 16U;
++        const uint32_t fitH = (rows <= 512ULL) ? static_cast<uint32_t>((rows + hStep - 1U) / hStep * hStep) : 0U;
++        const uint32_t hCands[5] = {fitH >= 32U ? fitH : 0U, 256U, 128U, 64U, 32U};
+         for (uint32_t w = 256; w >= 32; w /= 2) {
+             const uint32_t minCols = w == 32 ? 1U : static_cast<uint32_t>(3 * w / (4 * run));
+             if (whole < minCols) continue;
+-            for (uint32_t h = 256; h >= 32; h /= 2) {
++            for (uint32_t ci = 0; ci < 5U; ++ci) {
++                const uint32_t h = hCands[ci];
++                if (!h) continue;
++                if (ci > 0U && h > (rows < 32 ? 32 : rows)) continue;
+                 const uint32_t size = h * w;
+                 const uint32_t indexBytes = (IsByteRun(run) || run == 2 || run == 4) ? 0 : size / word * sizeof(uint32_t);
+                 const uint32_t reserved = 4 * size + indexBytes;
+-                if (h > (rows < 32 ? 32 : rows) || budget < reserved + slots_ * 1024) continue;
++                if (budget < reserved + slots_ * 1024) continue;
+                 cols_ = static_cast<uint32_t>(w / run);
+                 rectRows_ = h;
+                 rectWidth_ = w;
+@@ -385,7 +492,8 @@
+         SetFlag<HardEvent::S_V>(event);
+         WaitFlag<HardEvent::S_V>(event);
+         for (uint32_t n = 8; n < perCol; n *= 2) {
+-            Adds(index[n], index, static_cast<int32_t>(n / lanes * rectWidth_), static_cast<int32_t>(n));
++            const uint32_t more = static_cast<uint32_t>(Minimum(n, perCol - n));
++            Adds(index[n], index, static_cast<int32_t>(n / lanes * rectWidth_), static_cast<int32_t>(more));
+             PipeBarrier<PIPE_V>();
+         }
+         for (uint32_t c = 1; c < cols_; c *= 2) {
+--- a/op_kernel/confusion_transpose_d.cpp
++++ b/op_kernel/confusion_transpose_d.cpp
+@@ -196,34 +196,41 @@
+     PipeBarrier<PIPE_V>();
+ }
+ 
+-struct GridTile { uint32_t dstAt, active, wrap, prevDst, prevBytes; uint8_t split; };
++struct GridTile {
++    uint32_t dstAt;
++    uint32_t active;
++};
++
++struct ShiftGridTile {
++    uint32_t dstAt, active, wrap, prevDst, prevBytes;
++    uint8_t split;
++};
++
+ template<class Plan>
+-__aicore__ inline uint32_t GridSrc(const Plan& p, uint32_t linear) { uint32_t s = 0; for (uint32_t i = p.axisCount; i && linear; --i) { s += (linear % static_cast<uint32_t>(p.extent[i - 1])) * static_cast<uint32_t>(p.srcStride[i - 1]); linear /= static_cast<uint32_t>(p.extent[i - 1]); } return s; }
++__aicore__ inline uint32_t GridSrc(const Plan& p, uint32_t linear)
++{
++    uint32_t s = 0;
++    for (uint32_t i = p.axisCount; i && linear; --i) {
++        const uint32_t dim = static_cast<uint32_t>(p.extent[i - 1]);
++        s += (linear % dim) * static_cast<uint32_t>(p.srcStride[i - 1]);
++        linear /= dim;
++    }
++    return s;
++}
++
+ template<class Plan>
+-__aicore__ inline bool CanShiftGrid(const Plan& p, const Grid& g, uint32_t yBias) {
++static __aicore__ __attribute__((noinline)) bool CanShiftGrid(const Plan& p, const Grid& g, uint32_t yBias)
++{
+     const uint32_t run = static_cast<uint32_t>(p.runBytes), block = g.span * run;
+-    if (!yBias || yBias >= 512U || (yBias & 31U) || !run || (yBias % run) || p.axisCount < 2 || g.span != g.inner || yBias >= g.step || static_cast<uint64_t>(p.extent[p.axisCount - 1]) * run != g.step) return false;
+-    const bool ok = (((g.pack * block) & 511U) == 0U && (g.step & 511U) == 0U) || (g.step == block && g.pack == 1U && ((g.width * g.step) & 511U) == 0U && ((uint64_t(g.rows) * g.step) & 511U) == 0U);
+-    return ok && g.rows && (p.totalBytes % (uint64_t(g.rows) * g.step) == 0) && (p.totalBytes / (uint64_t(g.rows) * g.step)) * uint64_t(yBias) * 100ULL <= uint64_t(p.totalBytes) * 15ULL;
+-}
+-template<class Plan>
+-static __aicore__ __attribute__((noinline)) GridTile IssueGridShiftRead(const Plan& p, const Grid& g, uint32_t rowIdx, uint32_t batch, uint32_t r, uint32_t active, uint32_t colByte, uint32_t shiftBias, uint32_t run, uint32_t block, uint32_t gmStep, GlobalTensor<uint8_t>& src, TQue<QuePosition::VECIN, 2>& in, const DataCopyPadExtParams<uint8_t>& pad) {
+-    const uint32_t wrap = shiftBias - colByte, pitch = g.width * run; auto a = in.AllocTensor<uint8_t>();
+-    if (wrap >= block) {
+-        const uint32_t colPrev = g.step - wrap, eff = r ? active : (active ? active - 1U : 0U), prevDst = batch ? (rowIdx - 1U) * g.step + colPrev : 0U, prevBytes = (!r && batch) ? block : 0U;
+-        if (!eff) { in.FreeTensor(a); return GridTile{0U, 0U, 0U, prevDst, prevBytes, 0U}; }
+-        const uint32_t dstAt = (r ? rowIdx - 1U : rowIdx) * g.step + colPrev, line = eff * run;
+-        DataCopyPad(a, src[GridSrc(p, dstAt / run)], DataCopyExtParams{static_cast<uint16_t>(g.span), line, g.span == 1U ? 0U : gmStep - line, (pitch - Align32(line)) / 32U, 0}, pad); in.EnQue(a); return GridTile{dstAt, eff, 0U, prevDst, prevBytes, 0U};
+-    }
+-    const uint32_t wEl = wrap / run, hEl = g.span - wEl, hLine = active * run, wRows = r ? active : (active ? active - 1U : 0U), wLine = wRows * run;
+-    if (wRows) DataCopyPad(a, src[GridSrc(p, ((r ? rowIdx : rowIdx + 1U) * g.step - wrap) / run)], DataCopyExtParams{static_cast<uint16_t>(wEl), wLine, wEl == 1U ? 0U : gmStep - wLine, (pitch - Align32(wLine)) / 32U, 0}, pad);
+-    DataCopyPad(a[wEl * pitch], src[GridSrc(p, (rowIdx * g.step) / run)], DataCopyExtParams{static_cast<uint16_t>(hEl), hLine, hEl == 1U ? 0U : gmStep - hLine, (pitch - Align32(hLine)) / 32U, 0}, pad);
+-    in.EnQue(a); return r ? GridTile{rowIdx * g.step - wrap, active, 0U, 0U, 0U, 0U} : GridTile{rowIdx * g.step, active, wrap, batch ? rowIdx * g.step - wrap : 0U, batch ? wrap : 0U, 1U};
+-}
+-static __aicore__ __attribute__((noinline)) void WriteSplitGridTile(GlobalTensor<uint8_t>& dst, LocalTensor<uint8_t>& b, uint32_t dstAt, uint32_t step, uint32_t active, uint32_t block, uint32_t wrap) {
+-    const uint32_t head = block - wrap;
+-    DataCopyPad(dst[dstAt], b[wrap], DataCopyExtParams{static_cast<uint16_t>(active), head, wrap / 32U, step - head, 0});
+-    if (active > 1U) DataCopyPad(dst[dstAt + step - wrap], b, DataCopyExtParams{static_cast<uint16_t>(active - 1U), wrap, head / 32U, step - wrap, 0});
++    if (!yBias || yBias >= 512U || (yBias & 31U) || !run || (yBias % run) || p.axisCount < 2 ||
++        g.span != g.inner || yBias >= g.step || static_cast<uint64_t>(p.extent[p.axisCount - 1]) * run != g.step) {
++        return false;
++    }
++    const bool ok = (((g.pack * block) & 511U) == 0U && (g.step & 511U) == 0U) ||
++                    (g.step == block && g.pack == 1U && ((g.width * g.step) & 511U) == 0U &&
++                     ((uint64_t(g.rows) * g.step) & 511U) == 0U);
++    return ok && g.rows && (p.totalBytes % (uint64_t(g.rows) * g.step) == 0) &&
++           (p.totalBytes / (uint64_t(g.rows) * g.step)) * uint64_t(yBias) * 100ULL <= uint64_t(p.totalBytes) * 15ULL;
+ }
+ 
+ template<class Plan>
+@@ -233,19 +240,43 @@
+     uint32_t calls, uint32_t blocks, uint32_t gmStep, uint32_t gmNext,
+     uint32_t ubStep, uint32_t ubNext,
+     GlobalTensor<uint8_t>& src, TQue<QuePosition::VECIN, 2>& in,
+-    const DataCopyPadExtParams<uint8_t>& pad, uint32_t shiftBias = 0U)
+-{
+-    const uint32_t above = job / groupsBelow, batch = above / g.planes, r = (above % g.planes) * g.width;
+-    const uint32_t active = static_cast<uint32_t>(Minimum(g.width, g.rows - r)), rowIdx = batch * g.rows + r, colByte = (job % groupsBelow) * g.pack * block + part * block;
+-    if (__builtin_expect(shiftBias && colByte < shiftBias, 0)) return IssueGridShiftRead(p, g, rowIdx, batch, r, active, colByte, shiftBias, run, block, gmStep, src, in, pad);
+-    const uint32_t dstAt = rowIdx * g.step + colByte - shiftBias, srcAt = GridSrc(p, dstAt / run);
++    const DataCopyPadExtParams<uint8_t>& pad)
++{
++    const uint32_t above = job / groupsBelow;
++    const uint32_t r = (above % g.planes) * g.width;
++    const uint32_t active = static_cast<uint32_t>(Minimum(g.width, g.rows - r));
++    const uint32_t base = (above / g.planes * g.rows + r) * g.step + (job % groupsBelow) * g.pack * block;
++    const uint32_t dstAt = base + part * block;
++    const uint32_t srcAt = GridSrc(p, dstAt / run);
+     const uint32_t line = active * run;
+     const DataCopyExtParams read{static_cast<uint16_t>(blocks), line, blocks == 1 ? 0U : gmStep - line,
+                                  (ubStep - Align32(line)) / 32, 0};
+     auto a = in.AllocTensor<uint8_t>();
+     for (uint32_t k = 0; k < calls; ++k) DataCopyPad(a[k * ubNext], src[srcAt + k * gmNext], read, pad);
+     in.EnQue(a);
+-    return GridTile{dstAt, active, 0U, 0U, 0U, 0U};
++    return GridTile{dstAt, active};
++}
++
++__aicore__ inline void TransposeGridTile(
++    const Grid& g, uint32_t active, uint32_t run, uint32_t pitch, uint32_t block,
++    TQue<QuePosition::VECIN, 2>& in, TQue<QuePosition::VECOUT, 2>& out, TBuf<TPosition::VECCALC>& lut)
++{
++    auto a = in.DeQue<uint8_t>();
++    auto b = out.AllocTensor<uint8_t>();
++    if (IsByteRun(run)) {
++        ByteGrid(b, a, g.span, pitch, active);
++    } else if (run == 2) {
++        HalfGrid(b, a, g.span, pitch, active);
++    } else if (run == 4 && g.span >= 16) {
++        WordGrid(b, a, g.span, pitch, active);
++    } else {
++        for (uint32_t q = 0; q < active; q += g.tableRows) {
++            const uint32_t n = static_cast<uint32_t>(Minimum(g.tableRows, active - q));
++            Reorder(b[q * block], a, lut.Get<uint32_t>(), run, n * block, q * run);
++        }
++    }
++    out.EnQue(b);
++    in.FreeTensor(a);
+ }
+ 
+ __aicore__ inline void FinishGridTile(
+@@ -253,37 +284,114 @@
+     GlobalTensor<uint8_t>& dst, TQue<QuePosition::VECIN, 2>& in,
+     TQue<QuePosition::VECOUT, 2>& out, TBuf<TPosition::VECCALC>& lut)
+ {
+-    auto a = in.DeQue<uint8_t>();
+-    auto b = out.AllocTensor<uint8_t>();
+-    if (IsByteRun(run)) {
+-        ByteGrid(b, a, g.span, pitch, t.active);
+-    } else if (run == 2) {
+-        HalfGrid(b, a, g.span, pitch, t.active);
+-    } else if (run == 4 && g.span >= 16) {
+-        WordGrid(b, a, g.span, pitch, t.active);
+-    } else {
+-        for (uint32_t q = 0; q < t.active; q += g.tableRows) {
+-            const uint32_t n = static_cast<uint32_t>(Minimum(g.tableRows, t.active - q));
+-            Reorder(b[q * block], a, lut.Get<uint32_t>(), run, n * block, q * run);
+-        }
+-    }
+-    out.EnQue(b);
+-    in.FreeTensor(a);
+-    b = out.DeQue<uint8_t>();
+-    if (__builtin_expect(t.split != 0, 0)) WriteSplitGridTile(dst, b, t.dstAt, g.step, t.active, block, t.wrap);
+-    else DataCopyPad(dst[t.dstAt], b, t.wrap ? DataCopyExtParams{1U, t.wrap, 0U, 0U, 0U} : DataCopyExtParams{static_cast<uint16_t>(dense ? 1U : t.active), dense ? t.active * block : block, 0, g.step - block, 0});
++    TransposeGridTile(g, t.active, run, pitch, block, in, out, lut);
++    auto b = out.DeQue<uint8_t>();
++    const DataCopyExtParams write{static_cast<uint16_t>(dense ? 1U : t.active),
++                                  dense ? t.active * block : block, 0, g.step - block, 0};
++    DataCopyPad(dst[t.dstAt], b, write);
+     out.FreeTensor(b);
+ }
+ 
+ template<class Plan>
+-static __aicore__ __attribute__((noinline)) void CopyShiftedTail(const Plan& p, const Grid& g, uint32_t dstPos, uint32_t bytes, uint32_t run, uint32_t pitch, uint32_t block, uint32_t gmStep, GlobalTensor<uint8_t>& src, GlobalTensor<uint8_t>& dst, TQue<QuePosition::VECIN, 2>& in, TQue<QuePosition::VECOUT, 2>& out, TBuf<TPosition::VECCALC>& lut, const DataCopyPadExtParams<uint8_t>& pad) {
+-    const uint32_t elems = bytes / run; auto a = in.AllocTensor<uint8_t>(); DataCopyPad(a, src[GridSrc(p, dstPos / run)], DataCopyExtParams{static_cast<uint16_t>(elems), run, elems == 1U ? 0U : gmStep - run, (pitch - Align32(run)) / 32U, 0}, pad);
+-    in.EnQue(a); FinishGridTile(g, GridTile{dstPos, 1U, bytes, 0U, 0U, 0U}, run, pitch, block, false, dst, in, out, lut);
+-}
+-template<class Plan>
+-static __aicore__ __attribute__((noinline)) void CopyShiftedEnd(const Plan& p, const Grid& g, uint32_t shiftBias, uint32_t run, uint32_t pitch, uint32_t block, uint32_t gmStep, GlobalTensor<uint8_t>& src, GlobalTensor<uint8_t>& dst, TQue<QuePosition::VECIN, 2>& in, TQue<QuePosition::VECOUT, 2>& out, TBuf<TPosition::VECCALC>& lut, const DataCopyPadExtParams<uint8_t>& pad) {
+-    for (uint32_t off = 0, c; off < shiftBias; off += c) { c = static_cast<uint32_t>(Minimum(shiftBias - off, block)); CopyShiftedTail(p, g, static_cast<uint32_t>(p.totalBytes) - shiftBias + off, c, run, pitch, block, gmStep, src, dst, in, out, lut, pad); }
+-}
++static __aicore__ __attribute__((noinline)) void RunGridShifted(
++    const Plan& p, const Grid& g, uint32_t shiftBias,
++    GlobalTensor<uint8_t>& src, GlobalTensor<uint8_t>& dst,
++    TQue<QuePosition::VECIN, 2>& in, TQue<QuePosition::VECOUT, 2>& out, TBuf<TPosition::VECCALC>& lut)
++{
++    const uint32_t run = static_cast<uint32_t>(p.runBytes);
++    const uint32_t pitch = g.width * run, block = g.span * run;
++    const uint32_t id = GetBlockIdx(), groupsBelow = g.step / (block * g.pack);
++    const uint32_t gmStep = static_cast<uint32_t>(p.srcStride[p.axisCount - 1]);
++    const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
++    const bool dense = g.step == block;
++    for (uint64_t j = id; j < g.jobs; j += p.blockCount) {
++        for (uint32_t part = 0; part < g.pack; ++part) {
++            const uint32_t job = static_cast<uint32_t>(j), above = job / groupsBelow;
++            const uint32_t batch = above / g.planes, r = (above % g.planes) * g.width;
++            const uint32_t active = static_cast<uint32_t>(Minimum(g.width, g.rows - r));
++            const uint32_t rowIdx = batch * g.rows + r;
++            const uint32_t colByte = (job % groupsBelow) * g.pack * block + part * block;
++            ShiftGridTile cur{0U, 0U, 0U, 0U, 0U, 0U};
++            if (colByte < shiftBias) {
++                const uint32_t wrap = shiftBias - colByte;
++                auto a = in.AllocTensor<uint8_t>();
++                if (wrap >= block) {
++                    const uint32_t colPrev = g.step - wrap;
++                    const uint32_t eff = r ? active : (active ? active - 1U : 0U);
++                    const uint32_t prevDst = batch ? (rowIdx - 1U) * g.step + colPrev : 0U;
++                    const uint32_t prevBytes = (!r && batch) ? block : 0U;
++                    if (!eff) {
++                        in.FreeTensor(a);
++                        cur = ShiftGridTile{0U, 0U, 0U, prevDst, prevBytes, 0U};
++                    } else {
++                        const uint32_t dstAt = (r ? rowIdx - 1U : rowIdx) * g.step + colPrev, line = eff * run;
++                        DataCopyPad(a, src[GridSrc(p, dstAt / run)],
++                                    DataCopyExtParams{static_cast<uint16_t>(g.span), line, g.span == 1U ? 0U : gmStep - line, (pitch - Align32(line)) / 32U, 0}, pad);
++                        in.EnQue(a);
++                        cur = ShiftGridTile{dstAt, eff, 0U, prevDst, prevBytes, 0U};
++                    }
++                } else {
++                    const uint32_t wEl = wrap / run, hEl = g.span - wEl, hLine = active * run;
++                    const uint32_t wRows = r ? active : (active ? active - 1U : 0U), wLine = wRows * run;
++                    if (wRows) {
++                        DataCopyPad(a, src[GridSrc(p, ((r ? rowIdx : rowIdx + 1U) * g.step - wrap) / run)],
++                                    DataCopyExtParams{static_cast<uint16_t>(wEl), wLine, wEl == 1U ? 0U : gmStep - wLine, (pitch - Align32(wLine)) / 32U, 0}, pad);
++                    }
++                    DataCopyPad(a[wEl * pitch], src[GridSrc(p, (rowIdx * g.step) / run)],
++                                DataCopyExtParams{static_cast<uint16_t>(hEl), hLine, hEl == 1U ? 0U : gmStep - hLine, (pitch - Align32(hLine)) / 32U, 0}, pad);
++                    in.EnQue(a);
++                    cur = r ? ShiftGridTile{rowIdx * g.step - wrap, active, 0U, 0U, 0U, 0U}
++                            : ShiftGridTile{rowIdx * g.step, active, wrap, batch ? rowIdx * g.step - wrap : 0U, batch ? wrap : 0U, 1U};
++                }
++            } else {
++                const uint32_t dstAt = rowIdx * g.step + colByte - shiftBias, line = active * run;
++                auto a = in.AllocTensor<uint8_t>();
++                DataCopyPad(a, src[GridSrc(p, dstAt / run)],
++                            DataCopyExtParams{static_cast<uint16_t>(g.span), line, g.span == 1U ? 0U : gmStep - line, (pitch - Align32(line)) / 32U, 0}, pad);
++                in.EnQue(a);
++                cur = ShiftGridTile{dstAt, active, 0U, 0U, 0U, 0U};
++            }
++            if (cur.active) {
++                TransposeGridTile(g, cur.active, run, pitch, block, in, out, lut);
++                auto b = out.DeQue<uint8_t>();
++                if (cur.split) {
++                    const uint32_t head = block - cur.wrap;
++                    DataCopyPad(dst[cur.dstAt], b[cur.wrap], DataCopyExtParams{static_cast<uint16_t>(cur.active), head, cur.wrap / 32U, g.step - head, 0});
++                    if (cur.active > 1U) DataCopyPad(dst[cur.dstAt + g.step - cur.wrap], b, DataCopyExtParams{static_cast<uint16_t>(cur.active - 1U), cur.wrap, head / 32U, g.step - cur.wrap, 0});
++                } else {
++                    DataCopyPad(dst[cur.dstAt], b, DataCopyExtParams{static_cast<uint16_t>(dense ? 1U : cur.active), dense ? cur.active * block : block, 0, g.step - block, 0});
++                }
++                out.FreeTensor(b);
++            }
++            if (cur.prevBytes) {
++                const uint32_t elems = cur.prevBytes / run;
++                auto a = in.AllocTensor<uint8_t>();
++                DataCopyPad(a, src[GridSrc(p, cur.prevDst / run)],
++                            DataCopyExtParams{static_cast<uint16_t>(elems), run, elems == 1U ? 0U : gmStep - run, (pitch - Align32(run)) / 32U, 0}, pad);
++                in.EnQue(a);
++                TransposeGridTile(g, 1U, run, pitch, block, in, out, lut);
++                auto b = out.DeQue<uint8_t>();
++                DataCopyPad(dst[cur.prevDst], b, DataCopyExtParams{1U, cur.prevBytes, 0U, 0U, 0U});
++                out.FreeTensor(b);
++            }
++            if (j + 1U == g.jobs && part + 1U == g.pack) {
++                for (uint32_t off = 0, c; off < shiftBias; off += c) {
++                    c = static_cast<uint32_t>(Minimum(shiftBias - off, block));
++                    const uint32_t dstPos = static_cast<uint32_t>(p.totalBytes) - shiftBias + off, elems = c / run;
++                    auto a = in.AllocTensor<uint8_t>();
++                    DataCopyPad(a, src[GridSrc(p, dstPos / run)],
++                                DataCopyExtParams{static_cast<uint16_t>(elems), run, elems == 1U ? 0U : gmStep - run, (pitch - Align32(run)) / 32U, 0}, pad);
++                    in.EnQue(a);
++                    TransposeGridTile(g, 1U, run, pitch, block, in, out, lut);
++                    auto b = out.DeQue<uint8_t>();
++                    DataCopyPad(dst[dstPos], b, DataCopyExtParams{1U, c, 0U, 0U, 0U});
++                    out.FreeTensor(b);
++                }
++            }
++        }
++    }
++}
++
+ template<class Plan>
+ __aicore__ inline void GridTranspose(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g, uint32_t shiftBias = 0U)
+ {
+@@ -314,16 +422,20 @@
+     GlobalTensor<uint8_t> src, dst;
+     src.SetGlobalBuffer(x, p.totalBytes);
+     dst.SetGlobalBuffer(y, p.totalBytes);
++    if (shiftBias) {
++        RunGridShifted(p, g, shiftBias, src, dst, in, out, lut);
++        return;
++    }
+     const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
+     const bool dense = g.step == block;
+-    if (qDepth >= 2) {
++    if (g.depth >= 2) {
+         bool hasCur = false;
+-        GridTile cur{0, 0, 0, 0, 0, 0};
++        GridTile cur{0, 0};
+         for (uint64_t j = id; j < g.jobs; j += p.blockCount) {
+             for (uint32_t part = 0; part < g.pack; ++part) {
+                 GridTile next = IssueGridRead(p, g, static_cast<uint32_t>(j), part,
+                                               groupsBelow, run, block, calls, blocks,
+-                                              gmStep, gmNext, ubStep, ubNext, src, in, pad, 0U);
++                                              gmStep, gmNext, ubStep, ubNext, src, in, pad);
+                 if (hasCur) FinishGridTile(g, cur, run, pitch, block, dense, dst, in, out, lut);
+                 cur = next;
+                 hasCur = true;
+@@ -333,10 +445,10 @@
+     } else {
+         for (uint64_t j = id; j < g.jobs; j += p.blockCount) {
+             for (uint32_t part = 0; part < g.pack; ++part) {
+-                GridTile cur = IssueGridRead(p, g, static_cast<uint32_t>(j), part, groupsBelow, run, block, calls, blocks, gmStep, gmNext, ubStep, ubNext, src, in, pad, shiftBias);
+-                if (cur.active) FinishGridTile(g, cur, run, pitch, block, dense, dst, in, out, lut);
+-                if (__builtin_expect(cur.prevBytes != 0U, 0)) CopyShiftedTail(p, g, cur.prevDst, cur.prevBytes, run, pitch, block, gmStep, src, dst, in, out, lut, pad);
+-                if (__builtin_expect(shiftBias && j + 1U == g.jobs && part + 1U == g.pack, 0)) CopyShiftedEnd(p, g, shiftBias, run, pitch, block, gmStep, src, dst, in, out, lut, pad);
++                GridTile cur = IssueGridRead(p, g, static_cast<uint32_t>(j), part,
++                                             groupsBelow, run, block, calls, blocks,
++                                             gmStep, gmNext, ubStep, ubNext, src, in, pad);
++                FinishGridTile(g, cur, run, pitch, block, dense, dst, in, out, lut);
+             }
+         }
+     }
+@@ -880,10 +992,12 @@
+ __aicore__ inline void RawBatch(GM_ADDR x,GM_ADDR y,const CTDSmall& p)
+ {
+     const uint32_t batches=p.ubStride,id=GetBlockIdx();if(id>=batches)return;
+-    const bool aligned=(reinterpret_cast<uint64_t>(y)&511U)==0;
+-    if constexpr(Large){if(!aligned){RunBatchFallback(x,y,p);return;}}
+-    if(!aligned&&id)return;
+-    const uint32_t amount=aligned?1U:p.groups,first=aligned?id:0,stop=aligned?id+1:batches;
++    const uint32_t yBias=static_cast<uint32_t>(reinterpret_cast<uint64_t>(y)&511U);
++    const bool aligned=(yBias==0U);
++    const bool canShift=(!aligned&&(yBias&31U)==0U&&(p.total&511U)==0U&&yBias<p.total);
++    if constexpr(Large){if(!aligned&&!canShift){RunBatchFallback(x,y,p);return;}}
++    if(!aligned&&!canShift&&id)return;
++    const uint32_t amount=(aligned||canShift)?1U:p.groups,first=(aligned||canShift)?id:0,stop=(aligned||canShift)?id+1:batches;
+     const uint32_t word=kPayloadBytes?(kPayloadBytes>=4?4U:2U):p.ubLine,lanes=p.run/word,capacity=amount*p.total;
+     auto in=(__ubuf__ uint8_t*)uint64_t(256);auto out=(__ubuf__ uint8_t*)uint64_t(256+capacity);
+     auto index=(__ubuf__ int32_t*)uint64_t(256+2*capacity);
+@@ -893,6 +1007,18 @@
+         for(uint32_t lane=0;lane<lanes;++lane)index[at++]=static_cast<int32_t>(from+lane*word);
+     }
+     RawScalarReady();RawRepeat(index,p.srcGap,p.blocks/p.srcLine,p.srcLine*p.run);
++    if(canShift){
++        if(id){
++            RawRead(in,x+uint64_t(id-1U)*p.total,p.total);wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
++            RawReorderWord(out,in,index+(p.total-yBias)/word,word,yBias,p.total);
++            RawWrite(y+uint64_t(id)*p.total-yBias,out,1,yBias);
++        }
++        const uint32_t writeBytes=(id+1U<batches)?(p.total-yBias):p.total;
++        RawRead(in,x+uint64_t(id)*p.total,p.total);wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
++        RawReorderWord(out,in,index,word,writeBytes,p.total);
++        RawWrite(y+uint64_t(id)*p.total,out,1,writeBytes);
++        return;
++    }
+     RawRepeat(index,p.total/word,amount,p.total);
+     for(uint32_t batch=first;batch<stop;batch+=amount){
+         const uint32_t bytes=static_cast<uint32_t>(Minimum(amount,stop-batch))*p.total;
+@@ -948,11 +1074,13 @@
+ {
+     const uint32_t batches = p.ubStride, id = GetBlockIdx();
+     if (id >= batches) return;
+-    const bool aligned = (reinterpret_cast<uint64_t>(y) & 511U) == 0U;
+-    if (!aligned && id) return;
+-    const uint32_t amount = aligned ? 1U : p.groups;
++    const uint32_t yBias = static_cast<uint32_t>(reinterpret_cast<uint64_t>(y) & 511U);
++    const bool aligned = (yBias == 0U);
++    const bool canShift = (!aligned && (yBias & 31U) == 0U && (p.total & 511U) == 0U && yBias < p.total);
++    if (!aligned && !canShift && id) return;
++    const uint32_t amount = (aligned || canShift) ? 1U : p.groups;
+     if (!amount) return;
+-    const uint32_t first = aligned ? id : 0U, stop = aligned ? id + 1 : batches;
++    const uint32_t first = (aligned || canShift) ? id : 0U, stop = (aligned || canShift) ? id + 1 : batches;
+     const uint32_t word = kPayloadBytes >= 4 ? 4U : p.ubLine, lanes = p.run / word;
+     const uint32_t capacity = amount * p.total, wordsPerBatch = p.total / word;
+     TPipe pipe;
+@@ -965,7 +1093,45 @@
+     GlobalTensor<uint8_t> src, dst;
+     src.SetGlobalBuffer(x, uint64_t(batches) * p.total);
+     dst.SetGlobalBuffer(y, uint64_t(batches) * p.total);
+-    bool indexed = false;
++    auto index = table.Get<int32_t>();
++    {
++        uint32_t at = 0;
++        for (uint32_t c = 0; c < p.srcLine; ++c) {
++            uint32_t from = c * p.run;
++            for (uint32_t r = 0; r < p.lines; ++r) {
++                for(uint32_t lane=0;lane<lanes;++lane)index.SetValue(at++,static_cast<int32_t>(from+lane*word));
++                from += uint32_t(p.blocks) * p.run;
++            }
++        }
++        const auto event = pipe.FetchEventID(HardEvent::S_V);
++        SetFlag<HardEvent::S_V>(event); WaitFlag<HardEvent::S_V>(event);
++        RepeatOffsets(index, p.srcGap, p.blocks / p.srcLine, p.srcLine * p.run);
++        RepeatOffsets(index, wordsPerBatch, amount, p.total);
++    }
++    if (canShift) {
++        if (id) {
++            auto a = input.AllocTensor<uint8_t>();
++            DataCopyPad(a, src[uint64_t(id - 1U) * p.total], DataCopyExtParams{1, p.total, 0, 0, 0},
++                        DataCopyPadExtParams<uint8_t>{false, 0, 0, 0});
++            input.EnQue(a); a = input.DeQue<uint8_t>();
++            auto b = output.AllocTensor<uint8_t>();
++            Reorder(b, a, table.Get<uint32_t>()[(p.total - yBias) / word], word, yBias);
++            output.EnQue(b); input.FreeTensor(a); b = output.DeQue<uint8_t>();
++            DataCopyPad(dst[uint64_t(id) * p.total - yBias], b, DataCopyExtParams{1, yBias, 0, 0, 0});
++            output.FreeTensor(b);
++        }
++        const uint32_t writeBytes = (id + 1U < batches) ? (p.total - yBias) : p.total;
++        auto a = input.AllocTensor<uint8_t>();
++        DataCopyPad(a, src[uint64_t(id) * p.total], DataCopyExtParams{1, p.total, 0, 0, 0},
++                    DataCopyPadExtParams<uint8_t>{false, 0, 0, 0});
++        input.EnQue(a); a = input.DeQue<uint8_t>();
++        auto b = output.AllocTensor<uint8_t>();
++        Reorder(b, a, table.Get<uint32_t>(), word, writeBytes);
++        output.EnQue(b); input.FreeTensor(a); b = output.DeQue<uint8_t>();
++        DataCopyPad(dst[uint64_t(id) * p.total], b, DataCopyExtParams{1, writeBytes, 0, 0, 0});
++        output.FreeTensor(b);
++        return;
++    }
+     for (uint32_t batch = first; batch < stop; batch += amount) {
+         const uint32_t active = static_cast<uint32_t>(Minimum(amount, stop - batch));
+         const uint32_t bytes = active * p.total;
+@@ -974,22 +1140,6 @@
+         DataCopyPad(a, src[offset], DataCopyExtParams{1, bytes, 0, 0, 0},
+                     DataCopyPadExtParams<uint8_t>{false, 0, 0, 0});
+         input.EnQue(a);
+-        if (!indexed) {
+-            auto index = table.Get<int32_t>();
+-            uint32_t at = 0;
+-            for (uint32_t c = 0; c < p.srcLine; ++c) {
+-                uint32_t from = c * p.run;
+-                for (uint32_t r = 0; r < p.lines; ++r) {
+-                    for(uint32_t lane=0;lane<lanes;++lane)index.SetValue(at++,static_cast<int32_t>(from+lane*word));
+-                    from += uint32_t(p.blocks) * p.run;
+-                }
+-            }
+-            const auto event = pipe.FetchEventID(HardEvent::S_V);
+-            SetFlag<HardEvent::S_V>(event); WaitFlag<HardEvent::S_V>(event);
+-            RepeatOffsets(index, p.srcGap, p.blocks / p.srcLine, p.srcLine * p.run);
+-            RepeatOffsets(index, wordsPerBatch, amount, p.total);
+-            indexed = true;
+-        }
+         a = input.DeQue<uint8_t>();
+         auto b = output.AllocTensor<uint8_t>();
+         Reorder(b, a, table.Get<uint32_t>(), word, bytes);
