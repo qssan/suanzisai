@@ -1,0 +1,24 @@
+=== G7 Offline Regression & Pre-Flight Verification (2026-12-16) ===
+Base Trunk: ConfusionTransposeD_2323_V718_CODEX_G4.zip (commit 85eebba6dc40ed6c4ee3c49366ca5b3236d76135)
+[PATCH] G7A_KEY2_RECT_FIT_ROWS.patch: 35 lines (op_kernel/confusion_transpose_d.h only: ConfigureRect + BuildIndex)
+[CCE+AUDIT] g7a: PASS (0 lambdas, 0 std::, 0 bare DataCopy, fitH<=512 aligned to 32/16, UB<=budget)
+
+--- G7A Full Gates ---
+  [regression]        PASS: 18632 cases (KEY_CASES 2:1953), MAX_UB=192512, MAX_DMA_BLOCKS=4095
+                      rect_200x100_fp32_bias64: dmaR/dmaW/5hd 61 -> 37 (-39.3%), sim910b_us 3.53 -> 3.41
+  [replay500]         PASS: 500/500 cases (26/26 targeted Key 2 cases improved, 0 regressions, UB unchanged)
+    mat_257x131_dt4_off0/32:      rd/wrCall 18->13 (-27.8%),  wrSeg 262->135 (-48.5%), ub=134784
+    mat_257x131_dt1/27_off0/32:   rd/wrCall 34->25 (-26.5%),  wrSeg 262->139 (-46.9%), ub=192512
+    mat_257x131_dt0_off0/32:      rd/wrCall 66->49 (-25.8%),  wrSeg 262->147 (-43.9%), ub=192512
+    mat_257x131_dt9_off0/32:      rd/wrCall 130->97 (-25.4%), wrSeg 262->163 (-37.8%), ub=192512
+    nhwc_c80_p3_dt0_off0/32:      rd/wrCall 40->26 (-35.0%),  wrSeg 320->166 (-48.1%), ub=192512
+    nhwc_c96_p3_dt0_off0/32:      rd/wrCall 40->27 (-32.5%),  wrSeg 384->199 (-48.2%), ub=192512
+    nhwc_c100_p3_dt0_off0/32:     rd/wrCall 34->24 (-29.4%),  wrSeg 400->207 (-48.2%), ub=192512
+    nhwc_c48_p3_dt9_off0/32:      rd/wrCall 44->29 (-34.1%),  wrSeg 192->103 (-46.4%), ub=192512
+    nhwc_c80_p3_dt9_off0/32:      rd/wrCall 66->45 (-31.8%),  wrSeg 320->172 (-46.2%), ub=192512
+    nhwc_c96_p3_dt9_off0/32:      rd/wrCall 66/70->47/49,     wrSeg 384->206 (-46.4%), ub=192512
+    nhwc_c100_p3_dt9_off0/32:     rd/wrCall 78->54 (-30.8%),  wrSeg 400->215 (-46.2%), ub=192512
+    descriptor_33x127_dt9_off0/32:rd/wrCall 18->13 (-27.8%),  wrSeg 254->131 (-48.4%), ub=134144
+  [extended]          PASS: 10080 cases, MAX_UB=192512
+  [stratified]        PASS: 528 cases, MAX_UB=192512
+  [dtype_specialized] PASS: 11/11 DTYPE_X specializations (DT=0,1,2,3,4,6,7,8,9,10,27), MAX_UB=192512

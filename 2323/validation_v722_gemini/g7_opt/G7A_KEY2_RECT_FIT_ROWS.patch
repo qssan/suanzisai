@@ -1,0 +1,35 @@
+--- a/op_kernel/confusion_transpose_d.h
++++ b/op_kernel/confusion_transpose_d.h
+@@ -352,14 +352,20 @@
+         if (end_ / row <= firstFull) return;
+         const uint64_t whole = Minimum(p_->extent[d - 1], end_ / row - firstFull);
+         const uint32_t word = kPayloadBytes >= 4 ? 4 : (run == 2 ? 2 : 4), budget = slots_ * copyBytes_;
++        const uint32_t hStep = IsByteRun(run) ? 32U : 16U;
++        const uint32_t fitH = (rows <= 512ULL) ? static_cast<uint32_t>((rows + hStep - 1U) / hStep * hStep) : 0U;
++        const uint32_t hCands[5] = {fitH >= 32U ? fitH : 0U, 256U, 128U, 64U, 32U};
+         for (uint32_t w = 256; w >= 32; w /= 2) {
+             const uint32_t minCols = w == 32 ? 1U : static_cast<uint32_t>(3 * w / (4 * run));
+             if (whole < minCols) continue;
+-            for (uint32_t h = 256; h >= 32; h /= 2) {
++            for (uint32_t ci = 0; ci < 5U; ++ci) {
++                const uint32_t h = hCands[ci];
++                if (!h) continue;
++                if (ci > 0U && h > (rows < 32 ? 32 : rows)) continue;
+                 const uint32_t size = h * w;
+                 const uint32_t indexBytes = (IsByteRun(run) || run == 2 || run == 4) ? 0 : size / word * sizeof(uint32_t);
+                 const uint32_t reserved = 4 * size + indexBytes;
+-                if (h > (rows < 32 ? 32 : rows) || budget < reserved + slots_ * 1024) continue;
++                if (budget < reserved + slots_ * 1024) continue;
+                 cols_ = static_cast<uint32_t>(w / run);
+                 rectRows_ = h;
+                 rectWidth_ = w;
+@@ -385,7 +391,8 @@
+         SetFlag<HardEvent::S_V>(event);
+         WaitFlag<HardEvent::S_V>(event);
+         for (uint32_t n = 8; n < perCol; n *= 2) {
+-            Adds(index[n], index, static_cast<int32_t>(n / lanes * rectWidth_), static_cast<int32_t>(n));
++            const uint32_t more = static_cast<uint32_t>(Minimum(n, perCol - n));
++            Adds(index[n], index, static_cast<int32_t>(n / lanes * rectWidth_), static_cast<int32_t>(more));
+             PipeBarrier<PIPE_V>();
+         }
+         for (uint32_t c = 1; c < cols_; c *= 2) {

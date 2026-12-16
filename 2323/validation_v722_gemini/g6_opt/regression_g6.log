@@ -1,0 +1,16 @@
+=== G6 Offline Regression & Pre-Flight Verification (2026-12-16) ===
+Base Trunk: ConfusionTransposeD_2323_V718_CODEX_G4.zip (commit 85eebba6dc40ed6c4ee3c49366ca5b3236d76135)
+[PATCH] G6A_KEY11_12_BATCH_SHIFT_OFF32.patch: 126 lines (op_kernel/confusion_transpose_d.cpp only: RawBatch + BatchGather)
+[CCE+AUDIT] g6a: PASS (0 lambdas, 0 std::, 0 bare DataCopy, 512B disjoint core writes verified)
+
+--- G6A Full Gates ---
+  [regression]        PASS: 18632 cases (KEY_CASES 11:433 12:108), MAX_UB=192512, MAX_DMA_BLOCKS=4095
+  [replay500]         PASS: 500/500 cases (4/4 Key 11 off32 cases upgraded to 7-core parallel, 0 unintended diffs)
+    perm_7x20x64_dt9_off32:  1-core -> 7-core parallel, ub 184320 -> 30720 (-83.3%)
+    perm_7x20x64_dt0_off32:  1-core -> 7-core parallel, ub 107520 -> 15360 (-85.7%)
+    perm_7x20x64_dt1_off32:  1-core -> 7-core parallel, ub  71680 -> 10240 (-85.7%)
+    perm_7x20x64_dt27_off32: 1-core -> 7-core parallel, ub  71680 -> 10240 (-85.7%)
+  [extended]          PASS: 10080 cases (BATCH_SELECTED=960, IDLE_GUARDS=5), MAX_UB=192512
+  [stratified]        PASS: 528 cases, MAX_UB=192512
+  [dtype_specialized] PASS: 11/11 DTYPE_X specializations (DT=0,1,2,3,4,6,7,8,9,10,27), MAX_UB=192512
+  [g6a_batch_stress]  PASS: 1240 cases (key11_hits=482, key12_hits=541, yBias in {0,2,4,8,16,32,64,96,128,256,480}), MAX_UB=192512

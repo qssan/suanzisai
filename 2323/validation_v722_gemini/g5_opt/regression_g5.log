@@ -1,0 +1,39 @@
+=== G5 Offline Regression & Pre-Flight Verification (2026-12-16) ===
+Base Trunk: ConfusionTransposeD_2323_V718_CODEX_G4.zip (commit 85eebba6dc40ed6c4ee3c49366ca5b3236d76135)
+[PATCH] G5A_KEY6_UNDER16K_FAST_O0.patch: 301 lines (op_kernel/confusion_transpose_d.cpp only)
+[PATCH] G5B_KEY7_NLAST_OFF32_FUSE.patch: 117 lines (op_kernel/confusion_transpose_d.h only)
+[CCE+AUDIT] g5a: PASS (0 lambdas, 0 std::, 0 bare DataCopy, GridTranspose CTD_GRID call sites=1, TPipe=1, UB160=163840ULL preserved)
+[CCE+AUDIT] g5b: PASS (0 lambdas, 0 std::, 0 bare DataCopy, nBurst<=4095 guarded in IssueDensePackTo, 32B aligned UB offsets, UB160=163840ULL preserved)
+
+--- G5A Symbol Size Proxy (x86-64 g++ -O2 -DCTD_SOFT_MOCK, FP32) ---
+  H2       GridTranspose<CTDCompact>: 3,667 B | FinishGridTile: 2,358 B (sum 6,025 B)
+  V718_G4B GridTranspose<CTDCompact>: 2,814 B | FinishGridTile: 2,448 B | IssueGridRead: 724 B (sum 5,986 B + 14-arg call & WriteSplitGridTile in hot loop)
+  G5A      GridTranspose<CTDCompact>: 4,402 B | FinishGridTile:   318 B (sum 4,720 B) | noinline cold: CanShiftGrid=247 B, RunGridShifted=4,831 B
+
+--- G5A Full Gates ---
+  [regression]        PASS: 18632 cases, MAX_UB=192512, MAX_DMA_BLOCKS=4095
+  [replay500]         PASS: 500/500 cases (0 metric diffs vs V718_G4B)
+  [extended]          PASS: 10080 cases, MAX_UB=192512
+  [stratified]        PASS: 528 cases, MAX_UB=192512
+  [dtype_specialized] PASS: 11/11 DTYPE_X specializations (DT=0,1,2,3,4,6,7,8,9,10,27), MAX_UB=192512
+  [ub160_audit]       PASS: mat_1024x1024_int64_o0/o32 peakUB=163840 (<=163840)
+  [g4_new_boundaries] PASS: reshape=117, empty_single=192, large=105, dtype_core_bias=440
+
+--- G5B Full Gates ---
+  [regression]        PASS: 18632 cases, MAX_UB=192512, MAX_DMA_BLOCKS=4095
+  [replay500]         PASS: 500/500 cases (17/22 Key 7 cases improved, 0 regressions, UB unchanged)
+    perm_8x16x64x64_dt0_off32:  wrCall 118->40 (-66.1%), wrSeg 118->40, ub=65536
+    perm_8x16x64x64_dt1_off32:  wrCall 118->40 (-66.1%), wrSeg 118->40, ub=65536
+    perm_8x16x64x64_dt27_off32: wrCall 118->40 (-66.1%), wrSeg 118->40, ub=65536
+    perm_8x16x64x64_dt4_off32:  wrCall 118->40 (-66.1%), wrSeg 118->40, ub=65536
+    perm_8x16x64x64_dt9_off32:  wrCall 158->80 (-49.4%), wrSeg 158->80, ub=131072
+    nhwc_c100_p2_dt9_off0:      wrCall 22->8 (-63.6%),   wrSeg 22->8,   ub=65536
+    nhwc_c96_p2_dt9_off32:      wrCall 22->8 (-63.6%),   wrSeg 22->8,   ub=65536
+    nhwc_c80_p2_dt9_off0/32:    wrCall 19->7 (-63.2%),   wrSeg 19->7,   ub=65536
+    nhwc_c48/80/96_p2_*_off32:  wrCall 10->4 (-60.0%),   wrSeg 10->4,   ub=49280..59136
+  [extended]          PASS: 10080 cases, MAX_UB=192512
+  [stratified]        PASS: 528 cases, MAX_UB=192512
+  [dtype_specialized] PASS: 11/11 DTYPE_X specializations (DT=0,1,2,3,4,6,7,8,9,10,27), MAX_UB=192512
+  [ub160_audit]       PASS: mat_1024x1024_int64_o0/o32 peakUB=163840 (<=163840)
+  [g4_new_boundaries] PASS: reshape=117, empty_single=192, large=105, dtype_core_bias=440
+  [nlast_stress]      PASS: total=2140, key7_hits=1476, maxUb=192512 (incl. rows=5000 run=32B anti-4095 test)

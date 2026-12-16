@@ -1,0 +1,126 @@
+--- a/op_kernel/confusion_transpose_d.cpp
++++ b/op_kernel/confusion_transpose_d.cpp
+@@ -880,10 +880,12 @@
+ __aicore__ inline void RawBatch(GM_ADDR x,GM_ADDR y,const CTDSmall& p)
+ {
+     const uint32_t batches=p.ubStride,id=GetBlockIdx();if(id>=batches)return;
+-    const bool aligned=(reinterpret_cast<uint64_t>(y)&511U)==0;
+-    if constexpr(Large){if(!aligned){RunBatchFallback(x,y,p);return;}}
+-    if(!aligned&&id)return;
+-    const uint32_t amount=aligned?1U:p.groups,first=aligned?id:0,stop=aligned?id+1:batches;
++    const uint32_t yBias=static_cast<uint32_t>(reinterpret_cast<uint64_t>(y)&511U);
++    const bool aligned=(yBias==0U);
++    const bool canShift=(!aligned&&(yBias&31U)==0U&&(p.total&511U)==0U&&yBias<p.total);
++    if constexpr(Large){if(!aligned&&!canShift){RunBatchFallback(x,y,p);return;}}
++    if(!aligned&&!canShift&&id)return;
++    const uint32_t amount=(aligned||canShift)?1U:p.groups,first=(aligned||canShift)?id:0,stop=(aligned||canShift)?id+1:batches;
+     const uint32_t word=kPayloadBytes?(kPayloadBytes>=4?4U:2U):p.ubLine,lanes=p.run/word,capacity=amount*p.total;
+     auto in=(__ubuf__ uint8_t*)uint64_t(256);auto out=(__ubuf__ uint8_t*)uint64_t(256+capacity);
+     auto index=(__ubuf__ int32_t*)uint64_t(256+2*capacity);
+@@ -893,6 +895,18 @@
+         for(uint32_t lane=0;lane<lanes;++lane)index[at++]=static_cast<int32_t>(from+lane*word);
+     }
+     RawScalarReady();RawRepeat(index,p.srcGap,p.blocks/p.srcLine,p.srcLine*p.run);
++    if(canShift){
++        if(id){
++            RawRead(in,x+uint64_t(id-1U)*p.total,p.total);wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
++            RawReorderWord(out,in,index+(p.total-yBias)/word,word,yBias,p.total);
++            RawWrite(y+uint64_t(id)*p.total-yBias,out,1,yBias);
++        }
++        const uint32_t writeBytes=(id+1U<batches)?(p.total-yBias):p.total;
++        RawRead(in,x+uint64_t(id)*p.total,p.total);wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
++        RawReorderWord(out,in,index,word,writeBytes,p.total);
++        RawWrite(y+uint64_t(id)*p.total,out,1,writeBytes);
++        return;
++    }
+     RawRepeat(index,p.total/word,amount,p.total);
+     for(uint32_t batch=first;batch<stop;batch+=amount){
+         const uint32_t bytes=static_cast<uint32_t>(Minimum(amount,stop-batch))*p.total;
+@@ -948,11 +962,13 @@
+ {
+     const uint32_t batches = p.ubStride, id = GetBlockIdx();
+     if (id >= batches) return;
+-    const bool aligned = (reinterpret_cast<uint64_t>(y) & 511U) == 0U;
+-    if (!aligned && id) return;
+-    const uint32_t amount = aligned ? 1U : p.groups;
++    const uint32_t yBias = static_cast<uint32_t>(reinterpret_cast<uint64_t>(y) & 511U);
++    const bool aligned = (yBias == 0U);
++    const bool canShift = (!aligned && (yBias & 31U) == 0U && (p.total & 511U) == 0U && yBias < p.total);
++    if (!aligned && !canShift && id) return;
++    const uint32_t amount = (aligned || canShift) ? 1U : p.groups;
+     if (!amount) return;
+-    const uint32_t first = aligned ? id : 0U, stop = aligned ? id + 1 : batches;
++    const uint32_t first = (aligned || canShift) ? id : 0U, stop = (aligned || canShift) ? id + 1 : batches;
+     const uint32_t word = kPayloadBytes >= 4 ? 4U : p.ubLine, lanes = p.run / word;
+     const uint32_t capacity = amount * p.total, wordsPerBatch = p.total / word;
+     TPipe pipe;
+@@ -965,7 +981,45 @@
+     GlobalTensor<uint8_t> src, dst;
+     src.SetGlobalBuffer(x, uint64_t(batches) * p.total);
+     dst.SetGlobalBuffer(y, uint64_t(batches) * p.total);
+-    bool indexed = false;
++    auto index = table.Get<int32_t>();
++    {
++        uint32_t at = 0;
++        for (uint32_t c = 0; c < p.srcLine; ++c) {
++            uint32_t from = c * p.run;
++            for (uint32_t r = 0; r < p.lines; ++r) {
++                for(uint32_t lane=0;lane<lanes;++lane)index.SetValue(at++,static_cast<int32_t>(from+lane*word));
++                from += uint32_t(p.blocks) * p.run;
++            }
++        }
++        const auto event = pipe.FetchEventID(HardEvent::S_V);
++        SetFlag<HardEvent::S_V>(event); WaitFlag<HardEvent::S_V>(event);
++        RepeatOffsets(index, p.srcGap, p.blocks / p.srcLine, p.srcLine * p.run);
++        RepeatOffsets(index, wordsPerBatch, amount, p.total);
++    }
++    if (canShift) {
++        if (id) {
++            auto a = input.AllocTensor<uint8_t>();
++            DataCopyPad(a, src[uint64_t(id - 1U) * p.total], DataCopyExtParams{1, p.total, 0, 0, 0},
++                        DataCopyPadExtParams<uint8_t>{false, 0, 0, 0});
++            input.EnQue(a); a = input.DeQue<uint8_t>();
++            auto b = output.AllocTensor<uint8_t>();
++            Reorder(b, a, table.Get<uint32_t>()[(p.total - yBias) / word], word, yBias);
++            output.EnQue(b); input.FreeTensor(a); b = output.DeQue<uint8_t>();
++            DataCopyPad(dst[uint64_t(id) * p.total - yBias], b, DataCopyExtParams{1, yBias, 0, 0, 0});
++            output.FreeTensor(b);
++        }
++        const uint32_t writeBytes = (id + 1U < batches) ? (p.total - yBias) : p.total;
++        auto a = input.AllocTensor<uint8_t>();
++        DataCopyPad(a, src[uint64_t(id) * p.total], DataCopyExtParams{1, p.total, 0, 0, 0},
++                    DataCopyPadExtParams<uint8_t>{false, 0, 0, 0});
++        input.EnQue(a); a = input.DeQue<uint8_t>();
++        auto b = output.AllocTensor<uint8_t>();
++        Reorder(b, a, table.Get<uint32_t>(), word, writeBytes);
++        output.EnQue(b); input.FreeTensor(a); b = output.DeQue<uint8_t>();
++        DataCopyPad(dst[uint64_t(id) * p.total], b, DataCopyExtParams{1, writeBytes, 0, 0, 0});
++        output.FreeTensor(b);
++        return;
++    }
+     for (uint32_t batch = first; batch < stop; batch += amount) {
+         const uint32_t active = static_cast<uint32_t>(Minimum(amount, stop - batch));
+         const uint32_t bytes = active * p.total;
+@@ -974,22 +1028,6 @@
+         DataCopyPad(a, src[offset], DataCopyExtParams{1, bytes, 0, 0, 0},
+                     DataCopyPadExtParams<uint8_t>{false, 0, 0, 0});
+         input.EnQue(a);
+-        if (!indexed) {
+-            auto index = table.Get<int32_t>();
+-            uint32_t at = 0;
+-            for (uint32_t c = 0; c < p.srcLine; ++c) {
+-                uint32_t from = c * p.run;
+-                for (uint32_t r = 0; r < p.lines; ++r) {
+-                    for(uint32_t lane=0;lane<lanes;++lane)index.SetValue(at++,static_cast<int32_t>(from+lane*word));
+-                    from += uint32_t(p.blocks) * p.run;
+-                }
+-            }
+-            const auto event = pipe.FetchEventID(HardEvent::S_V);
+-            SetFlag<HardEvent::S_V>(event); WaitFlag<HardEvent::S_V>(event);
+-            RepeatOffsets(index, p.srcGap, p.blocks / p.srcLine, p.srcLine * p.run);
+-            RepeatOffsets(index, wordsPerBatch, amount, p.total);
+-            indexed = true;
+-        }
+         a = input.DeQue<uint8_t>();
+         auto b = output.AllocTensor<uint8_t>();
+         Reorder(b, a, table.Get<uint32_t>(), word, bytes);
