@@ -1,0 +1,18 @@
+=== G11 Offline Regression & Pre-Flight Verification (2026-12-16) ===
+Base Trunk: ConfusionTransposeD_2323_V718_CODEX_G4.zip (commit 85eebba6dc40ed6c4ee3c49366ca5b3236d76135)
+[PATCH] G11A_KEY10_BYTE_MERGED_SEED.patch: 72 lines (BytePlan L363-371 + FlatByteGather L585/628; --fuzz=0 clean on G_COMBO_7)
+[CCE+AUDIT] PASS BiSheng CCE pre-flight: 2323/validation_v722_gemini/g11_opt/g11a
+
+--- G11A Full Gates ---
+  [regression]          PASS: 18632 cases (KEY_CASES 2:1896, 10:3313; +57 promoted to Key 10), MAX_UB=192512, MAX_DMA_BLOCKS=4095
+  [replay500]           PASS: 500/500 cases (12 cases eliminated float div/floor + 10-12KB scratch UB, 0 regressions)
+    descriptor_17x241_dt4_off0/32:  K 10->10, ub 53408->41120 (-12288 B, -23.0%)
+    descriptor_33x127_dt4_off0/32:  K 10->10, ub 54208->41920 (-12288 B, -22.7%)
+    descriptor_5x819_dt4_off0/32:   K 10->10, ub 53248->40960 (-12288 B, -23.1%)
+    descriptor_5x820_dt4_off0/32:   K 10->10, ub 53408->41120 (-12288 B, -23.0%)
+    mat_33x63_dt4_off0/32:          K 10->10, ub 33088->20800 (-12288 B, -37.1%)
+    mat_13x65_dt4_off0/32:          K 10->10, ub 18688-> 8512 (-10176 B, -54.5%)
+  [extended]            PASS: 10080 cases (BATCH_SELECTED=960, IDLE_GUARDS=5), MAX_UB=192512
+  [stratified]          PASS: 528 cases, MAX_UB=192512
+  [dtype_specialized]   PASS: 11/11 DTYPE_X specializations (DT=0,1,2,3,4,6,7,8,9,10,27), MAX_UB=192512
+  [combo_compat]        PASS: patch --dry-run -p1 --fuzz=0 on G_COMBO_7 (0 conflicts)

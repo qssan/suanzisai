@@ -1,0 +1,19 @@
+=== G10 Offline Regression & Pre-Flight Verification (2026-12-16) ===
+Base Trunk: ConfusionTransposeD_2323_V718_CODEX_G4.zip (commit 85eebba6dc40ed6c4ee3c49366ca5b3236d76135)
+[PATCH] G10A_HOST_NLAST_PROMOTE.patch: 12 lines (op_host/confusion_transpose_d_tiling.cpp L558 only; 0 kernel lines changed)
+[CCE+AUDIT] PASS BiSheng CCE pre-flight: 2323/validation_v722_gemini/g10_opt/g10a
+
+--- G10A Full Gates ---
+  [regression]          PASS: 18632 cases (KEY_CASES 2:1430, 7:778; +523 promoted to Key 7), MAX_UB=192512, MAX_DMA_BLOCKS=4095
+  [replay500]           PASS: 500/500 cases (22 cases promoted from Key 2 to Key 7, 0 regressions, peak UB -68.0% to -75.0%)
+    nhwc_c100_p2_dt0_off0/32:     K 2->7, ub 192512->61600 (-68.0%)
+    nhwc_c100_p2_dt1/27_off0/32:  K 2->7, ub 123264->30816 (-75.0%)
+    nhwc_c48_p2_dt0_off0/32:      K 2->7, ub 118272->29568 (-75.0%)
+    nhwc_c24_p2_dt9_off0/32:      K 2->7, ub 118272->29568 (-75.0%)
+    nhwc_c80_p2_dt1/27_off0/32:   K 2->7, ub  98560->24640 (-75.0%)
+    nhwc_c96_p2_dt1/27_off0/32:   K 2->7, ub 118272->29568 (-75.0%)
+    attn_1x33x6x16_dt9_off0/32:   K 2->7, ub 101376->25344 (-75.0%)
+    run_13x17x16_dt9_off0/32:     K 2->7, ub 113152->28288 (-75.0%)
+  [extended]            PASS: 10080 cases (BATCH_SELECTED=960, IDLE_GUARDS=5), MAX_UB=192512
+  [stratified]          PASS: 528 cases, MAX_UB=192512
+  [dtype_specialized]   PASS: 11/11 DTYPE_X specializations (DT=0,1,2,3,4,6,7,8,9,10,27), MAX_UB=192512

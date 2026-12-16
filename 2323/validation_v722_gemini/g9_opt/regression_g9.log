@@ -1,0 +1,15 @@
+=== G9 Offline Regression & Pre-Flight Verification (2026-12-16) ===
+Base Trunk: ConfusionTransposeD_2323_V718_CODEX_G4.zip (commit 85eebba6dc40ed6c4ee3c49366ca5b3236d76135)
+[PATCH] G9A_HOST_FLATPLAN_THRESHOLDS.patch: 22 lines (op_host/confusion_transpose_d_tiling.cpp L224 & L267 only; 0 kernel lines changed)
+[CCE+AUDIT] PASS BiSheng CCE pre-flight: 2323/validation_v722_gemini/g9_opt/g9a
+
+--- G9A Full Gates ---
+  [regression]          PASS: 18632 cases (KEY_CASES 3:2172, 6:188, 8:2419, 9:3302), MAX_UB=192512, MAX_DMA_BLOCKS=4095
+  [replay500]           PASS: 500/500 cases (8 surgical hits, 0 regressions)
+    nhwc_c100_p2_dt4_off0/32:     K 3->8, rdC 14->1 (-92.9%), rdS 154->1 (-99.4%), wrS 154->22 (-85.7%), ub 19712->61888
+    mat_64x128_dt1_off0/32:       K 9->6, 5hd 0->8 (HalfGrid TransDataTo5HD), ub 65536->32768 (-50.0%)
+    mat_64x128_dt27_off0/32:      K 9->6, 5hd 0->8 (HalfGrid TransDataTo5HD), ub 65536->32768 (-50.0%)
+    mat_64x64_dt0_off0/32:        K 9->6, 5hd 0->8 (WordGrid TransDataTo5HD), ub 49152->32768 (-33.3%)
+  [extended]            PASS: 10080 cases (BATCH_SELECTED=960, IDLE_GUARDS=5), MAX_UB=192512
+  [stratified]          PASS: 528 cases, MAX_UB=192512
+  [dtype_specialized]   PASS: 11/11 DTYPE_X specializations (DT=0,1,2,3,4,6,7,8,9,10,27), MAX_UB=192512

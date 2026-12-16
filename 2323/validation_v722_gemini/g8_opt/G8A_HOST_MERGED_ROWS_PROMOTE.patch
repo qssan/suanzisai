@@ -1,0 +1,24 @@
+--- a/op_host/confusion_transpose_d_tiling.cpp
++++ b/op_host/confusion_transpose_d_tiling.cpp
+@@ -502,12 +502,19 @@
+         context->SetBlockDim(1);
+         // A full group forms a 32-byte multiple. Limit setup to long runs
+         // of equally spaced output rows with enough work to amortize it.
+-        if (flat.kind == 1 && flat.rank == 2 && flat.extent[0] >= 128) {
++        if ((flat.kind == 1 || flat.kind == 0) && flat.rank == 2 && flat.extent[0] >= 120) {
+             const uint32_t row = flat.extent[1] * flat.runBytes;
+             if (row % 32) {
+                 const uint32_t group = 32U / (row & (0U - row));
+                 const uint32_t seed = group * row / flat.wordBytes;
+-                if (seed <= 288 && seed <= 2U * flat.extent[0]) {
++                const uint64_t denseIn = (uint64_t(flat.totalBytes) + 31ULL) / 32ULL * 32ULL;
++                const uint64_t denseIdx = (uint64_t(flat.totalBytes) / flat.wordBytes * 4ULL + 31ULL) / 32ULL * 32ULL;
++                const uint64_t budget = ub > 8192 ? std::min<uint64_t>(ub - 8192, 184U * 1024U) - 256U : 0ULL;
++                const uint64_t padOut = uint64_t(flat.extent[0]) * ((uint64_t(row) + 31ULL) / 32ULL * 32ULL);
++                if (flat.extent[0] >= group && flat.extent[0] <= 4095 &&
++                    2ULL * denseIn + denseIdx <= budget &&
++                    denseIn + padOut + padOut / flat.wordBytes * 4ULL <= budget &&
++                    seed <= 576 && (seed <= 288 || flat.extent[0] >= 120)) {
+                     flat.kind = 3;
+                     flat.seedGroup = group;
+                     flat.seedWords = seed;

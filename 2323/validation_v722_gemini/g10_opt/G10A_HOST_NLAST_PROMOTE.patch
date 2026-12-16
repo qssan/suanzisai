@@ -1,0 +1,11 @@
+--- a/op_host/confusion_transpose_d_tiling.cpp
++++ b/op_host/confusion_transpose_d_tiling.cpp
+@@ -555,7 +555,7 @@
+             if (count <= 4095 && count * pitch <= t.slots * t.tileBytes) t.packedRuns = count;
+         }
+         CTDGridMeta grid{};
+-        if (t.runBytes >= 32 && t.runBytes % 32 == 0 && t.totalBytes >= 32768) {
++        if (t.runBytes >= 32 && ((t.runBytes % 32 == 0 && t.totalBytes >= 32768) || (t.totalBytes >= 16384 && t.blockCount > 1))) {
+             const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
+             const uint64_t cap2 = (ub - reserve) / 2 / kAlign * kAlign;
+             const uint64_t bestTile = std::min<uint64_t>({kMaxTile, std::max(kAlign, cap2),

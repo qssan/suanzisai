@@ -1,0 +1,18 @@
+=== G8 Offline Regression & Pre-Flight Verification (2026-12-16) ===
+Base Trunk: ConfusionTransposeD_2323_V718_CODEX_G4.zip (commit 85eebba6dc40ed6c4ee3c49366ca5b3236d76135)
+[PATCH] G8A_HOST_MERGED_ROWS_PROMOTE.patch: 25 lines (op_host/confusion_transpose_d_tiling.cpp only; 0 kernel lines changed)
+[CCE+AUDIT] PASS BiSheng CCE pre-flight: 2323/validation_v722_gemini/g8_opt/g8a
+
+--- G8A Full Gates ---
+  [regression]          PASS: 18632 cases (KEY_CASES 5:2311, 8:2385, 13:217), MAX_UB=192512, MAX_DMA_BLOCKS=4095
+  [replay500]           PASS: 500/500 cases (12 cases promoted to Key 13, 0 regressions)
+    descriptor_33x127_dt0_off0/32:  key 8->13 (device RawMergedRows: 127 unaligned 132B writes -> 1 contiguous 16764B RawWrite, denseUB=50560)
+    descriptor_33x127_dt1_off0/32:  key 8->13 (device RawMergedRows: 127 unaligned 66B writes -> 1 contiguous 8382B RawWrite, denseUB=33856)
+    descriptor_33x127_dt27_off0/32: key 8->13 (device RawMergedRows: 127 unaligned 66B writes -> 1 contiguous 8382B RawWrite, denseUB=33856)
+    descriptor_5x820_dt0_off0/32:   key 5->13 (device RawMergedRows: float div/floor + 2 writes -> 0 float + 1 contiguous 16400B RawWrite, denseUB=49472)
+    descriptor_5x820_dt1_off0/32:   key 5->13 (device RawMergedRows: float div/floor + 2 writes -> 0 float + 1 contiguous 8200B RawWrite, denseUB=33088)
+    descriptor_5x820_dt27_off0/32:  key 5->13 (device RawMergedRows: float div/floor + 2 writes -> 0 float + 1 contiguous 8200B RawWrite, denseUB=33088)
+  [extended]            PASS: 10080 cases (BATCH_SELECTED=960, IDLE_GUARDS=5), MAX_UB=192512
+  [stratified]          PASS: 528 cases, MAX_UB=192512
+  [dtype_specialized]   PASS: 11/11 DTYPE_X specializations (DT=0,1,2,3,4,6,7,8,9,10,27), MAX_UB=192512
+  [g8a_merged_audit]    PASS: tested=616 key13_verified=137 max_dense_ub=163456 (device-exact RawMergedRows simulation, 32B align + int32 bounds + bit-exact)
