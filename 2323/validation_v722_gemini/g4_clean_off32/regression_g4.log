@@ -1,0 +1,43 @@
+=== G4 Offline Regression & Pre-Flight Verification (2026-12-16) ===
+Base Trunk: ConfusionTransposeD_2323_V716_H2_ULTRA_BATCH.zip (50/50 PASS, 57.57)
+[PATCH] G4C_H2_GB_UB160.patch: 158 lines (< 160: PASS)
+[PATCH] G4B_H2_SLIM_NOINLINE_GB_UB160.patch: 177 lines (< 200: PASS)
+[DRY_RUN] patch -p1 --dry-run G4C: PASS
+[DRY_RUN] patch -p1 --dry-run G4B: PASS
+[CCE] G4C: PASS BiSheng CCE pre-flight (0 lambdas, 0 host STL, all __aicore__ valid)
+[CCE] G4B: PASS BiSheng CCE pre-flight (0 lambdas, 0 host STL, all __aicore__ valid)
+[AUDIT] G4C/G4B Host SelectGridHost: span <= 512 & original H2 scoring preserved (0 G3A logic), budget = safeUb <= 163840ULL
+[AUDIT] G4C/G4B Kernel CTD_GRID GridTranspose call sites = 1 (expected == 1)
+[AUDIT] G4B noinline helpers: IssueGridShiftRead, WriteSplitGridTile, CopyShiftedTail, CopyShiftedEnd (all static __aicore__ __attribute__((noinline)), zero new TPipe)
+
+--- Symbol Size Proxy (x86-64 g++ -O2 -DCTD_SOFT_MOCK, FP32) ---
+  H2  GridTranspose<CTDCompact>: 3,667 B | FinishGridTile: 2,358 B
+  G4C GridTranspose<CTDCompact>: 3,908 B | IssueGridRead<CTDCompact>: 2,217 B | FinishGridTile: 2,708 B
+  G4B GridTranspose<CTDCompact>: 2,814 B (-28.0% vs G4C) | IssueGridRead<CTDCompact>: 724 B (-67.3% vs G4C) | FinishGridTile: 2,448 B
+
+--- UB160 & Offset Hit Audit (40 cores, 192 KB UB) ---
+  H2  mat_1024x1024_int64_o0:  key=6 peakUB=188416 (>163840!) | *_o32 fallback peakUB=192512
+  G4C mat_512x512_fp32_o0/o32: key=6 peakUB=57344/57344   writeSegs=2048/2104  readAmp=1.0000
+  G4C mat_512x512_fp16_o0/o32: key=6 peakUB=32768/32768   writeSegs=1024/1056  readAmp=1.0000
+  G4C mat_512x512_int64_o0/o32:key=6 peakUB=139264/139264 writeSegs=4096/4200  readAmp=1.0000
+  G4C mat_1024x1024_fp32_o0/o32:key=6 peakUB=106496/106496 writeSegs=16384/16592 readAmp=1.0000
+  G4C mat_1024x1024_int64_o0/o32:key=6 peakUB=163840/163840 writeSegs=16384/16512 readAmp=1.0000 (<=163840 PASS)
+  G4B (identical geometry/UB/writeSegs/readAmp to G4C across all 10 cases: PASS)
+
+--- G4C Full Gates ---
+  [regression] PASS (4.6s): 18632 cases (KEY_CASES 1:150 2:1953 3:2179 4:1914 5:2479 6:142 7:255 8:2412 9:3347 10:3256 11:433 12:108 13:22)
+  [extended] PASS (27.6s): EXTENDED_CASES=10080 BATCH_SELECTED=960 IDLE_GUARDS=5 MAX_UB=192512
+  [stratified] PASS (0.9s): STRATIFIED_CASES=528 MAX_UB=192512
+  [replay500] PASS 500/500 (0.4s) | Key6_MAX_UB=139264 B (<=163840) | MAX_DMA_BLOCKS=819 (<=4095)
+  [dtype_specialized 11/11] PASS (75.6s) (all 11 DTYPE_X specializations)
+  [G2_repro_edge_cases 39xSweep] PASS 1800/1800 (291.4s) | Key6_o0_MAX_UB=163840 B | Key6_off_MAX_UB=163840 B | MAX_DMA_BLOCKS=1504 (<=4095)
+  [G4 New Boundaries] PASS (7.4s): reshape=117 empty_single=192 large=105 (16MB..5.0GiB, 0 uint32 truncation, 0 512B conflict) dtype_core_bias=440
+
+--- G4B Full Gates ---
+  [regression] PASS (4.6s): 18632 cases (KEY_CASES 1:150 2:1953 3:2179 4:1914 5:2479 6:142 7:255 8:2412 9:3347 10:3256 11:433 12:108 13:22)
+  [extended] PASS (28.6s): EXTENDED_CASES=10080 BATCH_SELECTED=960 IDLE_GUARDS=5 MAX_UB=192512
+  [stratified] PASS (0.9s): STRATIFIED_CASES=528 MAX_UB=192512
+  [replay500] PASS 500/500 (0.4s) | Key6_MAX_UB=139264 B (<=163840) | MAX_DMA_BLOCKS=819 (<=4095)
+  [dtype_specialized 11/11] PASS (77.1s) (all 11 DTYPE_X specializations)
+  [G2_repro_edge_cases 39xSweep] PASS 1800/1800 (232.6s) | Key6_o0_MAX_UB=163840 B | Key6_off_MAX_UB=163840 B | MAX_DMA_BLOCKS=1504 (<=4095)
+  [G4 New Boundaries] PASS (6.9s): reshape=117 empty_single=192 large=105 (16MB..5.0GiB, 0 uint32 truncation, 0 512B conflict) dtype_core_bias=440
