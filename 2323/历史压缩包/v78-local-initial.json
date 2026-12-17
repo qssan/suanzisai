@@ -1,0 +1,23 @@
+{
+  "workdir": "C:\\Users\\LENOVO\\AppData\\Local\\Temp\\ctd-v78-uhkmw52v",
+  "versions": {
+    "v6A": {
+      "passed": 9890,
+      "last_line": "MAX_UB=192512 MAX_DMA_BLOCKS=4095"
+    },
+    "v76": {
+      "passed": 9890,
+      "last_line": "MAX_UB=192512 MAX_DMA_BLOCKS=4095"
+    },
+    "v77": {
+      "passed": 9890,
+      "last_line": "MAX_UB=192512 MAX_DMA_BLOCKS=4095"
+    }
+  },
+  "v77_tiling": {
+    "lines": 269,
+    "open_braces": 38,
+    "close_braces": 38,
+    "sha256": "e5029fe0e36c0a8c9a58d4f7b93d413921bdcb67385e38f6af1bf4907b0460e7"
+  }
+}
