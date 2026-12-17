@@ -15,14 +15,32 @@ __global__ __aicore__ void multilabel_margin_loss(GM_ADDR x, GM_ADDR target, GM_
     } else if constexpr (schMode == MULTILABELMARGINLOSS_TPL_SCH_MODE_5) {
         NsMultilabelMarginLoss::SmallTinyLoss<uint16_t> op;
         op.Run(x, target, y, is_target, &p);
+    } else if constexpr (schMode == MULTILABELMARGINLOSS_TPL_SCH_MODE_6) {
+        NsMultilabelMarginLoss::MultilabelMarginLoss<float, 1U> op;
+        op.Run(x, target, y, is_target, workspace, &p);
+    } else if constexpr (schMode == MULTILABELMARGINLOSS_TPL_SCH_MODE_7) {
+        NsMultilabelMarginLoss::MultilabelMarginLoss<half, 1U> op;
+        op.Run(x, target, y, is_target, workspace, &p);
+    } else if constexpr (schMode == MULTILABELMARGINLOSS_TPL_SCH_MODE_8) {
+        NsMultilabelMarginLoss::MultilabelMarginLoss<uint16_t, 1U> op;
+        op.Run(x, target, y, is_target, workspace, &p);
+    } else if constexpr (schMode == MULTILABELMARGINLOSS_TPL_SCH_MODE_9) {
+        NsMultilabelMarginLoss::MultilabelMarginLoss<float, 2U> op;
+        op.Run(x, target, y, is_target, workspace, &p);
+    } else if constexpr (schMode == MULTILABELMARGINLOSS_TPL_SCH_MODE_10) {
+        NsMultilabelMarginLoss::MultilabelMarginLoss<half, 2U> op;
+        op.Run(x, target, y, is_target, workspace, &p);
+    } else if constexpr (schMode == MULTILABELMARGINLOSS_TPL_SCH_MODE_11) {
+        NsMultilabelMarginLoss::MultilabelMarginLoss<uint16_t, 2U> op;
+        op.Run(x, target, y, is_target, workspace, &p);
     } else if constexpr (schMode == MULTILABELMARGINLOSS_TPL_SCH_MODE_1) {
-        NsMultilabelMarginLoss::MultilabelMarginLoss<float> op;
+        NsMultilabelMarginLoss::MultilabelMarginLoss<float, 0U> op;
         op.Run(x, target, y, is_target, workspace, &p);
     } else if constexpr (schMode == MULTILABELMARGINLOSS_TPL_SCH_MODE_2) {
-        NsMultilabelMarginLoss::MultilabelMarginLoss<uint16_t> op;
+        NsMultilabelMarginLoss::MultilabelMarginLoss<uint16_t, 0U> op;
         op.Run(x, target, y, is_target, workspace, &p);
     } else {
-        NsMultilabelMarginLoss::MultilabelMarginLoss<half> op;
+        NsMultilabelMarginLoss::MultilabelMarginLoss<half, 0U> op;
         op.Run(x, target, y, is_target, workspace, &p);
     }
 }

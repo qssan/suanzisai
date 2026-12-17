@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include "register/op_def_registry.h"
 #include "op_common/op_host/util/platform_util.h"
@@ -76,6 +77,9 @@ static ge::graphStatus Plan(gert::TilingContext* c)
         if (!Multiply(i < axis ? p.rows : p.width, x.GetDim(i))) return ge::GRAPH_FAILED;
     }
     p.widthAsFloat = static_cast<float>(p.width);
+    p.invWidth = p.width ? (1.0f / p.widthAsFloat) : 0.0f;
+    p.wEps = p.widthAsFloat * p.epsilon;
+    p.sqrtWidth = std::sqrt(p.widthAsFloat);
     uint64_t elements = p.rows;
     if (!Multiply(elements, p.width)) return ge::GRAPH_FAILED;
     uint64_t xPeriod = 0;
@@ -136,7 +140,7 @@ static ge::graphStatus Plan(gert::TilingContext* c)
                                            ? 0
                                            : (gSlots + bSlots) * (p.floatParams ? 4 : elemSize);
         const uint64_t required = (2 * alignedW + gSlots + bSlots) * 4 + ioExtra + paramRawExtra + 4096 + 12288;
-        if (p.width > 2048) p.wideRow = required <= ubBytes ? 1 : 0;
+        if (!p.bf16 && p.width > 2048) p.wideRow = (required + 20480ULL) <= ubBytes ? 1 : 0;
     }
 
     const uint64_t statAlign32 = 32ULL / elemSize;   // 8 for FP32, 16 for FP16/BF16 (32B cacheline safe, zero SyncAll)
@@ -165,13 +169,13 @@ static ge::graphStatus Plan(gert::TilingContext* c)
 
         // Check Split-Reduction along D (512B-aligned chunks) for few-row wide tensors (N <= 16, D >= 4096, !bf16)
         const uint64_t colChunkAlign = 512ULL / elemSize;  // 128 for FP32, 256 for FP16
-        const bool canSplitD = simpleParams && !p.floatParams &&
+        const bool canSplitD = simpleParams && !p.bf16 &&
                                p.rows >= 1 && p.rows <= 16 &&
-                               p.width >= 4096 && totalBytes >= 32768ULL;
+                               p.width >= 3072 && totalBytes >= 24576ULL;
         uint64_t splitK = 1;
         if (canSplitD) {
             const uint64_t maxByCores = cores / p.rows;
-            const uint64_t maxByWork = rowBytes / 4096ULL;  // >= 4 KB per core
+            const uint64_t maxByWork = rowBytes / 2048ULL;  // >= 2 KB per core (PIPE_V vectorized Phase-2!)
             const uint64_t maxByChunks = p.width / (colChunkAlign * 2ULL);
             splitK = std::min<uint64_t>({maxByCores, maxByWork, maxByChunks, 48ULL});
             if (splitK < 2) splitK = 1;
@@ -188,11 +192,11 @@ static ge::graphStatus Plan(gert::TilingContext* c)
         } else if (p.rows <= 1 || totalBytes < 8192ULL) {
             p.rowUnit = static_cast<uint32_t>(std::min<uint64_t>(p.rows ? p.rows : 1, 256));
             p.cores = 1;
-        } else if (dirGroups512 >= 2 && (dirGroups512 >= cores || dirGroups512 >= dirGroupsFb || (dirGroups512 >= 24 && totalBytes >= 262144ULL))) {
+        } else if (dirGroups512 >= 2 && (dirGroups512 >= cores || !vecParams || (dirGroups512 >= 24 && totalBytes >= 262144ULL) || (totalBytes < 131072ULL && dirGroups512 >= dirGroupsFb))) {
             // 512B-aligned x/y + 32B-aligned stats direct multi-core (eff=1.00, 48 cores, zero SyncAll!)
             p.rowUnit = static_cast<uint32_t>(dirUnit512);
             p.cores = static_cast<uint32_t>(std::min<uint64_t>(cores, dirGroups512));
-        } else if (dirGroupsFb >= 2 && (dirGroupsFb >= cores || dirGroupsFb >= 16 || (!p.bf16 && totalBytes <= 131072ULL))) {
+        } else if (dirGroupsFb >= 2 && (dirGroupsFb >= cores || dirGroupsFb >= 32 || (dirGroupsFb >= 16 && totalBytes <= 262144ULL) || (!p.bf16 && totalBytes <= 131072ULL))) {
             // 64B/32B direct multi-core for medium & odd-width shapes (zero SyncAll!)
             p.rowUnit = static_cast<uint32_t>(dirUnitFb);
             p.cores = static_cast<uint32_t>(std::min<uint64_t>(cores, dirGroupsFb));
@@ -225,17 +229,38 @@ static ge::graphStatus Plan(gert::TilingContext* c)
     auto* ws = c->GetWorkspaceSizes(1);
     if (!data || !raw || raw->GetCapacity() < sizeof(p) || !ws) return ge::GRAPH_FAILED;
     *data = p;
-    raw->SetDataSize(sizeof(p));
     ws[0] = wsSize ? (wsSize + platform.GetLibApiWorkSpaceSize()) : 0;
     c->SetBlockDim(p.cores);
     const bool fastSimple = simpleParams && !p.floatParams && (p.useWorkspace != 2U) && (p.width <= 2048 || p.wideRow);
+    const uint64_t tinyBlk = 32ULL / elemSize;
+    const uint64_t tinyStride = (p.width + tinyBlk - 1ULL) / tinyBlk * tinyBlk;
+    const uint64_t unitRows = p.rowUnit ? static_cast<uint64_t>(p.rowUnit) : 1ULL;
+    const uint64_t totalGroups = (p.rows + unitRows - 1ULL) / unitRows;
+    const uint64_t maxGroupsPerCore = (totalGroups + p.cores - 1ULL) / p.cores;
+    const uint64_t maxRowsPerCore = std::min<uint64_t>(p.rows, maxGroupsPerCore * unitRows);
+    const uint64_t tinyElemCap = (type == ge::DT_FLOAT) ? 12288ULL : 8192ULL;
+    const bool tinyFast = fastSimple && !p.bf16 && p.useWorkspace == 0U &&
+                          p.rows > 0ULL && maxRowsPerCore <= 255ULL &&
+                          p.width > 0ULL && p.width <= 512ULL &&
+                          (maxRowsPerCore * tinyStride) <= tinyElemCap;
+    const bool tinyBf16 = fastSimple && p.bf16 && p.useWorkspace == 0U &&
+                          p.rows > 0ULL && maxRowsPerCore <= 64ULL &&
+                          p.width > 0ULL && p.width <= 64ULL &&
+                          (maxRowsPerCore * tinyStride) <= 2048ULL;
+    const bool needColdTail = (p.expanded != 0U) || (p.rowBroadcastParams == 1U);
+    const bool isTiny64 = tinyFast || tinyBf16;
+    raw->SetDataSize(needColdTail ? sizeof(LayerNormV3TilingData)
+                                  : (isTiny64 ? 64U : sizeof(LayerNormV3FastTilingData)));
     uint64_t tKey = GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_0);
     if (type == ge::DT_FLOAT) {
-        tKey = fastSimple ? GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_1)
-                          : GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_4);
+        tKey = tinyFast ? GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_5)
+                        : (fastSimple ? GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_1)
+                                      : GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_4));
     } else if (fastSimple) {
-        tKey = p.bf16 ? GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_3)
-                      : GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_2);
+        if (tinyFast) tKey = GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_6);
+        else if (tinyBf16) tKey = GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_7);
+        else tKey = p.bf16 ? GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_3)
+                           : GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_2);
     }
     c->SetTilingKey(tKey);
     return ge::GRAPH_SUCCESS;

@@ -221,7 +221,7 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
     // Preserve the established matrix/feature paths where A/B found them faster.
     const uint32_t last = p.axisCount - 1;
     if (p.runBytes >= 128) return false;
-    if (p.totalBytes > 16384 && p.axisCount <= 3 && p.extent[last] >= 32 && p.extent[last - 1] >= 24 &&
+    if ((p.totalBytes > 16384 || (p.totalBytes == 16384 && p.runBytes <= 4)) && p.axisCount <= 3 && p.extent[last] >= 32 && p.extent[last - 1] >= 24 &&
         p.srcStride[last - 1] == p.runBytes &&
         p.srcStride[last] == p.extent[last - 1] * p.runBytes &&
         (p.totalBytes > 32768 || (p.extent[last] * p.runBytes) % 32 == 0)) return false;
@@ -264,7 +264,8 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
     const bool cheapRow = smallGather || row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16) ||
                           (words <= 128 && row >= 8 && p.totalBytes / row <= 32);
     const uint64_t rowBudget = p.runBytes < 64 && words > 1024 && row >= 32 ? available : newBudget;
-    if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= 192) &&
+    const uint64_t maxScalar = (small && p.totalBytes / p.runBytes >= 64 && p.totalBytes / row * 4 <= p.totalBytes / p.runBytes) ? 384ULL : 192ULL;
+    if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= maxScalar) &&
         input + out + out / word * 4 <= rowBudget && p.totalBytes / row <= 4095) {
         f.kind = 1; f.tileWords = static_cast<uint32_t>(out / word); return true;
     }
@@ -389,7 +390,7 @@ bool BytePlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
 
 // Exact host-side port of v7.8 SelectGrid for CTDCompact (axisCount <= 4, <= 4GB).
 // Runtime y % 512 ownership check remains on device in CTD_GRID.
-bool SelectGridHost(const CTDCompact& p, uint64_t ub, CTDGridMeta& g)
+bool SelectGridHost(const CTDCompact& p, CTDGridMeta& g)
 {
     const uint64_t totalBytes = p.totalBytes;
     if (p.axisCount < 2 || totalBytes < 16384 || totalBytes > UINT32_MAX) return false;
@@ -403,8 +404,7 @@ bool SelectGridHost(const CTDCompact& p, uint64_t ub, CTDGridMeta& g)
     const uint32_t total = p.totalBytes;
     const uint32_t word = run == 1 ? 1U : (run % 4 == 0 ? 4U : 2U);
     const uint32_t lanes = run / word;
-    const uint64_t safeUb = ub > 16384 ? std::min<uint64_t>(ub - 16384, 180224ULL) : (ub > 4096 ? ub - 4096 : ub);
-    const uint32_t budget = static_cast<uint32_t>(std::max<uint64_t>(uint64_t(p.tileBytes) * p.slots, safeUb));
+    const uint32_t budget = p.tileBytes * p.slots;
     uint32_t step = run;
     for (uint32_t i = fast + 1; i <= last; ++i) step *= p.extent[i];
     const uint32_t align = p.blockCount == 1 ? 32U : 512U;
@@ -425,12 +425,11 @@ bool SelectGridHost(const CTDCompact& p, uint64_t ub, CTDGridMeta& g)
         const uint32_t groups = total / rows / (block * pack);
         if (!groups) continue;
         const uint32_t need = (p.blockCount - 1) / groups + 1;
-        uint32_t width = std::min<uint32_t>(rows, 256);
-        const bool use5hd = run == 1 || run == 2 || (run == 4 && span >= 16);
+        uint32_t width = std::min<uint32_t>(rows, 128);
         const uint32_t maxTableRows = 8192 / (span * lanes);
-        const uint32_t tableBytes = use5hd ? 0U : span * lanes * 4U;
+        const uint32_t tableBytes = run == 1 ? 0U : span * lanes * 4U;
         const uint32_t full = budget / (2 * block + tableBytes);
-        if (use5hd || full <= maxTableRows) {
+        if (run == 1 || full <= maxTableRows) {
             width = std::min(width, full);
         } else {
             width = std::min(width, (budget - maxTableRows * tableBytes) / (2 * block));
@@ -449,11 +448,10 @@ bool SelectGridHost(const CTDCompact& p, uint64_t ub, CTDGridMeta& g)
         const uint32_t waves = (jobs - 1) / p.blockCount + 1;
         const uint32_t area = width * span;
         const uint32_t tableRows = std::min(width, maxTableRows);
-        const bool multiTile = waves > 1 || pack > 1;
-        const uint32_t depth = multiTile && 4 * area * run + tableRows * tableBytes <= budget ? 2U : 1U;
+        const uint32_t depth = waves > 1 && 4 * area * run + tableRows * tableBytes <= budget ? 2U : 1U;
         const uint64_t score = uint64_t(waves) * pack *
             (96 * (1 + std::min(n1, n2)) + span / 2 + width / 4 + area * run / 128 + 12 * (width / tableRows)) *
-            (depth == 1 && multiTile ? 5ULL : 4ULL);
+            (depth == 1 && waves > 1 ? 5ULL : 4ULL);
         if (score < best) {
             best = score;
             g = {span, width, rows, n2, planes, jobs, step, depth, tableRows, pack};
@@ -502,12 +500,19 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
         context->SetBlockDim(1);
         // A full group forms a 32-byte multiple. Limit setup to long runs
         // of equally spaced output rows with enough work to amortize it.
-        if (flat.kind == 1 && flat.rank == 2 && flat.extent[0] >= 128) {
+        if ((flat.kind == 1 || flat.kind == 0) && flat.rank == 2 && flat.extent[0] >= 120) {
             const uint32_t row = flat.extent[1] * flat.runBytes;
             if (row % 32) {
                 const uint32_t group = 32U / (row & (0U - row));
                 const uint32_t seed = group * row / flat.wordBytes;
-                if (seed <= 288 && seed <= 2U * flat.extent[0]) {
+                const uint64_t denseIn = (uint64_t(flat.totalBytes) + 31ULL) / 32ULL * 32ULL;
+                const uint64_t denseIdx = (uint64_t(flat.totalBytes) / flat.wordBytes * 4ULL + 31ULL) / 32ULL * 32ULL;
+                const uint64_t budget = ub > 8192 ? std::min<uint64_t>(ub - 8192, 184U * 1024U) - 256U : 0ULL;
+                const uint64_t padOut = uint64_t(flat.extent[0]) * ((uint64_t(row) + 31ULL) / 32ULL * 32ULL);
+                if (flat.extent[0] >= group && flat.extent[0] <= 4095 &&
+                    2ULL * denseIn + denseIdx <= budget &&
+                    denseIn + padOut + padOut / flat.wordBytes * 4ULL <= budget &&
+                    seed <= 576 && (seed <= 288 || flat.extent[0] >= 120)) {
                     flat.kind = 3;
                     flat.seedGroup = group;
                     flat.seedWords = seed;
@@ -555,23 +560,10 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
             if (count <= 4095 && count * pitch <= t.slots * t.tileBytes) t.packedRuns = count;
         }
         CTDGridMeta grid{};
-        if (t.runBytes >= 32 && t.runBytes % 32 == 0 && t.totalBytes >= 32768) {
-            const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
-            const uint64_t cap2 = (ub - reserve) / 2 / kAlign * kAlign;
-            const uint64_t bestTile = std::min<uint64_t>({kMaxTile, std::max(kAlign, cap2),
-                (1 + (std::min<uint64_t>(t.totalBytes, kMaxTile) - 1) / kAlign) * kAlign});
-            if (bestTile >= t.tileBytes && bestTile >= t.runBytes) {
-                t.tileBytes = static_cast<uint32_t>(bestTile);
-                t.slots = 2;
-                if (t.axisCount && t.srcStride[t.axisCount - 1] - t.runBytes <= UINT32_MAX) {
-                    const uint64_t paddedRun = (uint64_t(t.runBytes) + kAlign - 1) / kAlign * kAlign;
-                    t.batchRuns = static_cast<uint32_t>(std::max<uint64_t>(1,
-                        std::min<uint64_t>({uint64_t(4095), t.extent[t.axisCount - 1], t.tileBytes / paddedRun})));
-                }
-            }
+        if (t.runBytes >= 32 && ((t.runBytes % 32 == 0 && t.totalBytes >= 32768) || (t.totalBytes >= 16384 && t.blockCount > 1))) {
             if (!Store(context, t)) return ge::GRAPH_FAILED;
             context->SetTilingKey(GET_TPL_TILING_KEY(CTD_NLAST));
-        } else if (SelectGridHost(t, ub, grid)) {
+        } else if (SelectGridHost(t, grid)) {
             CTDGrid gt{t, grid};
             if (!Store(context, gt)) return ge::GRAPH_FAILED;
             context->SetTilingKey(GET_TPL_TILING_KEY(CTD_GRID));

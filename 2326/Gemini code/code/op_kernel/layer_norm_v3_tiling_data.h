@@ -2,23 +2,21 @@
 #include <stdint.h>
 
 constexpr uint32_t LN_MAX_RANK = 25;
-struct LayerNormV3TilingData {
-    uint64_t rows, width, shape[LN_MAX_RANK];
-    uint64_t gammaStride[LN_MAX_RANK], betaStride[LN_MAX_RANK];
-    uint64_t gammaPeriod, betaPeriod, xStride[LN_MAX_RANK], outputSize;
-    uint32_t expanded;
-    uint32_t rank, cores, bf16;
-    float epsilon;
-    float widthAsFloat;
-    uint32_t floatParams;
-    uint32_t wideRow;
-    uint32_t rowUnit;
-    uint32_t statSlotBytes;
-    uint32_t useWorkspace;
-    uint32_t ubBytes;
-    uint32_t rowBroadcastParams;
-    uint32_t gammaElems;
-    uint32_t betaElems;
+struct LayerNormV3FastTilingData {
+    // Cacheline 0 (exact 64 bytes = 8 x uint64_t): ALL fields read by RunTiny / RunTinyBf16!
+    uint64_t rows, width, gammaPeriod, betaPeriod;
+    float epsilon, widthAsFloat, invWidth, wEps, sqrtWidth;
+    uint32_t cores, rowUnit, statSlotBytes;
+    // Cacheline 1 (48 bytes = 6 x uint64_t): extra header fields for RunFast / Run
+    uint64_t outputSize;
+    uint32_t bf16, wideRow, useWorkspace, ubBytes;
+    uint32_t floatParams, rowBroadcastParams, gammaElems, betaElems, expanded, rank;
+};
+
+struct LayerNormV3TilingData : LayerNormV3FastTilingData {
+    // Cold 800-byte shape/stride arrays (only read by expanded / row-broadcast fallback paths)
+    uint64_t shape[LN_MAX_RANK];
+    uint64_t gammaStride[LN_MAX_RANK], betaStride[LN_MAX_RANK], xStride[LN_MAX_RANK];
 };
 
 #ifdef LN_HOST_SHAPES
