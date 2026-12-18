@@ -1,0 +1,33 @@
+--- a/op_host/confusion_transpose_d_tiling.cpp
++++ b/op_host/confusion_transpose_d_tiling.cpp
+@@ -362,12 +362,16 @@
+         seed *= group;
+     }
+     const bool useSeed = seed % 8 == 0 && seed <= 64;
+-    const uint64_t scratch = useSeed ? 0 : 3 * ((std::min<uint64_t>(total, 1024) * 4 + 31) / 32 * 32);
++    const uint64_t scratch1024 = 3 * ((std::min<uint64_t>(total, 1024) * 4 + 31) / 32 * 32);
++    const uint64_t scratch2048 = 3 * ((std::min<uint64_t>(total, 2048) * 4 + 31) / 32 * 32);
++    const uint64_t bigCap = std::min<uint64_t>(available, 172U * 1024U);
++    const bool useBigScratch = !useSeed && total > 1024 && buffers + scratch2048 <= bigCap;
++    const uint64_t scratch = useSeed ? 0 : (useBigScratch ? scratch2048 : scratch1024);
+     if (buffers + scratch > available) return false;
+     f.totalBytes = static_cast<uint32_t>(total); f.wordBytes = 1;
+     f.tileWords = static_cast<uint32_t>(total); f.rank = p.axisCount;
+     f.runBytes = static_cast<uint32_t>(p.runBytes); f.kind = useSeed ? 2 : 0;
+-    f.seedWords = useSeed ? static_cast<uint32_t>(seed) : 0;
++    f.seedWords = useSeed ? static_cast<uint32_t>(seed) : (useBigScratch ? 2048U : 0U);
+     f.seedAxis = axis; f.seedGroup = group;
+     for (uint32_t d = 0; d < p.axisCount; ++d) {
+         f.extent[d] = static_cast<uint32_t>(p.extent[d]);
+--- a/op_kernel/confusion_transpose_d.cpp
++++ b/op_kernel/confusion_transpose_d.cpp
+@@ -450,7 +450,8 @@
+ {
+     if (GetBlockIdx()) return;
+     const uint32_t total = p.totalBytes;
+-    const uint32_t scratchWords = static_cast<uint32_t>(Minimum(total, 1024));
++    const uint32_t maxScratch = (p.kind == 0 && p.seedWords == 2048U) ? 2048U : 1024U;
++    const uint32_t scratchWords = static_cast<uint32_t>(Minimum(total, maxScratch));
+     TPipe pipe;
+     TQue<QuePosition::VECIN, 1> input;
+     TQue<QuePosition::VECOUT, 1> output;

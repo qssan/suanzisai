@@ -108,7 +108,7 @@ bool MakePlan(gert::TilingContext* context, uint64_t ub, uint32_t cores, Confusi
             grain = std::max(grain, std::min<uint64_t>(extentLast, kGrain / 32) * 32);
         }
     }
-    if (plan.runBytes >= 32 && plan.runBytes <= 512 && 512 % plan.runBytes == 0 && used >= 32768) grain = 2048;
+    if (plan.runBytes >= 32 && used > kGrain) grain = plan.runBytes <= 2048 ? 2048 : std::min<uint64_t>(kGrain, (plan.runBytes + 511ULL) / 512ULL * 512ULL);
     plan.blockCount = static_cast<uint32_t>(std::min<uint64_t>(cores, 1 + (used - 1) / grain));
     if (paddedRun && plan.srcStride[plan.axisCount - 1] - plan.runBytes <= UINT32_MAX) {
         plan.batchRuns = static_cast<uint32_t>(std::max<uint64_t>(1,
@@ -567,6 +567,9 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
             CTDGrid gt{t, grid};
             if (!Store(context, gt)) return ge::GRAPH_FAILED;
             context->SetTilingKey(GET_TPL_TILING_KEY(CTD_GRID));
+        } else if (t.blockCount > 1 && (t.runBytes > 8 || t.axisCount < 2 || t.extent[t.axisCount - 1] < 16 || t.srcStride[t.axisCount - 2] != t.runBytes)) {
+            if (!Store(context, t)) return ge::GRAPH_FAILED;
+            context->SetTilingKey(GET_TPL_TILING_KEY(CTD_NLAST));
         } else {
             if (!Store(context, t)) return ge::GRAPH_FAILED;
             context->SetTilingKey(GET_TPL_TILING_KEY(CTD_COMPACT));

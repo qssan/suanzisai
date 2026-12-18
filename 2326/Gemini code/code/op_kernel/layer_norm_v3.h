@@ -115,7 +115,9 @@ public:
         const uint32_t full = width / 64U;
         const uint32_t tail = width & 63U;
         const uint32_t chunks = full + (tail ? 1U : 0U);
-        const uint32_t swElems = (width <= 64U) ? rowsPad : (chunks * rowsPad);
+        const bool useBrs = (width >= 128U && width <= 512U && tail == 0U && width == rowStride);
+        const uint32_t blkCols = width / 8U;
+        const uint32_t swElems = (width <= 64U) ? rowsPad : (useBrs ? (rows * blkCols) : (chunks * rowsPad));
         const uint32_t bSw = swElems * sizeof(float);
         const uint32_t bStat32 = rowsPad * sizeof(float);
         const uint32_t bBrc = rowsPad * 8U * sizeof(float);
@@ -207,6 +209,14 @@ public:
 
         if (width <= 64U) {
             WholeReduceSum(mean32, x32, static_cast<int32_t>(width), static_cast<int32_t>(rows), 1, 1, static_cast<int32_t>(repStride));
+        } else if (useBrs) {
+            const uint32_t maxR = 255U / full;
+            for (uint32_t r0 = 0; r0 < rows; r0 += maxR) {
+                const uint32_t rn = (rows - r0 < maxR) ? (rows - r0) : maxR;
+                BlockReduceSum(sumWork[r0 * blkCols], x32[r0 * rowStride], static_cast<int32_t>(rn * full), 64, 1, 1, 8);
+            }
+            PipeBarrier<PIPE_V>();
+            WholeReduceSum(mean32, sumWork, static_cast<int32_t>(blkCols), static_cast<int32_t>(rows), 1, 1, static_cast<int32_t>(full));
         } else {
             for (uint32_t c = 0; c < full; ++c) {
                 WholeReduceSum(sumWork[c * rowsPad], x32[c * 64U], 64, static_cast<int32_t>(rows), 1, 1, static_cast<int32_t>(repStride));
@@ -249,6 +259,14 @@ public:
         PipeBarrier<PIPE_V>();
         if (width <= 64U) {
             WholeReduceSum(rstd32, y32, static_cast<int32_t>(width), static_cast<int32_t>(rows), 1, 1, static_cast<int32_t>(repStride));
+        } else if (useBrs) {
+            const uint32_t maxR = 255U / full;
+            for (uint32_t r0 = 0; r0 < rows; r0 += maxR) {
+                const uint32_t rn = (rows - r0 < maxR) ? (rows - r0) : maxR;
+                BlockReduceSum(sumWork[r0 * blkCols], y32[r0 * rowStride], static_cast<int32_t>(rn * full), 64, 1, 1, 8);
+            }
+            PipeBarrier<PIPE_V>();
+            WholeReduceSum(rstd32, sumWork, static_cast<int32_t>(blkCols), static_cast<int32_t>(rows), 1, 1, static_cast<int32_t>(full));
         } else {
             for (uint32_t c = 0; c < full; ++c) {
                 WholeReduceSum(sumWork[c * rowsPad], y32[c * 64U], 64, static_cast<int32_t>(rows), 1, 1, static_cast<int32_t>(repStride));
@@ -606,7 +624,7 @@ public:
 template<class T>
 class LayerNormV3 {
     static constexpr uint32_t chunk = 256;
-    static constexpr uint32_t batchCapFp32 = 20224;
+    static constexpr uint32_t batchCapFp32 = 19456;
     static constexpr uint32_t batchCap16 = 14848;
     static constexpr uint32_t batchCapBf16 = 9216;
     static constexpr uint32_t wideTile = 4096;
@@ -907,6 +925,17 @@ class LayerNormV3 {
         }
         const uint32_t full = width / 64U;
         const uint32_t tail = width & 63U;
+        if (width >= 128U && width <= 512U && tail == 0U && width == rowStride && rows * (width / 8U) <= 1024U) {
+            const uint32_t blkCols = width / 8U;
+            const uint32_t maxR = 255U / full;
+            for (uint32_t r0 = 0; r0 < rows; r0 += maxR) {
+                const uint32_t rn = (rows - r0 < maxR) ? (rows - r0) : maxR;
+                BlockReduceSum(work[r0 * blkCols], src[r0 * rowStride], static_cast<int32_t>(rn * full), 64, 1, 1, 8);
+            }
+            PipeBarrier<PIPE_V>();
+            WholeReduceSum(dst, work, static_cast<int32_t>(blkCols), rCnt, 1, 1, static_cast<int32_t>(full));
+            return;
+        }
         if (width >= 512U && width <= 4096U && (width & 511U) == 0 && width == rowStride && rows * full <= 1024U) {
             const uint32_t maxR = 255U / full;
             for (uint32_t r0 = 0; r0 < rows; r0 += maxR) {
@@ -1002,14 +1031,20 @@ class LayerNormV3 {
         }
         WholeReduceSum(work, src, 64, static_cast<int32_t>(full), 1, 1, 8);
         PipeBarrier<PIPE_V>();
-        Add(work, work, work[64], full - 64U);
+        if (full > 128U) {
+            Add(work, work, work[128], full - 128U);
+            PipeBarrier<PIPE_V>();
+            Add(work, work, work[64], 64);
+        } else {
+            Add(work, work, work[64], full - 64U);
+        }
         PipeBarrier<PIPE_V>();
         WholeReduceSum(dst, work, 64, 1, 1, 1, 0);
         if (tail) {
             PipeBarrier<PIPE_V>();
-            WholeReduceSum(work[136], src[full * 64U], static_cast<int32_t>(tail), 1, 1, 1, 0);
+            WholeReduceSum(work[256], src[full * 64U], static_cast<int32_t>(tail), 1, 1, 1, 0);
             PipeBarrier<PIPE_V>();
-            Add(dst, dst, work[136], 1);
+            Add(dst, dst, work[256], 1);
         }
     }
 
@@ -1800,8 +1835,7 @@ class LayerNormV3 {
         const uint64_t myTotalRows = rowEnd - rowStart;
 
         const uint32_t bf16CapDyn = (width <= 1024U) ? 10240U : batchCapBf16;
-        const uint32_t fp16CapDyn = (sizeof(P) == 2) ? 15360U : batchCap16;
-        const uint32_t cap = plan->wideRow ? rowStride : ((sizeof(T) == 4) ? batchCapFp32 : (isBf16 ? bf16CapDyn : fp16CapDyn));
+        const uint32_t cap = plan->wideRow ? rowStride : ((sizeof(T) == 4) ? batchCapFp32 : (isBf16 ? bf16CapDyn : batchCap16));
         uint32_t rowsPerBatch = plan->wideRow ? 1U : (cap / rowStride);
         if (rowsPerBatch == 0) rowsPerBatch = 1;
         const uint32_t maxBatchRows = isBf16 ? 64U : 255U;
@@ -2275,7 +2309,7 @@ class LayerNormV3 {
         const bool gScalar = (plan->gammaPeriod == 1);
         const bool bScalar = (plan->betaPeriod == 1);
         // UB budget: tile up to 8192 (FP32) / 6144 (FP16 with rawOut->x32 aliasing, <= 145 KB)
-        const uint32_t tileMax = (sizeof(T) == 4) ? 8192U : 6144U;
+        const uint32_t tileMax = (sizeof(T) == 4) ? 10240U : 7680U;
         const bool keepXInUb = (myCols > 0ULL) && (myCols <= tileMax);
         constexpr uint32_t srBlk = 32U / sizeof(T);
         const uint32_t tileCap = keepXInUb ? static_cast<uint32_t>((myCols + srBlk - 1ULL) / srBlk * srBlk) : tileMax;
@@ -2396,10 +2430,15 @@ class LayerNormV3 {
         Sync<HardEvent::MTE3_S>();
         SyncAll<true>();
 
-        // Phase 2: Unified workspace reduction (strictly post-SyncAll loads for 910B hardware safety)
+        // Phase 2: Post-SyncAll tile-0 prefetch overlapped with wsGm reduction + Sqrt (zero SyncAll straggler!)
+        const uint32_t firstP2N = (myCols < tileCap) ? static_cast<uint32_t>(myCols) : tileCap;
+        if (gScalar) Load1D(rawG, gGm, 1);
+        else if (myCols > 0ULL) Load1DAl(rawG, gGm, colStart, firstP2N, gAl32);
+        if (bScalar) Load1D(rawB, bGm, 1);
+        else if (myCols > 0ULL) Load1DAl(rawB, bGm, colStart, firstP2N, bAl32);
+        if (!keepXInUb && myCols > 0ULL) Load1DAl(rawIn, x, rowBase + colStart, firstP2N, xAl32);
         const bool overlapCastP2 = false;
         const bool prefetchX0 = false;
-        const bool prefetchGB = false;
         const uint32_t firstP2Pad = 8U;
         float dAvg = 0.0f, avg = 0.0f, inv = 0.0f;
         if (id == 0U && plan->rows > 1ULL && (wantMean || wantRstd)) {
@@ -2500,25 +2539,22 @@ class LayerNormV3 {
         }
 
         float g0 = 1.0f, b0 = 0.0f;
-        if (gScalar) {
-            Load1D(rawG, gGm, 1);
+        if (gScalar || bScalar) {
             Sync<HardEvent::MTE2_S>();
-            g0 = Number<P>::Read(rawG.GetValue(0));
-        }
-        if (bScalar) {
-            Load1D(rawB, bGm, 1);
-            Sync<HardEvent::MTE2_S>();
-            b0 = Number<P>::Read(rawB.GetValue(0));
+            if (gScalar) g0 = Number<P>::Read(rawG.GetValue(0));
+            if (bScalar) b0 = Number<P>::Read(rawB.GetValue(0));
         }
 
-        // Phase 2 Normalize & Affine on our 512B-aligned slice (ZERO second GM read of x when keepXInUb!)
+        // Phase 2 Normalize & Affine on our 512B-aligned slice (tile-0 already prefetched post-SyncAll!)
         for (uint64_t pos = 0; pos < myCols; pos += tileCap) {
             const uint32_t n = (myCols - pos < tileCap) ? static_cast<uint32_t>(myCols - pos) : tileCap;
             const uint32_t nPad = (n + 7U) / 8U * 8U;
             const bool tile0Done = false;
-            if (!keepXInUb) Load1DAl(rawIn, x, rowBase + colStart + pos, n, xAl32);
-            if (!gScalar) Load1DAl(rawG, gGm, colStart + pos, n, gAl32);
-            if (!bScalar) Load1DAl(rawB, bGm, colStart + pos, n, bAl32);
+            if (pos > 0ULL) {
+                if (!keepXInUb) Load1DAl(rawIn, x, rowBase + colStart + pos, n, xAl32);
+                if (!gScalar) Load1DAl(rawG, gGm, colStart + pos, n, gAl32);
+                if (!bScalar) Load1DAl(rawB, bGm, colStart + pos, n, bAl32);
+            }
             if (!keepXInUb || !gScalar || !bScalar) Sync<HardEvent::MTE2_V>();
             if constexpr (sizeof(T) == 2) {
                 if (!tile0Done) {

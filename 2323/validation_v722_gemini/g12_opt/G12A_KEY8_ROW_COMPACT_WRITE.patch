@@ -1,0 +1,34 @@
+--- a/op_kernel/confusion_transpose_d.cpp
++++ b/op_kernel/confusion_transpose_d.cpp
+@@ -703,7 +703,30 @@
+     uint32_t entries=padded;
+     for(uint32_t d=last;d>0;--d){RawRepeat(index,entries,p.extent[d-1],p.srcStride[d-1]);entries*=p.extent[d-1];}
+     wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
+-    RawReorderWord(out,in,index,word,outBytes,total);RawWrite(y,out,row==pitch?1:count,row==pitch?total:row);
++    RawReorderWord(out,in,index,word,outBytes,total);
++    if(row!=pitch){
++        const uint32_t low=valid&(0U-valid),group=(valid&7U)?(8U/low):1U,unit=group*valid;
++        if(count>=16U&&count>=group&&unit<=640U&&unit<=count*8U){
++            set_flag(PIPE_V,PIPE_S,EVENT_ID0);wait_flag(PIPE_V,PIPE_S,EVENT_ID0);
++            uint32_t at=0;
++            for(uint32_t g=0;g<group;++g){
++                const uint32_t base=g*pitch;
++                for(uint32_t w=0;w<valid;++w)index[at++]=static_cast<int32_t>(base+w*word);
++            }
++            RawScalarReady();
++            const uint32_t copies=count/group,delta=group*pitch,totalWords=total/word;
++            if(copies>1U)RawRepeat(index,unit,copies,delta);
++            const uint32_t tail=totalWords-copies*unit;
++            if(tail){
++                AddsImpl<int32_t>(index+copies*unit,index,static_cast<int32_t>(copies*delta),static_cast<int32_t>(tail));
++                pipe_barrier(PIPE_V);
++            }
++            RawReorderWord(in,out,index,word,total,outBytes);
++            RawWrite(y,in,1U,total);
++            return;
++        }
++    }
++    RawWrite(y,out,row==pitch?1:count,row==pitch?total:row);
+ }
+ __aicore__ inline void RawSmall(GM_ADDR x, GM_ADDR y, const CTDSmall& t)
+ {

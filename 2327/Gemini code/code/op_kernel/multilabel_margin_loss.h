@@ -96,7 +96,7 @@ class MultilabelMarginLoss {
     static constexpr uint32_t kLabelChunk = 1024;
     template<class A, class B> struct IsSameType { static constexpr bool k = false; };
     template<class A> struct IsSameType<A, A> { static constexpr bool k = true; };
-    TPipe pipe;
+    TPipe* pipe;
     TBuf<TPosition::VECCALC> countsBuf, labelsBuf, xBuf, x32Buf, pairBufA, pairBufB, sumWorkBuf, outBuf, brcBuf, scanOffBuf;
     GlobalTensor<T> x;
     GlobalTensor<int32_t> labels, counts, wsCounts;
@@ -142,7 +142,7 @@ class MultilabelMarginLoss {
     __aicore__ inline LocalTensor<float> GetAcc() { return pairBufB.Get<float>()[pairStride]; }
 
     template<HardEvent e> __aicore__ inline void Wait() {
-        auto id = pipe.FetchEventID(e); SetFlag<e>(id); WaitFlag<e>(id);
+        auto id = pipe->FetchEventID(e); SetFlag<e>(id); WaitFlag<e>(id);
     }
     template<class U> __aicore__ inline void Read(LocalTensor<U> dst, GlobalTensor<U> src, uint32_t n) {
         const DataCopyExtParams copy{1, static_cast<uint32_t>(n * sizeof(U)), 0, 0, 0};
@@ -359,19 +359,58 @@ class MultilabelMarginLoss {
         if (n == 0) return 0.0f;
         if (n <= 64U) {
             WholeReduceSum(work, src, static_cast<int32_t>(n), 1, 1, 1, 0);
-        } else {
-            const uint32_t full = n / 64U;  // 1..64 (since tile <= 4096)
-            const uint32_t tail = n & 63U;
-            WholeReduceSum(work[64], src, 64, static_cast<int32_t>(full), 1, 1, 8);
-            PipeBarrier<PIPE_V>();
-            WholeReduceSum(work, work[64], static_cast<int32_t>(full), 1, 1, 1, 0);
-            if (tail) {
-                PipeBarrier<PIPE_V>();
-                WholeReduceSum(work[128], src[full * 64U], static_cast<int32_t>(tail), 1, 1, 1, 0);
-                PipeBarrier<PIPE_V>();
-                Add(work, work, work[128], 1);
-            }
+            Wait<HardEvent::V_S>();
+            return work.GetValue(0);
         }
+        const uint32_t full = n >> 6;  // 1..64 (since tile <= 4096)
+        const uint32_t tail = n & 63U;
+        if (full <= 8U) {
+            BlockReduceSum<float>(work[64], src, static_cast<int32_t>(full), 64, 1, 1, 8);
+            if (tail) WholeReduceSum(work[192], src[full * 64U], static_cast<int32_t>(tail), 1, 1, 1, 0);
+            PipeBarrier<PIPE_V>();
+            WholeReduceSum(work, work[64], static_cast<int32_t>(full << 3), 1, 1, 1, 0);
+            Wait<HardEvent::V_S>();
+            return tail ? (work.GetValue(0) + work.GetValue(192)) : work.GetValue(0);
+        }
+        if (full <= 16U) {
+            BlockReduceSum<float>(work[64], src, static_cast<int32_t>(full), 64, 1, 1, 8);
+            if (tail) WholeReduceSum(work[192], src[full * 64U], static_cast<int32_t>(tail), 1, 1, 1, 0);
+            PipeBarrier<PIPE_V>();
+            const uint32_t n1 = full << 3;  // 72..128 floats at work[64..191]
+            const uint32_t full2 = n1 >> 6; // 1..2
+            const uint32_t tail2 = n1 & 63U;
+            BlockReduceSum<float>(work[200], work[64], static_cast<int32_t>(full2), 64, 1, 1, 8);
+            if (tail2) WholeReduceSum(work[224], work[64U + (full2 << 6)], static_cast<int32_t>(tail2), 1, 1, 1, 0);
+            PipeBarrier<PIPE_V>();
+            WholeReduceSum(work, work[200], static_cast<int32_t>(full2 << 3), 1, 1, 1, 0);
+            Wait<HardEvent::V_S>();
+            float res = work.GetValue(0);
+            if (tail2) res += work.GetValue(224);
+            if (tail) res += work.GetValue(192);
+            return res;
+        }
+        // full in 17..64: strictly within work[0..255] via 16-repeat BlockReduceSum chunks!
+        BlockReduceSum<float>(work, src, 16, 64, 1, 1, 8);
+        for (uint32_t off = 16U; off < full; off += 16U) {
+            const uint32_t c = (full - off < 16U) ? (full - off) : 16U;
+            PipeBarrier<PIPE_V>();
+            BlockReduceSum<float>(work[128], src[off * 64U], static_cast<int32_t>(c), 64, 1, 1, 8);
+            PipeBarrier<PIPE_V>();
+            Add(work, work, work[128], c << 3);
+        }
+        PipeBarrier<PIPE_V>();
+        BlockReduceSum<float>(work[128], work, 2, 64, 1, 1, 8);
+        if (tail) WholeReduceSum(work[192], src[full * 64U], static_cast<int32_t>(tail), 1, 1, 1, 0);
+        PipeBarrier<PIPE_V>();
+        WholeReduceSum(work, work[128], 16, 1, 1, 1, 0);
+        Wait<HardEvent::V_S>();
+        return tail ? (work.GetValue(0) + work.GetValue(192)) : work.GetValue(0);
+    }
+
+    // Hardware ReduceMax of 1D FP32 vector of length n <= 4096 strictly within work[0..255].
+    __aicore__ inline float VecMax1D(LocalTensor<float> src, LocalTensor<float> work, uint32_t n) {
+        if (n == 0) return -3.4028234e38f;
+        ReduceMax<float>(work, src, work[64], static_cast<int32_t>(n), false);
         Wait<HardEvent::V_S>();
         return work.GetValue(0);
     }
@@ -867,27 +906,41 @@ class MultilabelMarginLoss {
                 Duplicate(acc, 0.0f, size);
                 Adds(shifted, x32, 1.0f, size);
                 PipeBarrier<PIPE_V>();
+                bool useTilePrune = false;
+                float tileMaxShifted = 0.0f;
+                if (myUnique >= 4U && size >= 64U) {
+                    tileMaxShifted = VecMax1D(shifted, swork, size);
+                    useTilePrune = Finite(tileMaxShifted);
+                    Wait<HardEvent::S_V>();
+                }
+                bool tileActive = false;
                 for (uint32_t i = 0; i < myUnique; ++i) {
                     const float score = swork.GetValue(256U + i);
+                    if (useTilePrune && score >= tileMaxShifted) continue;
+                    tileActive = true;
                     const int32_t w = iswork.GetValue(768U + i);
                     Adds(work, shifted, -score, size);
                     PipeBarrier<PIPE_V>();
                     Maxs(work, work, 0.0f, size);
                     PipeBarrier<PIPE_V>();
                     if (w != 1) {
-                        Muls(work, work, static_cast<float>(w), size);
-                        PipeBarrier<PIPE_V>();
+                        Axpy(acc, work, static_cast<float>(w), static_cast<int32_t>(size));
+                    } else {
+                        Add(acc, acc, work, size);
                     }
-                    Add(acc, acc, work, size);
                     PipeBarrier<PIPE_V>();
                 }
+                if (!tileActive) {
+                    const float xCheck = VecSum1D(x32, swork, size);
+                    if (!Finite(xCheck)) return false;
+                    continue;
+                }
                 Cast(mask, cnt, RoundMode::CAST_NONE, size);
+                Duplicate(work, 1.0f, size);
                 PipeBarrier<PIPE_V>();
                 Mins(mask, mask, 1.0f, size);
                 PipeBarrier<PIPE_V>();
-                Adds(mask, mask, -1.0f, size);
-                PipeBarrier<PIPE_V>();
-                Muls(mask, mask, -1.0f, size);
+                Sub(mask, work, mask, size);
                 PipeBarrier<PIPE_V>();
                 Mul(acc, acc, mask, size);
                 PipeBarrier<PIPE_V>();
@@ -1531,14 +1584,8 @@ class MultilabelMarginLoss {
             const uint32_t nPart = full64 + (tail64 > 0U ? 1U : 0U);
             if (sortScalarKey) {
                 Adds(sortB, x32, 1.0f, size);
-                if (full64 > 0U) WholeReduceSum(swork, x32, 64, static_cast<int32_t>(full64), 1, 1, 8);
-                if (tail64 > 0U) WholeReduceSum(swork[full64], x32[full64 * 64U], static_cast<int32_t>(tail64), 1, 1, 1, 8);
-                if (nPart > 1U) {
-                    PipeBarrier<PIPE_V>();
-                    WholeReduceSum(swork, swork, static_cast<int32_t>(nPart), 1, 1, 1, 8);
-                }
-                Wait<HardEvent::V_S>();
-                if (!Finite(swork.GetValue(0))) {
+                const float xFinSum = VecSum1D(x32, swork, size);
+                if (!Finite(xFinSum)) {
                     if (doEmit) Wait<HardEvent::MTE3_S>();
                     return false;
                 }
@@ -1745,16 +1792,18 @@ class MultilabelMarginLoss {
                 Maxs(work, work, 0.0f, size);
                 Maxs(work1, work1, 0.0f, size);
                 PipeBarrier<PIPE_V>();
-                if (w0 != 1 || w1 != 1) {
-                    if (w0 != 1) Muls(work, work, static_cast<float>(static_cast<int32_t>(w0)), size);
-                    if (w1 != 1) Muls(work1, work1, static_cast<float>(static_cast<int32_t>(w1)), size);
-                    PipeBarrier<PIPE_V>();
-                }
                 if (useDualAcc) {
-                    Add(acc, acc, work, size);
-                    Add(acc1, acc1, work1, size);
+                    if (w0 != 1) Axpy(acc, work, static_cast<float>(w0), static_cast<int32_t>(size));
+                    else Add(acc, acc, work, size);
+                    if (w1 != 1) Axpy(acc1, work1, static_cast<float>(w1), static_cast<int32_t>(size));
+                    else Add(acc1, acc1, work1, size);
                     PipeBarrier<PIPE_V>();
                 } else {
+                    if (w0 != 1 || w1 != 1) {
+                        if (w0 != 1) Muls(work, work, static_cast<float>(w0), size);
+                        if (w1 != 1) Muls(work1, work1, static_cast<float>(w1), size);
+                        PipeBarrier<PIPE_V>();
+                    }
                     Add(work, work, work1, size);
                     PipeBarrier<PIPE_V>();
                     Add(acc, acc, work, size);
@@ -1773,10 +1822,10 @@ class MultilabelMarginLoss {
                 Maxs(work, work, 0.0f, size);
                 PipeBarrier<PIPE_V>();
                 if (w != 1) {
-                    Muls(work, work, static_cast<float>(w), size);
-                    PipeBarrier<PIPE_V>();
+                    Axpy(acc, work, static_cast<float>(w), static_cast<int32_t>(size));
+                } else {
+                    Add(acc, acc, work, size);
                 }
-                Add(acc, acc, work, size);
                 PipeBarrier<PIPE_V>();
             }
         } else {
@@ -1792,10 +1841,10 @@ class MultilabelMarginLoss {
                     Maxs(work, work, 0.0f, size);
                     PipeBarrier<PIPE_V>();
                     if (w != 1) {
-                        Muls(work, work, static_cast<float>(w), size);
-                        PipeBarrier<PIPE_V>();
+                        Axpy(acc, work, static_cast<float>(w), static_cast<int32_t>(size));
+                    } else {
+                        Add(acc, acc, work, size);
                     }
-                    Add(acc, acc, work, size);
                     PipeBarrier<PIPE_V>();
                 }
                 ++targetIdx;
@@ -3578,20 +3627,14 @@ public:
             auto sortB = pairBufB.Get<float>();
             auto maskTmp = GetMask();
             auto keyBuf = sortB;
-            const uint32_t f64 = tSz >> 6;
-            const uint32_t t64 = tSz & 63U;
-            const uint32_t nP = f64 + (t64 > 0U ? 1U : 0U);
             Cast(maskTmp, cnt0, RoundMode::CAST_NONE, tSz);
             Adds(keyBuf, x32, 1.0f, tSz);
-            if (f64 > 0U) WholeReduceSum(swork, x32, 64, static_cast<int32_t>(f64), 1, 1, 8);
-            if (t64 > 0U) WholeReduceSum(swork[f64], x32[f64 * 64U], static_cast<int32_t>(t64), 1, 1, 1, 8);
             PipeBarrier<PIPE_V>();
             Mins(maskTmp, maskTmp, 1.0f, tSz);
-            if (nP > 1U) WholeReduceSum(swork, swork, static_cast<int32_t>(nP), 1, 1, 1, 8);
             PipeBarrier<PIPE_V>();
             Sub(keyBuf, keyBuf, maskTmp, tSz);
-            Wait<HardEvent::V_S>();
-            if (!Finite(swork.GetValue(0))) {
+            const float xFinSum = VecSum1D(x32, swork, tSz);
+            if (!Finite(xFinSum)) {
                 tileOk = false;
                 Wait<HardEvent::MTE3_S>();
             } else {
@@ -3915,7 +3958,9 @@ public:
         return EvalSortedRowVec(sortedF, otherP, cnt, x32, swork, size, sizePad64, outPartSum);
     }
     __aicore__ inline void Run(GM_ADDR xp, GM_ADDR tp, GM_ADDR yp, GM_ADDR cp, GM_ADDR wp,
-                               const MultilabelMarginLossTilingData* plan) {
+                               const MultilabelMarginLossTilingData* plan, TPipe* pipeIn = nullptr) {
+        TPipe fallbackPipe;
+        pipe = pipeIn ? pipeIn : &fallbackPipe;
         p = plan;
         const uint32_t id = GetBlockIdx();
         uint32_t workers = static_cast<uint32_t>(p->cores);
@@ -4022,19 +4067,19 @@ public:
             const uint32_t stridePad32 = (strideElems + 31U) / 32U * 32U;
             bufElems = stridePad32;
             pairStride = stridePad32;
-            pipe.InitBuffer(countsBuf, (count * 4 + 31) / 32 * 32);
-            pipe.InitBuffer(xBuf, strideElems * sizeof(T));
-            if constexpr (sizeof(T) == 2) pipe.InitBuffer(x32Buf, strideElems * 4);
-            pipe.InitBuffer(labelsBuf, (labelsCount * 4 + 31) / 32 * 32);
-            pipe.InitBuffer(pairBufA, stridePad32 * 2U * 4U);
-            pipe.InitBuffer(pairBufB, stridePad32 * 2U * 4U);
-            pipe.InitBuffer(sumWorkBuf, 9088 * 4);
-            pipe.InitBuffer(outBuf, (rows * sizeof(T) + 31) / 32 * 32);
+            pipe->InitBuffer(countsBuf, (count * 4 + 31) / 32 * 32);
+            pipe->InitBuffer(xBuf, strideElems * sizeof(T));
+            if constexpr (sizeof(T) == 2) pipe->InitBuffer(x32Buf, strideElems * 4);
+            pipe->InitBuffer(labelsBuf, (labelsCount * 4 + 31) / 32 * 32);
+            pipe->InitBuffer(pairBufA, stridePad32 * 2U * 4U);
+            pipe->InitBuffer(pairBufB, stridePad32 * 2U * 4U);
+            pipe->InitBuffer(sumWorkBuf, 9088 * 4);
+            pipe->InitBuffer(outBuf, (rows * sizeof(T) + 31) / 32 * 32);
             if (cStride32 <= 2040U && rows >= 2U) {
                 const uint32_t rowsPad = (rows + 7U) / 8U * 8U;
-                pipe.InitBuffer(brcBuf, rowsPad * 16U * 4U);
+                pipe->InitBuffer(brcBuf, rowsPad * 16U * 4U);
             }
-            if (classes32 >= 32U) { scanOffStride = 512U; pipe.InitBuffer(scanOffBuf, scanOffStride * 3U * 4U); }
+            if (classes32 >= 32U) { scanOffStride = 512U; pipe->InitBuffer(scanOffBuf, scanOffStride * 3U * 4U); }
         } else {
             const uint32_t batchElems = useBatchRows ? (maxB * cStride32) : (useTinyBatch ? (maxTinyB * classes32) : 0U);
             const uint32_t rawBufElems = (batchElems > tile) ? batchElems : tile;
@@ -4042,20 +4087,20 @@ public:
             pairStride = bufElems;
             const uint32_t effB = useBatchRows ? maxB : maxTinyB;
             const uint32_t labelElems = ((useBatchRows || useTinyBatch) && effB * label32 > kLabelChunk) ? (effB * label32) : kLabelChunk;
-            pipe.InitBuffer(countsBuf, bufElems * 4);
-            pipe.InitBuffer(xBuf, (bufElems * sizeof(T) + 31) / 32 * 32);
-            if constexpr (sizeof(T) == 2) pipe.InitBuffer(x32Buf, bufElems * 4);
-            pipe.InitBuffer(labelsBuf, labelElems * 4);
-            pipe.InitBuffer(pairBufA, (bufElems + 8U) * 2U * 4U);
-            pipe.InitBuffer(pairBufB, bufElems * 2U * 4U);
-            pipe.InitBuffer(sumWorkBuf, (useBatchRows ? 9088U : 1792U) * 4);
+            pipe->InitBuffer(countsBuf, bufElems * 4);
+            pipe->InitBuffer(xBuf, (bufElems * sizeof(T) + 31) / 32 * 32);
+            if constexpr (sizeof(T) == 2) pipe->InitBuffer(x32Buf, bufElems * 4);
+            pipe->InitBuffer(labelsBuf, labelElems * 4);
+            pipe->InitBuffer(pairBufA, (bufElems + 8U) * 2U * 4U);
+            pipe->InitBuffer(pairBufB, bufElems * 2U * 4U);
+            pipe->InitBuffer(sumWorkBuf, (useBatchRows ? 9088U : 1792U) * 4);
             const uint32_t outBytes = ((useBatchRows || useTinyBatch) && effB * sizeof(T) > 512U) ? ((effB * sizeof(T) + 31U) / 32U * 32U) : 512U;
-            pipe.InitBuffer(outBuf, outBytes);
+            pipe->InitBuffer(outBuf, outBytes);
             if (useBatchRows && cStride32 <= 2040U) {
                 const uint32_t rowsPad = (maxB + 7U) / 8U * 8U;
-                pipe.InitBuffer(brcBuf, rowsPad * 16U * 4U);
+                pipe->InitBuffer(brcBuf, rowsPad * 16U * 4U);
             }
-            if (classes32 >= 32U) { scanOffStride = (classes32 > 512U) ? 1024U : 512U; pipe.InitBuffer(scanOffBuf, scanOffStride * 3U * 4U); }
+            if (classes32 >= 32U) { scanOffStride = (classes32 > 512U) ? 1024U : 512U; pipe->InitBuffer(scanOffBuf, scanOffStride * 3U * 4U); }
         }
 
         const uint64_t divisor = p->classes ? p->classes : 1;
@@ -4360,7 +4405,7 @@ public:
 // Branch B (16 <= C <= 64, N*C <= 1024): lean Brcb cross-row PIPE_V path (fits inside 32KB L1 I-Cache).
 template<class T>
 class SmallTinyLoss {
-    TPipe pipe;
+    TPipe* pipe;
     TBuf<TPosition::VECCALC> countsBuf, xBuf, x32Buf, labelsBuf, workBuf, brcBuf, outBuf;
     GlobalTensor<T> x;
     GlobalTensor<int32_t> labels, counts;
@@ -4369,7 +4414,7 @@ class SmallTinyLoss {
     const MultilabelMarginLossTilingData* p;
 
     template<HardEvent e> __aicore__ inline void Wait() {
-        const auto id = pipe.FetchEventID(e);
+        const auto id = pipe->FetchEventID(e);
         SetFlag<e>(id);
         WaitFlag<e>(id);
     }
@@ -4393,7 +4438,7 @@ class SmallTinyLoss {
     __aicore__ inline void ExactRange(LocalTensor<T> vals, LocalTensor<int32_t> cnt,
                                       uint32_t rBegin, uint32_t rEnd, uint32_t classes, uint32_t cStride,
                                       MarginSum& sum) const {
-        float otherReg[64];
+        float otherReg[256];
         for (uint32_t r = rBegin; r < rEnd; ++r) {
             const uint32_t cBase = r * classes;
             const uint32_t xBase = r * cStride;
@@ -4431,7 +4476,9 @@ class SmallTinyLoss {
 
 public:
     __aicore__ inline void Run(GM_ADDR xp, GM_ADDR tp, GM_ADDR yp, GM_ADDR cp,
-                               const MultilabelMarginLossTilingData* plan) {
+                               const MultilabelMarginLossTilingData* plan, TPipe* pipeIn = nullptr) {
+        TPipe fallbackPipe;
+        pipe = pipeIn ? pipeIn : &fallbackPipe;
         p = plan;
         if (GetBlockIdx() != 0U) return;
         const uint32_t rows = static_cast<uint32_t>(p->rows);
@@ -4450,10 +4497,10 @@ public:
         const float invC = 1.0f / static_cast<float>(static_cast<int32_t>(classes));
 
         if (classes < 16U) {
-            pipe.InitBuffer(countsBuf, (totalElems * 4U + 31U) / 32U * 32U);
-            pipe.InitBuffer(xBuf, (totalElems * sizeof(T) + 31U) / 32U * 32U);
-            pipe.InitBuffer(labelsBuf, (totalLabels * 4U + 31U) / 32U * 32U);
-            pipe.InitBuffer(outBuf, (yCount * sizeof(T) + 31U) / 32U * 32U);
+            pipe->InitBuffer(countsBuf, (totalElems * 4U + 31U) / 32U * 32U);
+            pipe->InitBuffer(xBuf, (totalElems * sizeof(T) + 31U) / 32U * 32U);
+            pipe->InitBuffer(labelsBuf, (totalLabels * 4U + 31U) / 32U * 32U);
+            pipe->InitBuffer(outBuf, (yCount * sizeof(T) + 31U) / 32U * 32U);
 
             auto vals = xBuf.Get<T>();
             auto ids = labelsBuf.Get<int32_t>();
@@ -4624,13 +4671,13 @@ public:
         const uint32_t chunks64 = (cStride > 64U) ? (cStride >> 6) : 1U;
         const uint32_t rowSumElems = ((rows * chunks64 + 63U) & ~63U);
 
-        pipe.InitBuffer(countsBuf, (totalElems * 4U + 31U) / 32U * 32U);
-        pipe.InitBuffer(xBuf, (totalStride * sizeof(T) + 31U) / 32U * 32U);
-        if constexpr (sizeof(T) == 2) pipe.InitBuffer(x32Buf, totalStridePad * 4U);
-        pipe.InitBuffer(labelsBuf, (totalLabels * 4U + 31U) / 32U * 32U);
-        pipe.InitBuffer(workBuf, (totalStridePad * 4U + rowSumElems * 2U) * 4U);
-        if (rows > 1U && cStride <= 64U) pipe.InitBuffer(brcBuf, (rowsPad * 16U + 64U * rowsPad * 2U) * 4U);
-        pipe.InitBuffer(outBuf, (yCount * sizeof(T) + 31U) / 32U * 32U);
+        pipe->InitBuffer(countsBuf, (totalElems * 4U + 31U) / 32U * 32U);
+        pipe->InitBuffer(xBuf, (totalStride * sizeof(T) + 31U) / 32U * 32U);
+        if constexpr (sizeof(T) == 2) pipe->InitBuffer(x32Buf, totalStridePad * 4U);
+        pipe->InitBuffer(labelsBuf, (totalLabels * 4U + 31U) / 32U * 32U);
+        pipe->InitBuffer(workBuf, (totalStridePad * 4U + rowSumElems * 2U) * 4U);
+        if (rows > 1U && cStride <= 64U) pipe->InitBuffer(brcBuf, (rowsPad * 16U + 64U * rowsPad * 2U) * 4U);
+        pipe->InitBuffer(outBuf, (yCount * sizeof(T) + 31U) / 32U * 32U);
 
         auto vals = xBuf.Get<T>();
         auto ids = labelsBuf.Get<int32_t>();
@@ -4799,11 +4846,10 @@ public:
                         Maxs(work[xbase], work[xbase], 0.0f, classes);
                         PipeBarrier<PIPE_V>();
                         if (wu != 1) {
-                            const float wf = static_cast<float>(wu);
-                            Muls(work[xbase], work[xbase], wf, classes);
-                            PipeBarrier<PIPE_V>();
+                            Axpy(acc[xbase], work[xbase], static_cast<float>(wu), static_cast<int32_t>(classes));
+                        } else {
+                            Add(acc[xbase], acc[xbase], work[xbase], classes);
                         }
-                        Add(acc[xbase], acc[xbase], work[xbase], classes);
                         PipeBarrier<PIPE_V>();
                     }
                 }

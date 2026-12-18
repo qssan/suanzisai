@@ -1,0 +1,3268 @@
+{
+  "status": "offline_only_no_device_results",
+  "kit_bytes": 931783,
+  "kit_sha256": "c647bd9057168be922c4d5b8afc97649b2f695db7a58c8c51e799ba7ac9a72f8",
+  "assumptions": "Host SelectGridHost only, 40 cores, 196608 B UB. Compact inputs reconstructed for 24 shapes, biases paired. No earlier tiling dispatch or device fallback simulated. A nonzero base remainder does not establish an ACL error.",
+  "cases": 608,
+  "targeted": 48,
+  "rows": [
+    {
+      "variant": "A1",
+      "shape": [
+        14,
+        48,
+        16,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        14,
+        48,
+        8,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 8,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        14,
+        48,
+        16,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        14,
+        48,
+        8,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 8,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        14,
+        24,
+        16,
+        211,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        14,
+        24,
+        16,
+        153,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 4,
+      "span": 128,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 64,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 128,
+      "width": 76,
+      "tableRows": 32,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 108,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        256,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 64,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        1024,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 2,
+      "span": 128,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 2,
+      "pack": 2,
+      "jobs": 64,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        512,
+        1536
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 96,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 64,
+      "width": 64,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        64,
+        128
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 2,
+      "span": 64,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        128,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 128,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 8,
+      "span": 64,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        24,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        48,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        96,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int8",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 1,
+      "span": 32,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 12,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        24,
+        8,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 8,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 8,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        24,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 24,
+      "tableRows": 24,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 33,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "A1",
+      "shape": [
+        48,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        14,
+        48,
+        16,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 256,
+      "tableRows": 170,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 42,
+      "second_base_mod32": 28
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        14,
+        48,
+        8,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 256,
+      "tableRows": 170,
+      "depth": 1,
+      "pack": 8,
+      "jobs": 42,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 256,
+      "tableRows": 204,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 42,
+      "second_base_mod32": 16
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 256,
+      "tableRows": 146,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 42,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        14,
+        48,
+        16,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 176,
+      "tableRows": 170,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": 28
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        14,
+        48,
+        8,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 176,
+      "tableRows": 170,
+      "depth": 1,
+      "pack": 8,
+      "jobs": 84,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        14,
+        24,
+        16,
+        211,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 208,
+      "tableRows": 204,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": 16
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        14,
+        24,
+        16,
+        153,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 152,
+      "tableRows": 146,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 4,
+      "span": 64,
+      "width": 208,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 2,
+      "jobs": 40,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 128,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        256,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 32,
+      "width": 208,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 2,
+      "jobs": 40,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        1024,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 2,
+      "span": 128,
+      "width": 208,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 2,
+      "jobs": 40,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        512,
+        1536
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 96,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 64,
+      "width": 64,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        64,
+        128
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 2,
+      "span": 64,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        128,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 128,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 8,
+      "span": 64,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        24,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        48,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        96,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int8",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 1,
+      "span": 32,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 12,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        24,
+        8,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 8,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 2,
+      "pack": 8,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        24,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 24,
+      "tableRows": 24,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 33,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "V728",
+      "shape": [
+        48,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        14,
+        48,
+        16,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        14,
+        48,
+        8,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 8,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        14,
+        48,
+        16,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        14,
+        48,
+        8,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 8,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        14,
+        24,
+        16,
+        211,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        14,
+        24,
+        16,
+        153,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 4,
+      "span": 128,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 64,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 128,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        256,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 64,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        1024,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 2,
+      "span": 128,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 2,
+      "pack": 2,
+      "jobs": 64,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        512,
+        1536
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 96,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 64,
+      "width": 64,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        64,
+        128
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 2,
+      "span": 64,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        128,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 128,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 8,
+      "span": 64,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        24,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        48,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        96,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int8",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 1,
+      "span": 32,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 12,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        24,
+        8,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 8,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 8,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        24,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 24,
+      "tableRows": 24,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 33,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_160KB",
+      "shape": [
+        48,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        14,
+        48,
+        16,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 256,
+      "tableRows": 170,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 42,
+      "second_base_mod32": 28
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        14,
+        48,
+        8,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 256,
+      "tableRows": 170,
+      "depth": 1,
+      "pack": 8,
+      "jobs": 42,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 256,
+      "tableRows": 204,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 42,
+      "second_base_mod32": 16
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 256,
+      "tableRows": 146,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 42,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        14,
+        48,
+        16,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 176,
+      "tableRows": 170,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": 28
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        14,
+        48,
+        8,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 176,
+      "tableRows": 170,
+      "depth": 2,
+      "pack": 8,
+      "jobs": 84,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        14,
+        24,
+        16,
+        211,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 208,
+      "tableRows": 204,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": 16
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        14,
+        24,
+        16,
+        153,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 152,
+      "tableRows": 146,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 4,
+      "span": 64,
+      "width": 208,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 2,
+      "jobs": 40,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 128,
+      "width": 76,
+      "tableRows": 32,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 108,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        256,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 32,
+      "width": 208,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 2,
+      "jobs": 40,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        1024,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 2,
+      "span": 128,
+      "width": 208,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 2,
+      "jobs": 40,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        512,
+        1536
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 156,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 80,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 64,
+      "width": 64,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        64,
+        128
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 2,
+      "span": 64,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        128,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 128,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 8,
+      "span": 64,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        24,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        48,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        96,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int8",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 1,
+      "span": 32,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 12,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        24,
+        8,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 8,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 8,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        24,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 24,
+      "tableRows": 24,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 33,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_W256",
+      "shape": [
+        48,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        14,
+        48,
+        16,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        14,
+        48,
+        8,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 8,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        14,
+        48,
+        16,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        14,
+        48,
+        8,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 8,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        14,
+        24,
+        16,
+        211,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        14,
+        24,
+        16,
+        153,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 4,
+      "span": 128,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 64,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 128,
+      "width": 76,
+      "tableRows": 32,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 108,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        256,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 64,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        1024,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 2,
+      "span": 128,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 2,
+      "pack": 2,
+      "jobs": 64,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        512,
+        1536
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 96,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 64,
+      "width": 64,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        64,
+        128
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 2,
+      "span": 64,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        128,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 128,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 8,
+      "span": 64,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        24,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        48,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        96,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int8",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 1,
+      "span": 32,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 12,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        24,
+        8,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 8,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 2,
+      "pack": 8,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        24,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 24,
+      "tableRows": 24,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 33,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "ONLY_MULTITILE",
+      "shape": [
+        48,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        14,
+        48,
+        16,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 256,
+      "tableRows": 170,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 42,
+      "second_base_mod32": 28
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        14,
+        48,
+        8,
+        256,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 256,
+      "tableRows": 170,
+      "depth": 1,
+      "pack": 8,
+      "jobs": 42,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 256,
+      "tableRows": 204,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 42,
+      "second_base_mod32": 16
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        14,
+        24,
+        16,
+        256,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 256,
+      "tableRows": 146,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 42,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        14,
+        48,
+        16,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float16",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 6,
+      "span": 16,
+      "width": 176,
+      "tableRows": 170,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": 28
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        14,
+        48,
+        8,
+        177,
+        3
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 12,
+      "span": 16,
+      "width": 176,
+      "tableRows": 170,
+      "depth": 1,
+      "pack": 8,
+      "jobs": 84,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        14,
+        24,
+        16,
+        211,
+        5
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 20,
+      "span": 8,
+      "width": 208,
+      "tableRows": 204,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": 16
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        14,
+        24,
+        16,
+        153,
+        7
+      ],
+      "perm": [
+        0,
+        3,
+        2,
+        1,
+        4
+      ],
+      "dtype": "float32",
+      "hypothesis": "I3_unaligned_srcbase",
+      "run": 28,
+      "span": 8,
+      "width": 152,
+      "tableRows": 146,
+      "depth": 1,
+      "pack": 16,
+      "jobs": 84,
+      "second_base_mod32": 24
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 4,
+      "span": 64,
+      "width": 208,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 2,
+      "jobs": 40,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        512,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 128,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        256,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 32,
+      "width": 208,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 2,
+      "jobs": 40,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        1024,
+        2048
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 2,
+      "span": 128,
+      "width": 208,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 2,
+      "jobs": 40,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        512,
+        1536
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I2_ub128_to_160",
+      "run": 8,
+      "span": 64,
+      "width": 128,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 96,
+      "second_base_mod32": 0
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 64,
+      "width": 64,
+      "tableRows": 64,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        64,
+        128
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 2,
+      "span": 64,
+      "width": 128,
+      "tableRows": 128,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 1,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        128,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 4,
+      "span": 128,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        64,
+        64
+      ],
+      "perm": [
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I5_new_grid_entry",
+      "run": 8,
+      "span": 64,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 1,
+      "pack": 1,
+      "jobs": 4,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        24,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        48,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        96,
+        16,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int8",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 1,
+      "span": 32,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 12,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        24,
+        8,
+        128
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "int64",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 8,
+      "span": 8,
+      "width": 16,
+      "tableRows": 16,
+      "depth": 2,
+      "pack": 8,
+      "jobs": 24,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        24,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float32",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 4,
+      "span": 8,
+      "width": 24,
+      "tableRows": 24,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 33,
+      "second_base_mod32": null
+    },
+    {
+      "variant": "PROBE_G2",
+      "shape": [
+        48,
+        16,
+        256
+      ],
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "dtype": "float16",
+      "hypothesis": "I1_multitile_depth2",
+      "run": 2,
+      "span": 16,
+      "width": 32,
+      "tableRows": 32,
+      "depth": 2,
+      "pack": 16,
+      "jobs": 24,
+      "second_base_mod32": null
+    }
+  ]
+}
