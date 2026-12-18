@@ -1,0 +1,29 @@
+--- a/code/op_kernel/multilabel_margin_loss.h	2026-12-18 14:31:57.339547782 +0000
++++ b/code/op_kernel/multilabel_margin_loss.h	2026-12-18 14:31:57.373547782 +0000
+@@ -1530,7 +1530,7 @@
+         const uint32_t nonTargets = size - totalUnique;
+         const uint32_t minUT = (totalUnique < nonTargets) ? totalUnique : nonTargets;
+         const uint32_t sizePad64 = (size + 63U) / 64U * 64U;
+-        const uint32_t sortThresh = (subWorkers == 1U && size >= 1024U) ? 10U : (16U * subWorkers);
++        const uint32_t sortThresh = (subWorkers == 1U && size >= 1024U) ? 64U : (48U * subWorkers);
+         const bool useSortPath = (totalUnique > 0U && nonTargets > 0U &&
+                                   size >= 64U && sizePad64 <= 4096U && sizePad64 <= pairStride &&
+                                   minUT > sortThresh);
+@@ -2556,7 +2556,7 @@
+         uint32_t uniqCursor = 0;
+         bool directOverflow = false;
+         const uint32_t cPad64Pre = (classes + 63U) / 64U * 64U;
+-        const uint32_t sortThreshPre = (vecMask && classes == cPad64Pre) ? (useBrcb ? 24U : 12U) : (useBrcb ? 48U : 28U);
++        const uint32_t sortThreshPre = (vecMask && classes == cPad64Pre) ? (useBrcb ? 72U : 48U) : (useBrcb ? 96U : 64U);
+         const bool canSortChunk = (classes >= 32U && cPad64Pre <= 512U && 2U * cPad64Pre <= pairStride);
+         bool chunkHitSort = false;
+ 
+@@ -2663,7 +2663,7 @@
+ 
+         // O(C log C) Hardware Sort32 + MrgSort + 100% Vectorized EvalSortedRowVec inside ProcessBatchChunk!
+         const uint32_t cPad64 = (classes + 63U) / 64U * 64U;
+-        const uint32_t sortThresh = (vecMask && classes == cPad64) ? (useBrcb ? 24U : 12U) : (useBrcb ? 48U : 28U);
++        const uint32_t sortThresh = (vecMask && classes == cPad64) ? (useBrcb ? 72U : 48U) : (useBrcb ? 96U : 64U);
+         if (anyActive && classes >= 32U && cPad64 <= 512U && 2U * cPad64 <= pairStride && maxNumT > sortThresh) {
+             Wait<HardEvent::S_V>();
+             auto sortA = pairBufA.Get<float>();

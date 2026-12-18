@@ -57,19 +57,51 @@
 
 ## 三、2327 `MultilabelMarginLoss`
 
-- **当前线上 PB**：`v47.0`（50/50 PASS，**`33.67` 分**，Rank `278`，Tests 1–5 = `5.18 / 4.91 / 6.04 / 5.60 / 6.51 µs`）
-- **现有实测目录 / 套件**：`2327/910B3_REAL_BENCH_AND_NEXT_STEPS_2327.md`（`v50.0`–`v50.4` 待同步路径并入）
+- **当前线上最高 PB**：`v47.0`（50/50 PASS，**`33.67` 分**，Rank `278`，Tests 1–5 = `5.18 / 4.91 / 6.04 / 5.60 / 6.51 µs`）
+- **晚间同窗线上最优（本批对照基线）**：`v51.1_V47_PRUNE_SORT_LOW`（`33.07` 分，Rank `290`，即 `v54_00_BASE_V51_1`，含 `v47.0 VecMax1D` 剪枝 + `Batch BlockReduceSum` + `v49.5 SortLow` + `RowFastMultiTile fp16/bf16 x32Reuse` UB 修复）
+- **实测包位置**：`2327/wave5_v54_v55_pending/`（19 份全部通过本地双门禁 + `5,670/5,670` 对抗 + `300/300` + 4× ASan `RC=0`）
+- **一键在 910B3 生成全部 19 个独立 `.zip`**：
+  ```bash
+  git pull && bash 2327/wave5_v54_v55_pending/build_all_zips.sh
+  # 输出路径：2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_*.zip
+  ```
 
-| 状态 | 优先级 | 包名 / 补丁 | 目标路径 / 核心改动 | 相对 `v47.0` 修改文件 | 910B3 必测重点 / 备注 |
-| :---: | :---: | :--- | :--- | :--- | :--- |
-| `[x]` | **P0-1** | `v50.0_CLEAN_MERGE` | 合并 910B3 实测三项净胜：`v49.5` 低 `sortThresh` (+8.86%) + `v49.2` Batch `BlockReduceSum` (+1.44%) + `v49.6` SmallTiny `BlockReduceSum` (+0.73%) + 修复 MultiTile UB 越界 | 待 `2327` 合包补充 | 明日 CANNJudge 首枪直接提交 |
-| `[ ]` | **P0-2** | `v50.1_SORT_SUBWORKER_UNCAP` | 解封 `RowFastSingleTile` `sortThresh`（`size>=512` `8U/12U`，`size<512` 保护 `T6`）+ 收紧 Batch `sortThresh` | 待 `2327` 合包补充 | 910B3 `msprof` 对比 `v50.0` |
-| `[ ]` | **P0-3** | `v50.2_SORT_ULTRA_AND_MULTITILE` | 更激进 `RowFastSingleTile` `6U/8U` + `RowFastMultiTile` `gateRaw` `32U/24U` | 待 `2327` 合包补充 | 观察 Pareto 下探拐点 |
-| `[ ]` | **P1-1** | `v50.3_EVALSORT_BLOCKRED` | `EvalSortedRowVecCore` 内改用 `BlockReduceSum` | 待 `2327` 合包补充 | 单变量测速对比 `v50.0` |
-| `[ ]` | **P1-2** | `v50.4_SMALLTINY_BRCB_WIDE` | `SmallTinyLoss` `cStride<=256` 宽 `Brcb` 优化（主攻 `T4/T5/T6`） | 待 `2327` 合包补充 | 重点看 `T4/T5/T6` 微秒降幅 |
+### 基线 + P0 — 最高优先（架构级核心瓶颈突破 + 积压高收益，7 份）
+
+| 状态 | 优先级 | 包名 & 910B3 生成路径 | 目标路径 / 瓶颈 | 核心改动 | 相对 `v51.1` 修改文件 | 910B3 必测重点 |
+| :---: | :---: | :--- | :--- | :--- | :--- | :--- |
+| `[ ]` | **BASE** | `v54_00_BASE_V51_1`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_00_BASE_V51_1.zip` | 对照基线 | 晚间实证最优 `v51.1` 原样打包（含 `VecMax1D` + `Batch BlockReduceSum` + `SortLow`） | 无（基线） | 与其余 18 份包同轮正反配对基准 |
+| `[ ]` | **P0-1** | `v55_01_NO_INTRAROW_C4096`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v55_01_NO_INTRAROW_C4096.zip` | 大 `C`（512–4096）intra-row 开销 | Host 侧 `uc > 4096ULL` 才启 intra-row `subWorkers`，省掉 workspace 原子归约与多核同步，直走单核 `Sort32` | `code/op_host/multilabel_margin_loss_tiling.cpp` | `R1–R6`、`M1–M3`（`N=2..16, C=512..4096`）耗时对比 |
+| `[ ]` | **P0-2** | `v55_02_NO_INTRAROW_ALL_MT_SORT`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v55_02_NO_INTRAROW_ALL_MT_SORT.zip` | 全 `MultiTile`（≤16384）+ `Sort32` | Host `uc > 16384ULL` 禁 intra-row + `RowFastMultiTile` `gateRaw` 降至 `24/24` | `code/op_host/multilabel_margin_loss_tiling.cpp`, `code/op_kernel/multilabel_margin_loss.h` | 对比 `v55_01`，看 `C=4096..16384` 多 tile 排序收益 |
+| `[ ]` | **P0-3** | `v55_05_NO_FALLBACK_TPIPE`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v55_05_NO_FALLBACK_TPIPE.zip` | 全 50 点固定启动开销（积压 P1） | 用 `PipeHolder<ExtPipe>` 模板消除 `MultilabelMarginLoss::Run` 与 `SmallTinyLoss::Run` 栈上死 `TPipe fallbackPipe` 构造成本 | `code/op_kernel/multilabel_margin_loss.cpp`, `code/op_kernel/multilabel_margin_loss.h` | 重点看 Tests 1–5（`T1–T6`）微秒降幅与全量 GM |
+| `[ ]` | **P0-4** | `v55_06_SMALLTINY_SINGLE_INITBUF`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v55_06_SMALLTINY_SINGLE_INITBUF.zip` | `SmallTinyLoss`（Tests 1–5 建管开销） | `v55_05` + `SmallTinyLoss` overlap + Branch A (4→1) & Branch B (6–7→1) 合并单次 `InitBuffer(workBuf)` 偏移切分 | `code/op_kernel/multilabel_margin_loss.cpp`, `code/op_kernel/multilabel_margin_loss.h` | `T1–T6` 极限微秒、`smalltiny_256` 与 `mssanitizer` 4 模式 |
+| `[ ]` | **P0-5** | `v55_03_SMALLTINY_2X_UNROLL`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v55_03_SMALLTINY_2X_UNROLL.zip` | `SmallTinyLoss`（Tests 1–5 计算流水） | `SmallTinyLoss` overlap + 宽 `Brcb` + `2x` 目标循环展开双缓冲（`work`/`work1`）减半 `PipeBarrier` | `code/op_kernel/multilabel_margin_loss.h` | `T1–T6`（尤其多 target 小尺寸）、UB 峰值与 `racecheck` |
+| `[ ]` | **P0-6** | `v54_08_ROWFAST_UNCAP_8_12`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_08_ROWFAST_UNCAP_8_12.zip` | `RowFastSingleTile` `Sort32` 漏检 | 解封 `sortThresh`（不再乘 `subWorkers`，`size>=512` 固定 `8U/12U`，`size<512` 保持 `24U*sub` 保护 `T6`） | `code/op_kernel/multilabel_margin_loss.h` | `R1/R2/R4/R5`（此前 `33–42 µs` 错失 `Sort32` 的 2× 加速点） |
+
+### P1 — 高优先（单变量正交消融与参数拐点，8 份）
+
+| 状态 | 优先级 | 包名 & 910B3 生成路径 | 目标路径 / 目的 | 核心改动 | 相对 `v51.1` 修改文件 | 910B3 必测重点 |
+| :---: | :---: | :--- | :--- | :--- | :--- | :--- |
+| `[ ]` | **P1-1** | `v54_02_SMALLTINY_OVERLAP_ONLY`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_02_SMALLTINY_OVERLAP_ONLY.zip` | `SmallTinyLoss` 流水消融 | 仅 `finSum` 提前重叠 + 去重复计算 + 去冗余 `Wait<MTE3_S>()` | `code/op_kernel/multilabel_margin_loss.h` | 隔离 `v52.0` 中 `T1/T2` 提速的纯收益 |
+| `[ ]` | **P1-2** | `v54_01_SMALLTINY_OVERLAP_WBRCB`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_01_SMALLTINY_OVERLAP_WBRCB.zip` | `SmallTinyLoss` 宽 `Brcb` 消融 | `v54_02` + `cStride<=256` 放开 `Brcb`（分段 64 广播） | `code/op_kernel/multilabel_margin_loss.h` | 对比 `v54_02`，判定宽 `Brcb` 对 `T4/T5/T6` 是正还是负 |
+| `[ ]` | **P1-3** | `v54_03_SMALL_MULTICORE_HOST`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_03_SMALL_MULTICORE_HOST.zip` | 小中等矩阵多核阈值 | Host 放宽多核启动门槛（`un>=2 && uc>=64 && un*uc>=256` 或 `un>=4 && uc>=32 && un*uc>=512`） | `code/op_host/multilabel_margin_loss_tiling.cpp` | `B1–B3` 与小多行 `T` 点是否因多核起飞或受启动开销拖累 |
+| `[ ]` | **P1-4** | `v54_06_BATCH_SORT_MID_12_8`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_06_BATCH_SORT_MID_12_8.zip` | `ProcessBatchChunk` 排序拐点（中档） | `classes>=64` Batch `sortThresh` 降至 `12/8/24/16` | `code/op_kernel/multilabel_margin_loss.h` | `B1–B6` 寻找 Batch `Sort32` 最优拐点 |
+| `[ ]` | **P1-5** | `v54_05_BATCH_SORT_ULTRA_6_4`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_05_BATCH_SORT_ULTRA_6_4.zip` | `ProcessBatchChunk` 排序拐点（激进档） | `classes>=64` Batch `sortThresh` 降至 `6/4/12/8` | `code/op_kernel/multilabel_margin_loss.h` | 与 `v54_06` 对比确认是否过低导致小 target 退化 |
+| `[ ]` | **P1-6** | `v54_09_ROWFAST_UNCAP_ULTRA_4`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_09_ROWFAST_UNCAP_ULTRA_4.zip` | `RowFastSingleTile` 极限下探 | `size>=512` `sortThresh` 固定 `4U/4U` | `code/op_kernel/multilabel_margin_loss.h` | 与 `v54_08`（`8/12`）对比找单 tile `Sort32` 拐点 |
+| `[ ]` | **P1-7** | `v54_10_MULTITILE_SORT_32_24`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_10_MULTITILE_SORT_32_24.zip` | `RowFastMultiTile` 排序门限 | `gateRaw` 从 `96*sub/128` 降至 `32U/24U` | `code/op_kernel/multilabel_margin_loss.h` | `M1–M4` 大 `C` 多 tile 用例耗时 |
+| `[ ]` | **P1-8** | `v54_11_EVALSORT_BLOCKRED_ONLY`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_11_EVALSORT_BLOCKRED_ONLY.zip` | `EvalSortedRowVecCore` 归约消融 | `EvalSortedRowVecCore` 块归约改 `BlockReduceSum` + `WholeReduceSum(8)` | `code/op_kernel/multilabel_margin_loss.h` | 单变量验证排序后归约是否净胜 |
+
+### P2 — 中优先（综合合包与对照验证，4 份）
+
+| 状态 | 优先级 | 包名 & 910B3 生成路径 | 目标 / 定位 | 核心改动 | 相对 `v51.1` 修改文件 | 备注 |
+| :---: | :---: | :--- | :--- | :--- | :--- | :--- |
+| `[ ]` | **P2-1** | `v55_04_ARCH_COMBO_ALL`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v55_04_ARCH_COMBO_ALL.zip` | 架构级综合合包 | `v55_01` + `v55_03` + `v54_06` + `v54_10` | `code/op_host/multilabel_margin_loss_tiling.cpp`, `code/op_kernel/multilabel_margin_loss.h` | 检验架构级优化联合叠加效果 |
+| `[ ]` | **P2-2** | `v54_12_MEGA_COMBO`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_12_MEGA_COMBO.zip` | 微调综合合包 | `v54_01` + `v54_06` + `v54_08` + `v54_10` + `v54_11` | `code/op_kernel/multilabel_margin_loss.h` | 检验非 Host 项全量叠加效果 |
+| `[ ]` | **P2-3** | `v54_04_V51_0_ORIG_SORTTHRESH`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_04_V51_0_ORIG_SORTTHRESH.zip` | `v51.0` 对照组 | 回退 `sortThresh` 至 `v47.0` 原值（`64/48*sub`、Batch `72/48/96/64`） | `code/op_kernel/multilabel_margin_loss.h` | 在 910B3 上精确量化 `v49.5 SortLow` 在 `v47.0` 底座上的真实增幅 |
+| `[ ]` | **P2-4** | `v54_07_NO_VECMAX_PRUNE_CTRL`<br>`2327/wave5_v54_v55_pending/zips/MultilabelMarginLoss_2327_v54_07_NO_VECMAX_PRUNE_CTRL.zip` | `v50.0` 负对照组 | 还原 `v50.0`（无 `RowFastSingleTile VecMax1D` 剪枝 + 含 `SmallTiny BlockReduceSum`） | `code/op_kernel/multilabel_margin_loss.h` | 在 910B3 上精确复现 `v50.0` 掉分根因 |
 
 ## 四、三题已证伪禁区（严禁重复实测）
 
 - **2323**：`K10A`（`-3.66%`）、`K4A/K4B` 与 `V734 G12A`（二次 Gather 紧缩慢于直写）、无 bank-pad 的 `W=256`（`V745`）、全局 `TQue<2>`（`V746`）、硬编码 `180KB` `usePad`（`V749A` 线上 RE）、`V732`/`V737`/`V739`(`grain=1024`)/`V740`(`Key2 post-Grid grain=2048`)/`dualCopy_`。
 - **2326**：`V55A`（FP32 `WholeReduceSum` 61.46% WA）、`V59B`（Pairwise BF16 树形归约 61.46% WA）、`V59A`（`PIPE_S` 标量循环 T3 退化至 `21.09 µs`）。
-- **2327**：`v49.1_SORT_HIGH`（`-3.99%`）、`v49.4_NO_SORT`（`-1.54%`）、`v49.3_HOST_PARALLEL`（`-1.00%`）、`v49.7_HOST_ULTRA_CORES`（`-1.70%`）、去掉 `RowFastMultiTile` `VecMax1D`（`M1` 退化 `-14%`）。
+- **2327**：`v49.1_SORT_HIGH`（`-3.99%`）、`v49.4_NO_SORT`（`-1.54%`）、`v49.3_HOST_PARALLEL`（`-1.00%`）、`v49.7_HOST_ULTRA_CORES`（`-1.70%`）、去掉 `RowFastMultiTile` `VecMax1D`（`M1` 退化 `-14%`）、`v50.0` 去掉 `RowFastSingleTile` 3 处 `VecMax1D` 剪枝并在 `SmallTinyLoss` 加 `BlockReduceSum`/`Axpy`（线上降 `-0.97` 分）。
