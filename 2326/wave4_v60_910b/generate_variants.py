@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Self-contained generator for Wave 4 (V60) 9 isolated single-variable real-910B3 variants (Problem 2326).
-Extracts verified Wave 2 champion 07_V57A_TINY_W512_BRS from ../LayerNormV3_2326_910B_AllInOne_14Variants_Suite.zip
-and materializes 9 standalone 38-file operator packages under ./variants/<name>/code/ (pure LF).
-Pass --zip to also emit 9 individual standalone .zip archives under ./zips/.
+Self-contained generator for Wave 4 (V60) 14 isolated single-variable real-910B3 variants (Problem 2326).
+Covers ALL untested optimizations (Wave 3/4 + backlogged V53 single-var queue), each strictly isolated
+on top of the verified Wave 2 champion 07_V57A_TINY_W512_BRS from ../LayerNormV3_2326_910B_AllInOne_14Variants_Suite.zip.
+Pass --zip to also emit 14 individual standalone .zip archives under ./zips/.
 """
 import argparse
 import hashlib
@@ -412,10 +412,512 @@ def patch_widetiled_bf16_vec(cdir: Path):
     )
 
 
+def patch_v53b_cap20k(cdir: Path):
+    kern = cdir / "op_kernel/layer_norm_v3.h"
+    replace_exact(
+        kern,
+        "    static constexpr uint32_t batchCapFp32 = 19456;",
+        "    static constexpr uint32_t batchCapFp32 = 20224;",
+        "cap20k_fp32",
+    )
+    replace_exact(
+        kern,
+        """        const uint32_t bf16CapDyn = (width <= 1024U) ? 10240U : batchCapBf16;
+        const uint32_t cap = plan->wideRow ? rowStride : ((sizeof(T) == 4) ? batchCapFp32 : (isBf16 ? bf16CapDyn : batchCap16));""",
+        """        const uint32_t bf16CapDyn = (width <= 1024U) ? 10240U : batchCapBf16;
+        const uint32_t fp16CapDyn = (sizeof(P) == 2) ? 15360U : batchCap16;
+        const uint32_t cap = plan->wideRow ? rowStride : ((sizeof(T) == 4) ? batchCapFp32 : (isBf16 ? bf16CapDyn : fp16CapDyn));""",
+        "cap20k_fp16",
+    )
+
+
+def patch_v53d_h18_1mb(cdir: Path):
+    replace_exact(
+        cdir / "op_host/layer_norm_v3_tiling.cpp",
+        "} else if (dirGroupsFb >= 2 && (dirGroupsFb >= cores || dirGroupsFb >= 32 || (dirGroupsFb >= 16 && totalBytes <= 262144ULL) || (!p.bf16 && totalBytes <= 32768ULL))) {",
+        "} else if (dirGroupsFb >= 2 && (dirGroupsFb >= cores || dirGroupsFb >= 32 || (dirGroupsFb >= 16 && totalBytes <= 1048576ULL) || (!p.bf16 && totalBytes <= 32768ULL))) {",
+        "v53d_h18_1mb",
+    )
+
+
+def patch_v53e_widetiled(cdir: Path):
+    kern = cdir / "op_kernel/layer_norm_v3.h"
+    replace_exact(
+        kern,
+        """        const uint64_t maxCacheW = plan->bf16 ? 24576ULL : 32768ULL;
+        bool cacheX = width <= maxCacheW && plan->ubBytes >= 163840U;
+        if constexpr (sizeof(T) == sizeof(float)) {
+            // Keep the row in UB for all three passes only when total TPipe UB stays <= 150 KB.
+            const uint32_t maxUb = (plan->ubBytes < 153600U) ? plan->ubBytes : 153600U;
+            const uint32_t fixedBytes = wideTile * sizeof(T) +
+                ((ng == 1 ? 8U : wideTile) + (nb == 1 ? 8U : wideTile)) * sizeof(P) +
+                1024U * sizeof(float) + 160U;
+            cacheX = maxUb >= fixedBytes &&
+                     widthPad8 <= (maxUb - fixedBytes) / sizeof(T);
+        }
+        const bool wtAliasOut = (sizeof(T) == 2) && !plan->bf16;
+        const bool wtAliasFp16 = wtAliasOut && (sizeof(P) == 2);
+        const uint32_t wtTile = cacheX
+            ? ((wtAliasOut && width <= 8192ULL) ? 8192U : wideTile)
+            : ((sizeof(T) == 4) ? 8192U : (plan->bf16 ? 4096U : 8192U));""",
+        """        const uint64_t maxCacheW = 32768ULL;
+        bool cacheX = width <= maxCacheW && plan->ubBytes >= 163840U;
+        if constexpr (sizeof(T) == sizeof(float)) {
+            // Keep the row in UB for all three passes only when total TPipe UB stays <= 150 KB.
+            const uint32_t maxUb = (plan->ubBytes < 153600U) ? plan->ubBytes : 153600U;
+            const uint32_t fixedBytes = wideTile * sizeof(T) +
+                ((ng == 1 ? 8U : wideTile) + (nb == 1 ? 8U : wideTile)) * sizeof(P) +
+                1024U * sizeof(float) + 256U;
+            cacheX = maxUb >= fixedBytes &&
+                     widthPad8 <= (maxUb - fixedBytes) / sizeof(T);
+        }
+        const bool wtAliasOut = (sizeof(T) == 2) && !plan->bf16;
+        const bool wtAliasFp16 = wtAliasOut && (sizeof(P) == 2);
+        const uint32_t wtTile = cacheX
+            ? ((wtAliasOut && width <= 8192ULL) ? 8192U : wideTile)
+            : ((sizeof(T) == 4) ? 10240U : (plan->bf16 ? 4096U : 8192U));""",
+        "v53e_wt_cfg",
+    )
+    replace_exact(
+        kern,
+        "        const uint32_t oRoot = wtOff; wtOff += 64U;",
+        "        const uint32_t oRoot = wtOff; wtOff += 160U;",
+        "v53e_wt_root",
+    )
+    s = kern.read_text(encoding="utf-8")
+    old_bf_ld = """                    if (!cacheX) {
+                        Load1D(rawIn, x[rowBase + pos], n);
+                        Sync<HardEvent::MTE2_V>();
+                    }"""
+    assert s.count(old_bf_ld) == 2
+    s = s.replace(
+        old_bf_ld,
+        """                    if (!cacheX) {
+                        Load1DAl(rawIn, x, rowBase + pos, n, xAl32);
+                        Sync<HardEvent::MTE2_V>();
+                    }""",
+    )
+    kern.write_text(s, encoding="utf-8", newline="\n")
+    replace_exact(
+        kern,
+        """            } else {
+                // Shifted One-Pass Moments: cuts GM reads of X from 3 -> 2 for uncached wide rows!
+                float shift = 0.0f;
+                for (uint64_t pos = 0; pos < width; pos += wtTile) {
+                    const uint32_t n = (width - pos < wtTile) ? static_cast<uint32_t>(width - pos) : wtTile;
+                    const uint32_t nPad = (n + 7U) / 8U * 8U;
+                    auto inSlice = cacheX ? rawIn[static_cast<uint32_t>(pos)] : rawIn;
+                    if (!cacheX) {
+                        Load1DAl(rawIn, x, rowBase + pos, n, xAl32);
+                        Sync<HardEvent::MTE2_V>();
+                    }
+                    if constexpr (sizeof(T) == 4) {
+                        x32 = inSlice.template ReinterpretCast<float>();
+                    } else {
+                        CastToFp32(x32, inSlice, nPad);
+                        PipeBarrier<PIPE_V>();
+                    }
+                    if (pos == 0ULL) {
+                        Sync<HardEvent::V_S>();
+                        const float x0Raw = x32.GetValue(0);
+                        shift = x0Raw;
+                    }
+                    if (shift != 0.0f) {
+                        Adds(y32, x32, -shift, n);
+                        PipeBarrier<PIPE_V>();
+                        if (pos == 0ULL) {
+                            VecRowSum(roots, y32, sumWork, 1, n, nPad);
+                            Mul(y32, y32, y32, n);
+                            PipeBarrier<PIPE_V>();
+                            VecRowSum(roots[8], y32, sumWork, 1, n, nPad);
+                        } else {
+                            VecRowSum(sDst, y32, sumWork, 1, n, nPad);
+                            PipeBarrier<PIPE_V>();
+                            Add(roots, roots, sDst, 1);
+                            Mul(y32, y32, y32, n);
+                            PipeBarrier<PIPE_V>();
+                            VecRowSum(sDst, y32, sumWork, 1, n, nPad);
+                            PipeBarrier<PIPE_V>();
+                            Add(roots[8], roots[8], sDst, 1);
+                        }
+                    } else {
+                        Mul(y32, x32, x32, n);
+                        if (pos == 0ULL) {
+                            VecRowSum(roots, x32, sumWork, 1, n, nPad);
+                            PipeBarrier<PIPE_V>();
+                            VecRowSum(roots[8], y32, sumWork, 1, n, nPad);
+                        } else {
+                            VecRowSum(sDst, x32, sumWork, 1, n, nPad);
+                            PipeBarrier<PIPE_V>();
+                            Add(roots, roots, sDst, 1);
+                            VecRowSum(sDst, y32, sumWork, 1, n, nPad);
+                            PipeBarrier<PIPE_V>();
+                            Add(roots[8], roots[8], sDst, 1);
+                        }
+                    }
+                    if (!cacheX) Sync<HardEvent::V_MTE2>();
+                }
+                Sync<HardEvent::V_S>();
+                const float meanD = roots.GetValue(0) * plan->invWidth;
+                avg = shift + meanD;
+                if constexpr (sizeof(T) == 2) avg = Round(avg);
+                var = roots.GetValue(8) * plan->invWidth - meanD * meanD;
+                if (var < 0.0f) var = 0.0f;
+                if constexpr (sizeof(T) == 2) var = Round(var);
+            }
+            // Prefetch Phase-2 tile-0 (x/gamma/beta) overlapped with Sqrt + mean/rstd MTE3 stores!
+            const bool loadB = (nb != 1) && !cacheB;
+            const bool loadAny = !cacheX || ng != 1 || loadB;
+            const uint32_t n0 = (width < wtTile) ? static_cast<uint32_t>(width) : wtTile;
+            if (cacheX && wtAliasFp16 && (ng != 1 || loadB)) Sync<HardEvent::V_MTE2>();
+            if (!cacheX) Load1DAl(rawIn, x, rowBase, n0, xAl32);
+            if (ng != 1) Load1DAl(rawG, gGm, rowVaryG ? (rowBase % ng) : 0ULL, n0, gAl32);
+            if (loadB) Load1DAl(rawB, bGm, rowVaryB ? (rowBase % nb) : 0ULL, n0, bAl32);
+
+            roots.SetValue(0, var + plan->epsilon);
+            Sync<HardEvent::S_V>();
+            Sqrt(roots, roots, 1);
+            Sync<HardEvent::V_S>();
+            const float inv = 1.0f / roots.GetValue(0);""",
+        """            } else {
+                // Shifted One-Pass Moments: cuts GM reads of X from 3 -> 2 for uncached wide rows!
+                float shift = 0.0f;
+                for (uint64_t pos = 0; pos < width; pos += wtTile) {
+                    const uint32_t n = (width - pos < wtTile) ? static_cast<uint32_t>(width - pos) : wtTile;
+                    const uint32_t nPad = (n + 7U) / 8U * 8U;
+                    auto inSlice = cacheX ? rawIn[static_cast<uint32_t>(pos)] : rawIn;
+                    if (!cacheX) {
+                        Load1DAl(rawIn, x, rowBase + pos, n, xAl32);
+                        Sync<HardEvent::MTE2_V>();
+                    }
+                    if (pos == 0ULL) {
+                        Sync<HardEvent::MTE2_S>();
+                        shift = Number<T>::Read(inSlice.GetValue(0));
+                    }
+                    if constexpr (sizeof(T) == 4) {
+                        x32 = inSlice.template ReinterpretCast<float>();
+                    } else {
+                        CastToFp32(x32, inSlice, nPad);
+                        PipeBarrier<PIPE_V>();
+                    }
+                    if (shift != 0.0f) {
+                        Adds(y32, x32, -shift, n);
+                        PipeBarrier<PIPE_V>();
+                        if (pos == 0ULL) {
+                            VecRowSum(roots, y32, sumWork, 1, n, nPad);
+                            Mul(y32, y32, y32, n);
+                            PipeBarrier<PIPE_V>();
+                            VecRowSum(roots[8], y32, sumWork, 1, n, nPad);
+                        } else {
+                            VecRowSum(sDst, y32, sumWork, 1, n, nPad);
+                            PipeBarrier<PIPE_V>();
+                            Add(roots, roots, sDst, 1);
+                            Mul(y32, y32, y32, n);
+                            PipeBarrier<PIPE_V>();
+                            VecRowSum(sDst, y32, sumWork, 1, n, nPad);
+                            PipeBarrier<PIPE_V>();
+                            Add(roots[8], roots[8], sDst, 1);
+                        }
+                    } else {
+                        Mul(y32, x32, x32, n);
+                        if (pos == 0ULL) {
+                            VecRowSum(roots, x32, sumWork, 1, n, nPad);
+                            PipeBarrier<PIPE_V>();
+                            VecRowSum(roots[8], y32, sumWork, 1, n, nPad);
+                        } else {
+                            VecRowSum(sDst, x32, sumWork, 1, n, nPad);
+                            PipeBarrier<PIPE_V>();
+                            Add(roots, roots, sDst, 1);
+                            VecRowSum(sDst, y32, sumWork, 1, n, nPad);
+                            PipeBarrier<PIPE_V>();
+                            Add(roots[8], roots[8], sDst, 1);
+                        }
+                    }
+                    if (!cacheX) Sync<HardEvent::V_MTE2>();
+                }
+                PipeBarrier<PIPE_V>();
+                Muls(roots, roots, plan->invWidth, 1);
+                Muls(roots[8], roots[8], plan->invWidth, 1);
+                Duplicate(roots[32], 1.0f, 1);
+                PipeBarrier<PIPE_V>();
+                Mul(sDst, roots, roots, 1);
+                Adds(roots[16], roots, shift, 1);
+                PipeBarrier<PIPE_V>();
+                Sub(roots[8], roots[8], sDst, 1);
+                if constexpr (sizeof(T) == 2) {
+                    Cast(statBuf.template ReinterpretCast<half>(), roots[16], RoundMode::CAST_NONE, 8);
+                    PipeBarrier<PIPE_V>();
+                    Cast(roots[16], statBuf.template ReinterpretCast<half>(), RoundMode::CAST_NONE, 8);
+                }
+                PipeBarrier<PIPE_V>();
+                Maxs(roots[8], roots[8], 0.0f, 1);
+                if constexpr (sizeof(T) == 2) {
+                    PipeBarrier<PIPE_V>();
+                    Cast(statBuf.template ReinterpretCast<half>(), roots[8], RoundMode::CAST_NONE, 8);
+                    PipeBarrier<PIPE_V>();
+                    Cast(roots[8], statBuf.template ReinterpretCast<half>(), RoundMode::CAST_NONE, 8);
+                }
+                PipeBarrier<PIPE_V>();
+                Adds(roots[8], roots[8], plan->epsilon, 1);
+                PipeBarrier<PIPE_V>();
+                Sqrt(sDst, roots[8], 1);
+                PipeBarrier<PIPE_V>();
+                Div(roots[24], roots[32], sDst, 1);
+            }
+            const bool loadB = (nb != 1) && !cacheB;
+            const bool loadAny = !cacheX || ng != 1 || loadB;
+            const uint32_t n0 = (width < wtTile) ? static_cast<uint32_t>(width) : wtTile;
+            if (cacheX && wtAliasFp16 && (ng != 1 || loadB)) Sync<HardEvent::V_MTE2>();
+            if (!cacheX) Load1DAl(rawIn, x, rowBase, n0, xAl32);
+            if (ng != 1) Load1DAl(rawG, gGm, rowVaryG ? (rowBase % ng) : 0ULL, n0, gAl32);
+            if (loadB) Load1DAl(rawB, bGm, rowVaryB ? (rowBase % nb) : 0ULL, n0, bAl32);
+
+            float inv = 0.0f;
+            if (plan->bf16) {
+                roots.SetValue(0, var + plan->epsilon);
+                Sync<HardEvent::S_V>();
+                Sqrt(roots, roots, 1);
+                Sync<HardEvent::V_S>();
+                inv = 1.0f / roots.GetValue(0);
+            } else {
+                Sync<HardEvent::V_S>();
+                avg = roots.GetValue(16);
+                inv = roots.GetValue(24);
+            }""",
+        "v53e_wt_epilogue",
+    )
+
+
+def patch_v53g_rv_cap(cdir: Path):
+    kern = cdir / "op_kernel/layer_norm_v3.h"
+    replace_exact(
+        kern,
+        "        const uint32_t cap = (sizeof(T) == 4) ? 8192U : (plan->bf16 ? 2048U : 6144U);",
+        "        const uint32_t cap = (sizeof(T) == 4) ? 10240U : (plan->bf16 ? 2048U : 7680U);",
+        "rv_cap",
+    )
+    replace_exact(
+        kern,
+        """        float g0 = 1.0f, b0 = 0.0f;
+        if (gScalar) Load1D(rawG, gGm, 1);
+        if (bScalar) Load1D(rawB, bGm, 1);
+        if (gScalar || bScalar) {
+            Sync<HardEvent::MTE2_S>();
+            if (gScalar) g0 = Number<P>::Read(rawG.GetValue(0));
+            if (bScalar) b0 = Number<P>::Read(rawB.GetValue(0));
+        }
+        const uint32_t firstRows = (rowEnd - rowStart < rowsPerBatch) ? static_cast<uint32_t>(rowEnd - rowStart) : rowsPerBatch;
+        LoadRvBatch(input, rawG, rawB, gGm, bGm, rowStart * width, firstRows, width, rowStride, pRowStride, gScalar, bScalar);""",
+        """        float g0 = 1.0f, b0 = 0.0f;
+        if (gScalar) Load1D(rawG, gGm, 1);
+        if (bScalar) Load1D(rawB, bGm, 1);
+        const uint32_t firstRows = (rowEnd - rowStart < rowsPerBatch) ? static_cast<uint32_t>(rowEnd - rowStart) : rowsPerBatch;
+        LoadRvBatch(input, rawG, rawB, gGm, bGm, rowStart * width, firstRows, width, rowStride, pRowStride, gScalar, bScalar);
+        if (gScalar || bScalar) {
+            Sync<HardEvent::MTE2_S>();
+            if (gScalar) g0 = Number<P>::Read(rawG.GetValue(0));
+            if (bScalar) b0 = Number<P>::Read(rawB.GetValue(0));
+        }""",
+        "rv_overlap_ld",
+    )
+
+
+def patch_v53i_aligned_datacopy(cdir: Path):
+    kern = cdir / "op_kernel/layer_norm_v3.h"
+    replace_exact(
+        kern,
+        """        if (wantM) {
+            if constexpr (sizeof(T) == 4) Write1D(mean[rowStart], mean32.template ReinterpretCast<T>(), rows);
+            else Write1D(mean[rowStart], means16, rows);
+        }
+        if (wantR) {
+            if constexpr (sizeof(T) == 4) Write1D(rstd[rowStart], rstd32.template ReinterpretCast<T>(), rows);
+            else Write1D(rstd[rowStart], invs16, rows);
+        }""",
+        """        const bool statBytesAl = ((rows * sizeof(T)) & 31U) == 0U;
+        if (wantM) {
+            const bool mAl = statBytesAl && (((reinterpret_cast<uint64_t>(meanAddr) + rowStart * sizeof(T)) & 31ULL) == 0ULL);
+            if constexpr (sizeof(T) == 4) {
+                auto mOut = mean32.template ReinterpretCast<T>();
+                if (mAl) DataCopy(mean[rowStart], mOut, rows);
+                else Write1D(mean[rowStart], mOut, rows);
+            } else {
+                if (mAl) DataCopy(mean[rowStart], means16, rows);
+                else Write1D(mean[rowStart], means16, rows);
+            }
+        }
+        if (wantR) {
+            const bool rAl = statBytesAl && (((reinterpret_cast<uint64_t>(rstdAddr) + rowStart * sizeof(T)) & 31ULL) == 0ULL);
+            if constexpr (sizeof(T) == 4) {
+                auto rOut = rstd32.template ReinterpretCast<T>();
+                if (rAl) DataCopy(rstd[rowStart], rOut, rows);
+                else Write1D(rstd[rowStart], rOut, rows);
+            } else {
+                if (rAl) DataCopy(rstd[rowStart], invs16, rows);
+                else Write1D(rstd[rowStart], invs16, rows);
+            }
+        }""",
+        "tiny_aligned_stats",
+    )
+    replace_exact(
+        kern,
+        """        if (wantM) Write1D(mean[rowStart], means16, rows);
+        if (wantR) Write1D(rstd[rowStart], invs16, rows);""",
+        """        const bool statBytesAl = ((rows * sizeof(uint16_t)) & 31U) == 0U;
+        if (wantM) {
+            const bool mAl = statBytesAl && (((reinterpret_cast<uint64_t>(meanAddr) + rowStart * 2ULL) & 31ULL) == 0ULL);
+            if (mAl) DataCopy(mean[rowStart], means16, rows);
+            else Write1D(mean[rowStart], means16, rows);
+        }
+        if (wantR) {
+            const bool rAl = statBytesAl && (((reinterpret_cast<uint64_t>(rstdAddr) + rowStart * 2ULL) & 31ULL) == 0ULL);
+            if (rAl) DataCopy(rstd[rowStart], invs16, rows);
+            else Write1D(rstd[rowStart], invs16, rows);
+        }""",
+        "tiny_bf16_aligned_stats",
+    )
+    replace_exact(
+        kern,
+        "    bool xAl32, yAl32, gAl32, bAl32;",
+        "    bool xAl32, yAl32, gAl32, bAl32, mAl32, rAl32, wsAl32;",
+        "class_al_flags",
+    )
+    replace_exact(
+        kern,
+        """        xAl32 = (reinterpret_cast<uint64_t>(xAddr) & 31ULL) == 0ULL;
+        yAl32 = (reinterpret_cast<uint64_t>(yAddr) & 31ULL) == 0ULL;
+        gAl32 = (reinterpret_cast<uint64_t>(gammaAddr) & 31ULL) == 0ULL;
+        bAl32 = (reinterpret_cast<uint64_t>(betaAddr) & 31ULL) == 0ULL;""",
+        """        xAl32 = (reinterpret_cast<uint64_t>(xAddr) & 31ULL) == 0ULL;
+        yAl32 = (reinterpret_cast<uint64_t>(yAddr) & 31ULL) == 0ULL;
+        gAl32 = (reinterpret_cast<uint64_t>(gammaAddr) & 31ULL) == 0ULL;
+        bAl32 = (reinterpret_cast<uint64_t>(betaAddr) & 31ULL) == 0ULL;
+        mAl32 = wantMean && ((reinterpret_cast<uint64_t>(meanAddr) & 31ULL) == 0ULL);
+        rAl32 = wantRstd && ((reinterpret_cast<uint64_t>(rstdAddr) & 31ULL) == 0ULL);
+        wsAl32 = useWs && ((reinterpret_cast<uint64_t>(wsAddr) & 31ULL) == 0ULL);""",
+        "runfast_al_flags",
+    )
+    replace_exact(
+        kern,
+        """        xAl32 = (reinterpret_cast<uint64_t>(xp) & 31ULL) == 0ULL;
+        yAl32 = (reinterpret_cast<uint64_t>(yp) & 31ULL) == 0ULL;
+        gAl32 = (reinterpret_cast<uint64_t>(gp) & 31ULL) == 0ULL;
+        bAl32 = (reinterpret_cast<uint64_t>(bp) & 31ULL) == 0ULL;""",
+        """        xAl32 = (reinterpret_cast<uint64_t>(xp) & 31ULL) == 0ULL;
+        yAl32 = (reinterpret_cast<uint64_t>(yp) & 31ULL) == 0ULL;
+        gAl32 = (reinterpret_cast<uint64_t>(gp) & 31ULL) == 0ULL;
+        bAl32 = (reinterpret_cast<uint64_t>(bp) & 31ULL) == 0ULL;
+        mAl32 = (mp != nullptr) && ((reinterpret_cast<uint64_t>(mp) & 31ULL) == 0ULL);
+        rAl32 = (rp != nullptr) && ((reinterpret_cast<uint64_t>(rp) & 31ULL) == 0ULL);
+        wsAl32 = useWs && ((reinterpret_cast<uint64_t>(wp) & 31ULL) == 0ULL);""",
+        "run_al_flags",
+    )
+    replace_exact(
+        kern,
+        "        else if (cacheB) Load1D(rawB, bGm[0], static_cast<uint32_t>(width));",
+        "        else if (cacheB) Load1DAl(rawB, bGm, 0ULL, static_cast<uint32_t>(width), bAl32);",
+        "wt_cacheb_al",
+    )
+    replace_exact(
+        kern,
+        """                    if (!cacheX) {
+                        Load1D(rawIn, x[rowBase + pos], n);
+                        Sync<HardEvent::MTE2_V>();
+                    }
+                    CastToFp32(x32, inSlice, nPad);""",
+        """                    if (!cacheX) {
+                        Load1DAl(rawIn, x, rowBase + pos, n, xAl32);
+                        Sync<HardEvent::MTE2_V>();
+                    }
+                    CastToFp32(x32, inSlice, nPad);""",
+        "wt_bf16_p1_al",
+    )
+    replace_exact(
+        kern,
+        """                    if (!cacheX) {
+                        Load1D(rawIn, x[rowBase + pos], n);
+                        Sync<HardEvent::MTE2_V>();
+                    }
+                    if (!(cacheX && width <= wtTile)) {""",
+        """                    if (!cacheX) {
+                        Load1DAl(rawIn, x, rowBase + pos, n, xAl32);
+                        Sync<HardEvent::MTE2_V>();
+                    }
+                    if (!(cacheX && width <= wtTile)) {""",
+        "wt_bf16_p2_al",
+    )
+    replace_exact(
+        kern,
+        """            if (wantMean) {
+                if constexpr (sizeof(T) == 4) {
+                    auto mOut = mean32.template ReinterpretCast<T>();
+                    if (useWs) Write1D(wsMean[uint64_t(id) * slotElems + (row - rowStart)], mOut, rows);
+                    else Write1D(mean[row], mOut, rows);
+                } else {
+                    if (useWs) Write1D(wsMean[uint64_t(id) * slotElems + (row - rowStart)], means16, rows);
+                    else Write1D(mean[row], means16, rows);
+                }
+            }
+            if (wantRstd) {
+                if constexpr (sizeof(T) == 4) {
+                    auto rOut = rstd32.template ReinterpretCast<T>();
+                    if (useWs) Write1D(wsRstd[uint64_t(id) * slotElems + (row - rowStart)], rOut, rows);
+                    else Write1D(rstd[row], rOut, rows);
+                } else {
+                    if (useWs) Write1D(wsRstd[uint64_t(id) * slotElems + (row - rowStart)], invs16, rows);
+                    else Write1D(rstd[row], invs16, rows);
+                }
+            }""",
+        """            if (wantMean) {
+                const uint64_t wsOff = uint64_t(id) * slotElems + (row - rowStart);
+                if constexpr (sizeof(T) == 4) {
+                    auto mOut = mean32.template ReinterpretCast<T>();
+                    if (useWs) Write1DAl(wsMean, wsOff, mOut, rows, wsAl32);
+                    else Write1DAl(mean, row, mOut, rows, mAl32);
+                } else {
+                    if (useWs) Write1DAl(wsMean, wsOff, means16, rows, wsAl32);
+                    else Write1DAl(mean, row, means16, rows, mAl32);
+                }
+            }
+            if (wantRstd) {
+                const uint64_t wsOff = uint64_t(id) * slotElems + (row - rowStart);
+                if constexpr (sizeof(T) == 4) {
+                    auto rOut = rstd32.template ReinterpretCast<T>();
+                    if (useWs) Write1DAl(wsRstd, wsOff, rOut, rows, wsAl32);
+                    else Write1DAl(rstd, row, rOut, rows, rAl32);
+                } else {
+                    if (useWs) Write1DAl(wsRstd, wsOff, invs16, rows, wsAl32);
+                    else Write1DAl(rstd, row, invs16, rows, rAl32);
+                }
+            }""",
+        "batches_aligned_stats",
+    )
+    replace_exact(
+        kern,
+        """            WriteRows(y[base], output, rows, width, rowStride);
+            if constexpr (sizeof(T) == 4) {
+                if (wantMean) Write1D(mean[row], mean32.template ReinterpretCast<T>(), rows);
+                if (wantRstd) Write1D(rstd[row], rstd32.template ReinterpretCast<T>(), rows);
+            } else {
+                if (wantMean) Write1D(mean[row], means16, rows);
+                if (wantRstd) Write1D(rstd[row], invs16, rows);
+            }""",
+        """            WriteRowsAl(y, base, output, rows, width, rowStride, yAl32);
+            if constexpr (sizeof(T) == 4) {
+                if (wantMean) Write1DAl(mean, row, mean32.template ReinterpretCast<T>(), rows, mAl32);
+                if (wantRstd) Write1DAl(rstd, row, rstd32.template ReinterpretCast<T>(), rows, rAl32);
+            } else {
+                if (wantMean) Write1DAl(mean, row, means16, rows, mAl32);
+                if (wantRstd) Write1DAl(rstd, row, invs16, rows, rAl32);
+            }""",
+        "rv_aligned_writes",
+    )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-zip", type=Path, default=DEFAULT_ZIP)
-    ap.add_argument("--zip", action="store_true", help="Also emit 9 individual standalone zip packages under ./zips/")
+    ap.add_argument("--zip", action="store_true", help="Also emit 14 individual standalone zip packages under ./zips/")
     args = ap.parse_args()
 
     if not args.base_zip.exists():
@@ -437,15 +939,20 @@ def main():
             (HERE / "bench_2326_910b.cpp").write_bytes(zf.read("bench_2326_910b.cpp"))
 
     specs = [
-        ("01_V57A_BASE",              []),
-        ("02_V58A_V57G_ONLY",         [patch_v57g_pre_mte2]),
-        ("03_V58B_BRS192_ONLY",       [patch_brs_w192]),
-        ("04_V58C_DIRGROUPS4_ONLY",   [patch_a2_a4_dirgroups4]),
-        ("05_V60B_W768_ALIGN_ONLY",   [patch_vecrowsum_w768_aligned]),
-        ("06_V60C_BF16_MC2K_ONLY",    [patch_bf16_multicore_2kb]),
-        ("07_V60D_TINY_FLOOR_ONLY",   [patch_tiny_floor]),
-        ("08_V60E_EARLY_MTE3_ONLY",   [patch_tiny_early_mte3_standalone]),
-        ("09_V60G_WT_BF16_VEC_PROBE", [patch_widetiled_bf16_vec]),
+        ("01_V57A_BASE",                 []),
+        ("02_V58A_V57G_ONLY",            [patch_v57g_pre_mte2]),
+        ("03_V58B_BRS192_ONLY",          [patch_brs_w192]),
+        ("04_V58C_DIRGROUPS4_ONLY",      [patch_a2_a4_dirgroups4]),
+        ("05_V60B_W768_ALIGN_ONLY",      [patch_vecrowsum_w768_aligned]),
+        ("06_V60C_BF16_MC2K_ONLY",       [patch_bf16_multicore_2kb]),
+        ("07_V60D_TINY_FLOOR_ONLY",      [patch_tiny_floor]),
+        ("08_V60E_EARLY_MTE3_ONLY",      [patch_tiny_early_mte3_standalone]),
+        ("09_V60G_WT_BF16_VEC_PROBE",    [patch_widetiled_bf16_vec]),
+        ("10_V53B_CAP20K_ONLY",          [patch_v53b_cap20k]),
+        ("11_V53D_H18_1MB_ONLY",         [patch_v53d_h18_1mb]),
+        ("12_V53E_WIDETILED_ONLY",       [patch_v53e_widetiled]),
+        ("13_V53G_RV_CAP_ONLY",          [patch_v53g_rv_cap]),
+        ("14_V53I_ALIGNED_DATACOPY_ONLY",[patch_v53i_aligned_datacopy]),
     ]
 
     if args.zip:
@@ -460,7 +967,7 @@ def main():
             fn(cdir)
         h_sha = hashlib.sha256((cdir / "op_kernel/layer_norm_v3.h").read_bytes()).hexdigest()[:12]
         t_sha = hashlib.sha256((cdir / "op_host/layer_norm_v3_tiling.cpp").read_bytes()).hexdigest()[:12]
-        print(f"[OK] {name:26s} | h={h_sha} tiling={t_sha}")
+        print(f"[OK] {name:29s} | h={h_sha} tiling={t_sha}")
         if args.zip:
             zout = ZIPS_DIR / f"LayerNormV3_2326_{name}.zip"
             with zipfile.ZipFile(zout, "w", compression=zipfile.ZIP_DEFLATED) as zf:
