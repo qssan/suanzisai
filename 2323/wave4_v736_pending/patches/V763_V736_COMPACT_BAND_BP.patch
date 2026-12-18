@@ -1,0 +1,71 @@
+diff '--color=auto' -ruN code/op_kernel/confusion_transpose_d.h ../wave4_v736/v763/code/op_kernel/confusion_transpose_d.h
+--- a/code/op_kernel/confusion_transpose_d.h	2026-12-18 13:26:45.802627911 +0000
++++ b/code/op_kernel/confusion_transpose_d.h	2026-12-18 14:08:41.369565054 +0000
+@@ -267,13 +267,19 @@
+                 if (ci > 0U && h > (rows < 32 ? 32 : rows)) continue;
+                 const uint32_t size = h * w;
+                 const uint32_t indexBytes = IsByteRun(run) ? 0 : size / word * sizeof(uint32_t);
+-                const uint32_t reserved = 4 * size + indexBytes;
++                const uint32_t padW = (!IsByteRun(run) && w >= 64U) ? (w + 32U) : w;
++                const uint32_t padReserved = 2 * (h * padW + size) + indexBytes;
++                const uint32_t rawReserved = 4 * size + indexBytes;
++                const bool usePad = (padW != w) && (budget >= padReserved + slots_ * 1024);
++                const uint32_t inW = usePad ? padW : w;
++                const uint32_t reserved = usePad ? padReserved : rawReserved;
+                 if (budget < reserved + slots_ * 1024) continue;
+                 cols_ = static_cast<uint32_t>(w / run);
+                 rectRows_ = h;
+                 rectWidth_ = w;
++                rectInWidth_ = inW;
+                 copyBytes_ = (budget - reserved) / slots_ / 32 * 32;
+-                pipe_.InitBuffer(in_, 2, size);
++                pipe_.InitBuffer(in_, 2, h * inW);
+                 pipe_.InitBuffer(out_, 2, size);
+                 if (indexBytes) pipe_.InitBuffer(index_, indexBytes);
+                 return;
+@@ -288,14 +294,14 @@
+         const uint32_t run = static_cast<uint32_t>(p_->runBytes), word = kPayloadBytes >= 4 ? 4 : (run == 2 ? 2 : 4);
+         const uint32_t lanes = run / word, perCol = rectRows_ * lanes;
+         for (uint32_t i = 0; i < 8; ++i) {
+-            index.SetValue(i, static_cast<int32_t>(i / lanes * rectWidth_ + i % lanes * word));
++            index.SetValue(i, static_cast<int32_t>(i / lanes * rectInWidth_ + i % lanes * word));
+         }
+         auto event = pipe_.FetchEventID(HardEvent::S_V);
+         SetFlag<HardEvent::S_V>(event);
+         WaitFlag<HardEvent::S_V>(event);
+         for (uint32_t n = 8; n < perCol; n *= 2) {
+             const uint32_t more = static_cast<uint32_t>(Minimum(n, perCol - n));
+-            Adds(index[n], index, static_cast<int32_t>(n / lanes * rectWidth_), static_cast<int32_t>(more));
++            Adds(index[n], index, static_cast<int32_t>(n / lanes * rectInWidth_), static_cast<int32_t>(more));
+             PipeBarrier<PIPE_V>();
+         }
+         for (uint32_t c = 1; c < cols_; c *= 2) {
+@@ -339,7 +345,7 @@
+             const uint32_t h = static_cast<uint32_t>(Minimum(rectRows_, rows - r));
+             const uint32_t width = cols * run;
+             const DataCopyExtParams read{static_cast<uint16_t>(h), width, static_cast<uint32_t>(stride - width),
+-                                         (rectWidth_ - Align32(width)) / 32, 0};
++                                         (rectInWidth_ - Align32(width)) / 32, 0};
+             auto input = in_.AllocTensor<uint8_t>();
+             DataCopyPad(input, x_[src + r * stride], read, pad);
+             in_.EnQue(input);
+@@ -347,8 +353,8 @@
+             auto output = out_.AllocTensor<uint8_t>();
+             const uint32_t computeRows = sizeof(T) == 1 ? Align32(h) : rectRows_;
+             if (h < computeRows) {
+-                auto padRows = input.template ReinterpretCast<uint16_t>()[h * rectWidth_ / 2];
+-                Duplicate(padRows, uint16_t(0), static_cast<int32_t>((computeRows - h) * rectWidth_ / 2));
++                auto padRows = input.template ReinterpretCast<uint16_t>()[h * rectInWidth_ / 2];
++                Duplicate(padRows, uint16_t(0), static_cast<int32_t>((computeRows - h) * rectInWidth_ / 2));
+                 PipeBarrier<PIPE_V>();
+             }
+             if constexpr (sizeof(T) == 1) {
+@@ -461,7 +467,7 @@
+     uint64_t coord_[CTD_MAX_RANK];
+     uint64_t src_ = 0, begin_ = 0, end_ = 0;
+     uint32_t copyBytes_ = 0, slots_ = 1, wholeRuns_ = 0;
+-    uint32_t cols_ = 0, rectRows_ = 0, rectWidth_ = 0;
++    uint32_t cols_ = 0, rectRows_ = 0, rectWidth_ = 0, rectInWidth_ = 0;
+ };
+ }  // namespace NsConfusionTransposeD
+ #endif

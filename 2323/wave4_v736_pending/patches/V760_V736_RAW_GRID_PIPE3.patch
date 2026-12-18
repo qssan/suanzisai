@@ -1,0 +1,215 @@
+diff '--color=auto' -ruN code/op_kernel/confusion_transpose_d.cpp ../wave4_v736/v760/code/op_kernel/confusion_transpose_d.cpp
+--- a/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 13:26:45.802627911 +0000
++++ b/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 14:08:41.333565055 +0000
+@@ -834,6 +834,199 @@
+         // RawWrite waits MTE3->S, after its V->MTE3 dependency: no live LUT reads remain.
+     }
+ }
++template<class T>
++__aicore__ inline void RawReorderBase(__ubuf__ uint8_t* out, __ubuf__ uint8_t* in,
++                                      __ubuf__ int32_t* index, uint32_t bytes, uint32_t inputBytes, uint32_t base)
++{
++    const uint32_t total = bytes / sizeof(T);
++    const uint32_t lanes = 256U / sizeof(T);
++    for (uint32_t at = 0U; at < total; at += 8192U) {
++        const uint32_t n = static_cast<uint32_t>(Minimum(8192U, total - at));
++        const uint32_t repeats = n / lanes, tail = n % lanes;
++        if (repeats) {
++            GatherImpl<T>((__ubuf__ T*)out + at, (__ubuf__ T*)in,
++                (__ubuf__ uint32_t*)index + at, inputBytes, base, uint64_t(lanes), uint8_t(repeats), uint16_t(8));
++            pipe_barrier(PIPE_V);
++        }
++        if (tail) {
++            GatherImpl<T>((__ubuf__ T*)out + at + n - tail, (__ubuf__ T*)in,
++                (__ubuf__ uint32_t*)index + at + n - tail, inputBytes, base, uint64_t(tail), uint8_t(1), uint16_t(8));
++            pipe_barrier(PIPE_V);
++        }
++    }
++}
++__aicore__ inline void RawByteGrid(uint64_t b, uint64_t a,
++                                   uint32_t span, uint32_t pitch, uint32_t active)
++{
++    uint64_t from[16], to[16];
++    TransDataTo5HDParams prm;
++    prm.repeatTimes = static_cast<uint8_t>(span / 32U);
++    prm.srcRepStride = span > 32U ? pitch : 0U;
++    prm.dstRepStride = span > 32U ? 1U : 0U;
++    for (uint32_t c = 0U; c < active; c += 32U) {
++        for (uint32_t h = 0U; h < 2U; ++h) {
++            prm.dstHighHalf = h != 0U;
++            for (uint32_t i = 0U; i < 16U; ++i) from[i] = a + (16U * h + i) * pitch + c;
++            for (uint32_t v = 0U; v < 2U; ++v) {
++                prm.srcHighHalf = v != 0U;
++                for (uint32_t i = 0U; i < 16U; ++i) to[i] = b + (c + 16U * v + i) * span;
++                TransDataTo5HD<uint8_t>(to, from, prm);
++            }
++            pipe_barrier(PIPE_V);
++        }
++    }
++}
++__aicore__ inline void RawGridDecodeTile(const CTDCompact& p, const Grid& g, uint32_t groupsBelow, uint32_t block,
++                                         uint32_t job, uint32_t part, uint32_t& active, uint32_t& dstAt, uint32_t& srcAt)
++{
++    const uint32_t run = p.runBytes;
++    const uint32_t above = job / groupsBelow;
++    const uint32_t r = (above % g.planes) * g.width;
++    active = static_cast<uint32_t>(Minimum(g.width, g.rows - r));
++    const uint32_t base = (above / g.planes * g.rows + r) * g.step + (job % groupsBelow) * g.pack * block;
++    dstAt = base + part * block;
++    uint32_t linear = dstAt / run;
++    srcAt = 0U;
++    for (uint32_t i = p.axisCount; i && linear; --i) {
++        const uint32_t dim = p.extent[i - 1U];
++        srcAt += (linear % dim) * p.srcStride[i - 1U];
++        linear /= dim;
++    }
++}
++template<uint32_t Depth>
++__aicore__ inline void RawGridPipeImpl(GM_ADDR x, GM_ADDR y, const CTDCompact& p, const Grid& g)
++{
++    const uint32_t id = GetBlockIdx();
++    if (id >= g.jobs) return;
++    const uint32_t run = p.runBytes, word = WordBytes(run);
++    const uint32_t rawPitch = g.width * run, block = g.span * run, outSize = g.width * block;
++    const uint32_t lutBytes = IsByteRun(run) ? 0U : (g.tableRows * block / word * 4U);
++    const uint32_t safeBudget = static_cast<uint32_t>(Minimum(p.tileBytes * p.slots, 172U * 1024U));
++    const bool usePad = !IsByteRun(run) && (rawPitch % 256U == 0U) &&
++                        (Depth * (2U * outSize + 32U * g.span) + lutBytes <= safeBudget);
++    const uint32_t pitch = usePad ? (rawPitch + 32U) : rawPitch;
++    const uint32_t inSize = Align32(g.span * pitch);
++    const uint32_t groupsBelow = g.step / (block * g.pack);
++    const uint32_t last = p.axisCount - 1U;
++    const uint32_t n1 = g.span / g.inner, s2 = p.srcStride[last];
++    const uint32_t s1 = n1 > 1U ? p.srcStride[last - 1U] : 0U;
++    const bool sweepLast = n1 <= g.inner;
++    const uint32_t calls = sweepLast ? n1 : g.inner, blocks = sweepLast ? g.inner : n1;
++    const uint32_t gmStep = sweepLast ? s2 : s1, gmNext = sweepLast ? s1 : s2;
++    const uint32_t ubStep = sweepLast ? pitch : g.inner * pitch;
++    const uint32_t ubNext = sweepLast ? g.inner * pitch : pitch;
++    const uint64_t outBase = 256ULL + uint64_t(Depth) * inSize;
++    auto lutBuf = (__ubuf__ int32_t*)(outBase + uint64_t(Depth) * outSize);
++    if (!IsByteRun(run)) {
++        const uint32_t lanes = run / word;
++        uint32_t seed = lanes;
++        while (seed & 7U) seed <<= 1;
++        for (uint32_t i = 0U; i < seed; ++i)
++            lutBuf[i] = static_cast<int32_t>((i / lanes) * pitch + (i % lanes) * word);
++        RawScalarReady();
++        const uint32_t entries = g.span * lanes;
++        RawRepeat(lutBuf, seed, entries / seed, (seed / lanes) * pitch);
++        RawRepeat(lutBuf, entries, g.tableRows, run);
++    }
++    const event_t ev[2] = {EVENT_ID0, EVENT_ID1};
++    bool inBusy[2] = {false, false};
++    bool outBusy[2] = {false, false};
++    const bool dense = (g.step == block);
++    const uint32_t writeDstGap = dense ? 0U : (g.step - block);
++    const uint32_t myJobs = (g.jobs - 1U - id) / p.blockCount + 1U;
++    const uint32_t totalTiles = myJobs * g.pack;
++    uint32_t curActive = 0U, curDstAt = 0U, curSrcAt = 0U;
++    uint32_t nxtActive = 0U, nxtDstAt = 0U, nxtSrcAt = 0U;
++    if constexpr (Depth == 2U) {
++        RawGridDecodeTile(p, g, groupsBelow, block, id, 0U, curActive, curDstAt, curSrcAt);
++        const uint32_t line0 = curActive * run;
++        const uint32_t readSrcGap0 = blocks == 1U ? 0U : (gmStep - line0);
++        const uint32_t readDstGap0 = (ubStep - Align32(line0)) >> 5;
++        auto in0 = (__ubuf__ uint8_t*)256ULL;
++        for (uint32_t k = 0U; k < calls; ++k) {
++            copy_gm_to_ubuf_align_b8(in0 + k * ubNext, (__gm__ uint8_t*)x + curSrcAt + k * gmNext,
++                0, static_cast<uint16_t>(blocks), line0, 0, 0, readSrcGap0, readDstGap0);
++        }
++        set_flag(PIPE_MTE2, PIPE_V, ev[0]);
++    }
++    for (uint32_t t = 0U; t < totalTiles; ++t) {
++        const uint32_t cur = (Depth == 2U) ? (t & 1U) : 0U;
++        if constexpr (Depth == 1U) {
++            const uint32_t job = id + (t / g.pack) * p.blockCount;
++            const uint32_t part = t % g.pack;
++            RawGridDecodeTile(p, g, groupsBelow, block, job, part, curActive, curDstAt, curSrcAt);
++            if (inBusy[0]) wait_flag(PIPE_V, PIPE_MTE2, ev[0]);
++            const uint32_t line = curActive * run;
++            const uint32_t readSrcGap = blocks == 1U ? 0U : (gmStep - line);
++            const uint32_t readDstGap = (ubStep - Align32(line)) >> 5;
++            auto inBuf = (__ubuf__ uint8_t*)256ULL;
++            for (uint32_t k = 0U; k < calls; ++k) {
++                copy_gm_to_ubuf_align_b8(inBuf + k * ubNext, (__gm__ uint8_t*)x + curSrcAt + k * gmNext,
++                    0, static_cast<uint16_t>(blocks), line, 0, 0, readSrcGap, readDstGap);
++            }
++            set_flag(PIPE_MTE2, PIPE_V, ev[0]);
++        } else if (t + 1U < totalTiles) {
++            const uint32_t nxt = cur ^ 1U;
++            const uint32_t nJob = id + ((t + 1U) / g.pack) * p.blockCount;
++            const uint32_t nPart = (t + 1U) % g.pack;
++            RawGridDecodeTile(p, g, groupsBelow, block, nJob, nPart, nxtActive, nxtDstAt, nxtSrcAt);
++            if (inBusy[nxt]) wait_flag(PIPE_V, PIPE_MTE2, ev[nxt]);
++            const uint32_t nLine = nxtActive * run;
++            const uint32_t nReadSrcGap = blocks == 1U ? 0U : (gmStep - nLine);
++            const uint32_t nReadDstGap = (ubStep - Align32(nLine)) >> 5;
++            auto inNxt = (__ubuf__ uint8_t*)(256ULL + uint64_t(nxt) * inSize);
++            for (uint32_t k = 0U; k < calls; ++k) {
++                copy_gm_to_ubuf_align_b8(inNxt + k * ubNext, (__gm__ uint8_t*)x + nxtSrcAt + k * gmNext,
++                    0, static_cast<uint16_t>(blocks), nLine, 0, 0, nReadSrcGap, nReadDstGap);
++            }
++            set_flag(PIPE_MTE2, PIPE_V, ev[nxt]);
++        }
++        const uint64_t inAddr = 256ULL + uint64_t(cur) * inSize;
++        const uint64_t outAddr = outBase + uint64_t(cur) * outSize;
++        auto inBuf = (__ubuf__ uint8_t*)inAddr;
++        auto outBuf = (__ubuf__ uint8_t*)outAddr;
++        wait_flag(PIPE_MTE2, PIPE_V, ev[cur]);
++        if (outBusy[cur]) wait_flag(PIPE_MTE3, PIPE_V, ev[cur]);
++        if (IsByteRun(run)) {
++            RawByteGrid(outAddr, inAddr, g.span, pitch, curActive);
++        } else {
++            for (uint32_t q = 0U; q < curActive; q += g.tableRows) {
++                const uint32_t n = static_cast<uint32_t>(Minimum(g.tableRows, curActive - q));
++                if constexpr (kPayloadBytes >= 4) {
++                    RawReorderBase<uint32_t>(outBuf + q * block, inBuf, lutBuf, n * block, inSize, q * run);
++                } else if (word == 4U) {
++                    RawReorderBase<uint32_t>(outBuf + q * block, inBuf, lutBuf, n * block, inSize, q * run);
++                } else {
++                    RawReorderBase<uint16_t>(outBuf + q * block, inBuf, lutBuf, n * block, inSize, q * run);
++                }
++            }
++        }
++        set_flag(PIPE_V, PIPE_MTE2, ev[cur]);
++        inBusy[cur] = true;
++        set_flag(PIPE_V, PIPE_MTE3, ev[cur]);
++        wait_flag(PIPE_V, PIPE_MTE3, ev[cur]);
++        copy_ubuf_to_gm_align_b8((__gm__ uint8_t*)y + curDstAt, outBuf, 0,
++            static_cast<uint16_t>(dense ? 1U : curActive), dense ? curActive * block : block, 0, 0, 0, writeDstGap);
++        set_flag(PIPE_MTE3, PIPE_V, ev[cur]);
++        outBusy[cur] = true;
++        if constexpr (Depth == 2U) {
++            curActive = nxtActive;
++            curDstAt = nxtDstAt;
++            curSrcAt = nxtSrcAt;
++        }
++    }
++    for (uint32_t d = 0U; d < Depth; ++d) {
++        if (inBusy[d]) wait_flag(PIPE_V, PIPE_MTE2, ev[d]);
++        if (outBusy[d]) wait_flag(PIPE_MTE3, PIPE_V, ev[d]);
++    }
++    set_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++    wait_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++}
++__aicore__ inline void RawGridTranspose(GM_ADDR x, GM_ADDR y, const CTDCompact& p, const Grid& g)
++{
++    if (g.depth == 2U) RawGridPipeImpl<2U>(x, y, p, g);
++    else RawGridPipeImpl<1U>(x, y, p, g);
++}
+ #endif
+ 
+ __aicore__ inline void BatchGather(GM_ADDR x, GM_ADDR y, const CTDSmall& p)
+@@ -1001,7 +1194,11 @@
+         if (data.plan.blockCount > 1 && (reinterpret_cast<uint64_t>(y) & 511U) != 0U) {
+             RunCompactFallback(x, y, data.plan);
+         } else {
++#if defined(CTD_SOFT_MOCK) || (defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1)
+             GridTranspose(x, y, data.plan, data.grid);
++#else
++            RawGridTranspose(x, y, data.plan, data.grid);
++#endif
+         }
+     } else if constexpr (schMode == CTD_COMPACT || schMode == CTD_NLAST) {
+         GET_TILING_DATA_WITH_STRUCT(CTDCompact, data, tiling);

@@ -1,0 +1,68 @@
+diff '--color=auto' -ruN code/op_kernel/confusion_transpose_d.cpp ../wave4_v736/v754/code/op_kernel/confusion_transpose_d.cpp
+--- a/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 13:26:45.802627911 +0000
++++ b/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 13:49:50.429578673 +0000
+@@ -149,8 +149,8 @@
+     }
+ }
+ 
+-template<class Plan>
+-__aicore__ inline void GridTranspose(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g)
++template<uint32_t Depth, class Plan>
++__aicore__ inline void GridTransposeImpl(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g)
+ {
+     const uint32_t run = static_cast<uint32_t>(p.runBytes), word = WordBytes(run);
+     const uint32_t pitch = g.width * run, block = g.span * run, size = g.width * block;
+@@ -166,11 +166,11 @@
+     const uint32_t ubStep = sweepLast ? pitch : g.inner * pitch;
+     const uint32_t ubNext = sweepLast ? g.inner * pitch : pitch;
+     TPipe pipe;
+-    TQue<QuePosition::VECIN, 1> in;
+-    TQue<QuePosition::VECOUT, 1> out;
++    TQue<QuePosition::VECIN, Depth> in;
++    TQue<QuePosition::VECOUT, Depth> out;
+     TBuf<TPosition::VECCALC> lut;
+-    pipe.InitBuffer(in, g.depth, size);
+-    pipe.InitBuffer(out, g.depth, size);
++    pipe.InitBuffer(in, Depth, size);
++    pipe.InitBuffer(out, Depth, size);
+     if (!IsByteRun(run)) {
+         pipe.InitBuffer(lut, g.tableRows * block / word * 4);
+         MakeOffsets(pipe, lut.Get<int32_t>(), g.span, g.tableRows, run, pitch, 1);
+@@ -195,11 +195,11 @@
+             const uint32_t line = active * run;
+             const DataCopyExtParams read{static_cast<uint16_t>(blocks), line, blocks == 1 ? 0U : gmStep - line,
+                                          (ubStep - Align32(line)) / 32, 0};
+-            auto a = in.AllocTensor<uint8_t>();
++            auto a = in.template AllocTensor<uint8_t>();
+             for (uint32_t k = 0; k < calls; ++k) DataCopyPad(a[k * ubNext], src[srcAt + k * gmNext], read, pad);
+             in.EnQue(a);
+-            a = in.DeQue<uint8_t>();
+-            auto b = out.AllocTensor<uint8_t>();
++            a = in.template DeQue<uint8_t>();
++            auto b = out.template AllocTensor<uint8_t>();
+             if (IsByteRun(run)) {
+                 ByteGrid(b, a, g.span, pitch, active);
+             } else {
+@@ -210,7 +210,7 @@
+             }
+             out.EnQue(b);
+             in.FreeTensor(a);
+-            b = out.DeQue<uint8_t>();
++            b = out.template DeQue<uint8_t>();
+             const bool dense = g.step == block;
+             const DataCopyExtParams write{static_cast<uint16_t>(dense ? 1U : active),
+                                           dense ? active * block : block, 0, g.step - block, 0};
+@@ -220,6 +220,13 @@
+     }
+ }
+ 
++template<class Plan>
++__aicore__ inline void GridTranspose(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g)
++{
++    if (g.depth == 2) GridTransposeImpl<2>(x, y, p, g);
++    else GridTransposeImpl<1>(x, y, p, g);
++}
++
+ __aicore__ inline uint32_t SmallGatherAlignedRows(uint32_t run, uint32_t rows)
+ {
+     if (rows % 8 == 0) return rows;

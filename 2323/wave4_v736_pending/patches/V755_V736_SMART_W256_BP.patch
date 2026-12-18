@@ -1,0 +1,150 @@
+diff '--color=auto' -ruN code/op_host/confusion_transpose_d_tiling.cpp ../wave4_v736/v755/code/op_host/confusion_transpose_d_tiling.cpp
+--- a/code/op_host/confusion_transpose_d_tiling.cpp	2026-12-18 13:26:45.802627911 +0000
++++ b/code/op_host/confusion_transpose_d_tiling.cpp	2026-12-18 13:49:50.440578673 +0000
+@@ -390,7 +390,7 @@
+ 
+ // Exact host-side port of v7.8 SelectGrid for CTDCompact (axisCount <= 4, <= 4GB).
+ // Runtime y % 512 ownership check remains on device in CTD_GRID.
+-bool SelectGridHost(const CTDCompact& p, CTDGridMeta& g)
++bool SelectGridHost(const CTDCompact& p, uint64_t ub, CTDGridMeta& g)
+ {
+     const uint64_t totalBytes = p.totalBytes;
+     if (p.axisCount < 2 || totalBytes < 16384 || totalBytes > UINT32_MAX) return false;
+@@ -404,7 +404,8 @@
+     const uint32_t total = p.totalBytes;
+     const uint32_t word = run == 1 ? 1U : (run % 4 == 0 ? 4U : 2U);
+     const uint32_t lanes = run / word;
+-    const uint32_t budget = p.tileBytes * p.slots;
++    const uint64_t safeUb = ub > 16384 ? std::min<uint64_t>(ub - 16384, 163840ULL) : (ub > 4096 ? ub - 4096 : ub);
++    const uint32_t budget = static_cast<uint32_t>(safeUb);
+     uint32_t step = run;
+     for (uint32_t i = fast + 1; i <= last; ++i) step *= p.extent[i];
+     const uint32_t align = p.blockCount == 1 ? 32U : 512U;
+@@ -425,36 +426,51 @@
+         const uint32_t groups = total / rows / (block * pack);
+         if (!groups) continue;
+         const uint32_t need = (p.blockCount - 1) / groups + 1;
+-        uint32_t width = std::min<uint32_t>(rows, 128);
+         const uint32_t maxTableRows = 8192 / (span * lanes);
+         const uint32_t tableBytes = run == 1 ? 0U : span * lanes * 4U;
+         const uint32_t full = budget / (2 * block + tableBytes);
+-        if (run == 1 || full <= maxTableRows) {
+-            width = std::min(width, full);
+-        } else {
+-            width = std::min(width, (budget - maxTableRows * tableBytes) / (2 * block));
+-        }
+         const uint32_t ownerUnit = wholeRow ? perLine : 1U;
+         const uint32_t unit = std::max(ownerUnit, lineUnit);
+-        if (need > 1) {
+-            const uint32_t target = (rows - 1) / need + 1;
+-            width = std::min(width, ((target + unit - 1) / unit) * unit);
+-        }
+-        width -= width % unit;
+-        if (!width || p.srcStride[last] < width * run ||
+-            (n1 > 1 && p.srcStride[last - 1] < width * run)) continue;
+-        const uint32_t planes = (rows - 1) / width + 1;
+-        const uint32_t jobs = groups * planes;
+-        const uint32_t waves = (jobs - 1) / p.blockCount + 1;
+-        const uint32_t area = width * span;
+-        const uint32_t tableRows = std::min(width, maxTableRows);
+-        const uint32_t depth = waves > 1 && 4 * area * run + tableRows * tableBytes <= budget ? 2U : 1U;
+-        const uint64_t score = uint64_t(waves) * pack *
+-            (96 * (1 + std::min(n1, n2)) + span / 2 + width / 4 + area * run / 128 + 12 * (width / tableRows)) *
+-            (depth == 1 && waves > 1 ? 5ULL : 4ULL);
+-        if (score < best) {
+-            best = score;
+-            g = {span, width, rows, n2, planes, jobs, step, depth, tableRows, pack};
++        for (uint32_t widthCap = 128U; widthCap <= 256U; widthCap += 128U) {
++            uint32_t width = std::min<uint32_t>(rows, widthCap);
++            if (run == 1 || full <= maxTableRows) {
++                width = std::min(width, full);
++            } else {
++                width = std::min(width, (budget - maxTableRows * tableBytes) / (2 * block));
++            }
++            if (need > 1) {
++                const uint32_t target = (rows - 1) / need + 1;
++                width = std::min(width, ((target + unit - 1) / unit) * unit);
++            }
++            width -= width % unit;
++            if (!width || p.srcStride[last] < width * run ||
++                (n1 > 1 && p.srcStride[last - 1] < width * run)) continue;
++            if (widthCap > 128U && width <= 128U) continue;
++            const uint32_t planes = (rows - 1) / width + 1;
++            const uint32_t jobs = groups * planes;
++            const uint32_t waves = (jobs - 1) / p.blockCount + 1;
++            const uint32_t area = width * span;
++            uint32_t tableRows = std::min(width, maxTableRows);
++            if (run > 1 && tableRows < width) {
++                tableRows -= tableRows % lineUnit;
++                if (!tableRows) continue;
++            }
++            const bool multiTile = waves > 1 || pack > 1;
++            const uint32_t depth = multiTile && 4 * area * run + tableRows * tableBytes <= budget ? 2U : 1U;
++            if (width > 128U) {
++                if (run > 1 && width > maxTableRows) continue;
++                if (multiTile && depth < 2U) continue;
++                const uint32_t rawPitch = width * run;
++                if (run > 1 && (rawPitch % 256U == 0U) &&
++                    depth * (2U * area * run + 32U * span) + tableRows * tableBytes > 172U * 1024U) continue;
++            }
++            const uint64_t score = uint64_t(waves) * pack *
++                (96 * (1 + std::min(n1, n2)) + span / 2 + width / 4 + area * run / 128 + 12 * (width / tableRows)) *
++                (depth == 1 && multiTile ? 5ULL : 4ULL);
++            if (score < best) {
++                best = score;
++                g = {span, width, rows, n2, planes, jobs, step, depth, tableRows, pack};
++            }
+         }
+     }
+     return best != UINT64_MAX;
+@@ -563,7 +579,7 @@
+         if (t.runBytes >= 32 && ((t.runBytes % 32 == 0 && t.totalBytes >= 32768) || (t.totalBytes >= 16384 && t.blockCount > 1))) {
+             if (!Store(context, t)) return ge::GRAPH_FAILED;
+             context->SetTilingKey(GET_TPL_TILING_KEY(CTD_NLAST));
+-        } else if (SelectGridHost(t, grid)) {
++        } else if (SelectGridHost(t, ub, grid)) {
+             CTDGrid gt{t, grid};
+             if (!Store(context, gt)) return ge::GRAPH_FAILED;
+             context->SetTilingKey(GET_TPL_TILING_KEY(CTD_GRID));
+diff '--color=auto' -ruN code/op_kernel/confusion_transpose_d.cpp ../wave4_v736/v755/code/op_kernel/confusion_transpose_d.cpp
+--- a/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 13:26:45.802627911 +0000
++++ b/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 13:49:50.431578673 +0000
+@@ -149,11 +149,26 @@
+     }
+ }
+ 
++__aicore__ inline uint32_t GridBudget(const ConfusionTransposeDTilingData& p)
++{
++    return p.tileBytes;
++}
++__aicore__ inline uint32_t GridBudget(const CTDCompact& p)
++{
++    return p.tileBytes * p.slots;
++}
++
+ template<class Plan>
+ __aicore__ inline void GridTranspose(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g)
+ {
+     const uint32_t run = static_cast<uint32_t>(p.runBytes), word = WordBytes(run);
+-    const uint32_t pitch = g.width * run, block = g.span * run, size = g.width * block;
++    const uint32_t rawPitch = g.width * run, block = g.span * run, outSize = g.width * block;
++    const uint32_t lutBytes = IsByteRun(run) ? 0U : (g.tableRows * block / word * 4U);
++    const uint32_t safeBudget = static_cast<uint32_t>(Minimum(GridBudget(p), 172U * 1024U));
++    const bool usePad = !IsByteRun(run) && (rawPitch % 256U == 0U) &&
++                        (g.depth * (2U * outSize + 32U * g.span) + lutBytes <= safeBudget);
++    const uint32_t pitch = usePad ? (rawPitch + 32U) : rawPitch;
++    const uint32_t inSize = g.span * pitch;
+     const uint32_t id = GetBlockIdx();
+     if (id >= g.jobs) return;
+     const uint32_t groupsBelow = g.step / (block * g.pack);
+@@ -169,8 +184,8 @@
+     TQue<QuePosition::VECIN, 1> in;
+     TQue<QuePosition::VECOUT, 1> out;
+     TBuf<TPosition::VECCALC> lut;
+-    pipe.InitBuffer(in, g.depth, size);
+-    pipe.InitBuffer(out, g.depth, size);
++    pipe.InitBuffer(in, g.depth, inSize);
++    pipe.InitBuffer(out, g.depth, outSize);
+     if (!IsByteRun(run)) {
+         pipe.InitBuffer(lut, g.tableRows * block / word * 4);
+         MakeOffsets(pipe, lut.Get<int32_t>(), g.span, g.tableRows, run, pitch, 1);

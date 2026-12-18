@@ -1,0 +1,56 @@
+diff '--color=auto' -ruN code/op_kernel/confusion_transpose_d.cpp ../wave4_v736/v759/code/op_kernel/confusion_transpose_d.cpp
+--- a/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 13:26:45.802627911 +0000
++++ b/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 14:08:41.322565055 +0000
+@@ -149,11 +149,34 @@
+     }
+ }
+ 
++__aicore__ inline void HalfGrid(LocalTensor<uint8_t> dst, LocalTensor<uint8_t> src,
++                                uint32_t span, uint32_t pitch, uint32_t active)
++{
++    const uint64_t a = (uint64_t)src.GetPhyAddr(), b = (uint64_t)dst.GetPhyAddr();
++    uint64_t from[16], to[16];
++    TransDataTo5HDParams prm;
++    prm.dstHighHalf = false;
++    prm.srcHighHalf = false;
++    prm.repeatTimes = static_cast<uint8_t>(span / 16U);
++    prm.srcRepStride = span > 16U ? (pitch / 2U) : 0U;
++    prm.dstRepStride = span > 16U ? 1U : 0U;
++    for (uint32_t c = 0U; c < active; c += 16U) {
++        for (uint32_t i = 0U; i < 16U; ++i) {
++            from[i] = a + i * pitch + c * 2U;
++            to[i] = b + (c + i) * span * 2U;
++        }
++        TransDataTo5HD<uint16_t>(to, from, prm);
++        PipeBarrier<PIPE_V>();
++    }
++}
++
+ template<class Plan>
+ __aicore__ inline void GridTranspose(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g)
+ {
+     const uint32_t run = static_cast<uint32_t>(p.runBytes), word = WordBytes(run);
+     const uint32_t pitch = g.width * run, block = g.span * run, size = g.width * block;
++    const bool useHalf5HD = (kPayloadBytes == 0 || kPayloadBytes == 2) &&
++                            (run == 2U) && (g.span % 16U == 0U) && (g.width % 16U == 0U);
+     const uint32_t id = GetBlockIdx();
+     if (id >= g.jobs) return;
+     const uint32_t groupsBelow = g.step / (block * g.pack);
+@@ -171,7 +194,7 @@
+     TBuf<TPosition::VECCALC> lut;
+     pipe.InitBuffer(in, g.depth, size);
+     pipe.InitBuffer(out, g.depth, size);
+-    if (!IsByteRun(run)) {
++    if (!IsByteRun(run) && !useHalf5HD) {
+         pipe.InitBuffer(lut, g.tableRows * block / word * 4);
+         MakeOffsets(pipe, lut.Get<int32_t>(), g.span, g.tableRows, run, pitch, 1);
+     }
+@@ -202,6 +225,8 @@
+             auto b = out.AllocTensor<uint8_t>();
+             if (IsByteRun(run)) {
+                 ByteGrid(b, a, g.span, pitch, active);
++            } else if (useHalf5HD) {
++                HalfGrid(b, a, g.span, pitch, active);
+             } else {
+                 for (uint32_t q = 0; q < active; q += g.tableRows) {
+                     const uint32_t n = static_cast<uint32_t>(Minimum(g.tableRows, active - q));

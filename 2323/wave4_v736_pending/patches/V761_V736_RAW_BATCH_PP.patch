@@ -1,0 +1,91 @@
+diff '--color=auto' -ruN code/op_kernel/confusion_transpose_d.cpp ../wave4_v736/v761/code/op_kernel/confusion_transpose_d.cpp
+--- a/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 13:26:45.802627911 +0000
++++ b/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 14:08:41.337565055 +0000
+@@ -765,8 +765,12 @@
+     if(!aligned&&!canShift&&id)return;
+     const uint32_t amount=(aligned||canShift)?1U:p.groups,first=(aligned||canShift)?id:0,stop=(aligned||canShift)?id+1:batches;
+     const uint32_t word=kPayloadBytes?(kPayloadBytes>=4?4U:2U):p.ubLine,lanes=p.run/word,capacity=amount*p.total;
+-    auto in=(__ubuf__ uint8_t*)uint64_t(256);auto out=(__ubuf__ uint8_t*)uint64_t(256+capacity);
+-    auto index=(__ubuf__ int32_t*)uint64_t(256+2*capacity);
++    const uint32_t idxBytes=Align32(capacity/word*4U);
++    const bool usePP = (canShift && id > 0U && 256U + 4U * capacity + idxBytes <= 184U * 1024U) ||
++                       (!canShift && (stop - first) > amount && 256U + 4U * capacity + idxBytes <= 184U * 1024U);
++    auto in=(__ubuf__ uint8_t*)uint64_t(256);
++    auto out=(__ubuf__ uint8_t*)uint64_t(256 + (usePP ? 2U * capacity : capacity));
++    auto index=(__ubuf__ int32_t*)uint64_t(256 + (usePP ? 4U * capacity : 2U * capacity));
+     uint32_t at=0;
+     for(uint32_t c=0;c<p.srcLine;++c)for(uint32_t row=0;row<p.lines;++row){
+         const uint32_t from=c*p.run+row*uint32_t(p.blocks)*p.run;
+@@ -774,18 +778,71 @@
+     }
+     RawScalarReady();RawRepeat(index,p.srcGap,p.blocks/p.srcLine,p.srcLine*p.run);
+     if(canShift){
++        const uint32_t writeBytes=(id+1U<batches)?(p.total-yBias):p.total;
++        if(id && usePP){
++            auto in1 = in + capacity;
++            auto out1 = out + capacity;
++            copy_gm_to_ubuf_align_b8(in, (__gm__ uint8_t*)x + uint64_t(id-1U)*p.total, 0, 1, p.total, 0, 0, 0, 0);
++            set_flag(PIPE_MTE2, PIPE_V, EVENT_ID0);
++            copy_gm_to_ubuf_align_b8(in1, (__gm__ uint8_t*)x + uint64_t(id)*p.total, 0, 1, p.total, 0, 0, 0, 0);
++            set_flag(PIPE_MTE2, PIPE_V, EVENT_ID1);
++            wait_flag(PIPE_MTE2, PIPE_V, EVENT_ID0);
++            RawReorderWord(out, in, index+(p.total-yBias)/word, word, yBias, p.total);
++            set_flag(PIPE_V, PIPE_MTE3, EVENT_ID0); wait_flag(PIPE_V, PIPE_MTE3, EVENT_ID0);
++            copy_ubuf_to_gm_align_b8((__gm__ uint8_t*)y + uint64_t(id)*p.total - yBias, out, 0, 1, yBias, 0, 0, 0, 0);
++            wait_flag(PIPE_MTE2, PIPE_V, EVENT_ID1);
++            RawReorderWord(out1, in1, index, word, writeBytes, p.total);
++            set_flag(PIPE_V, PIPE_MTE3, EVENT_ID1); wait_flag(PIPE_V, PIPE_MTE3, EVENT_ID1);
++            copy_ubuf_to_gm_align_b8((__gm__ uint8_t*)y + uint64_t(id)*p.total, out1, 0, 1, writeBytes, 0, 0, 0, 0);
++            set_flag(PIPE_MTE3, PIPE_S, EVENT_ID0); wait_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++            return;
++        }
+         if(id){
+             RawRead(in,x+uint64_t(id-1U)*p.total,p.total);wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
+             RawReorderWord(out,in,index+(p.total-yBias)/word,word,yBias,p.total);
+             RawWrite(y+uint64_t(id)*p.total-yBias,out,1,yBias);
+         }
+-        const uint32_t writeBytes=(id+1U<batches)?(p.total-yBias):p.total;
+         RawRead(in,x+uint64_t(id)*p.total,p.total);wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);
+         RawReorderWord(out,in,index,word,writeBytes,p.total);
+         RawWrite(y+uint64_t(id)*p.total,out,1,writeBytes);
+         return;
+     }
+     RawRepeat(index,p.total/word,amount,p.total);
++    if(usePP){
++        const event_t ev[2] = {EVENT_ID0, EVENT_ID1};
++        bool inBusy[2] = {false, false};
++        bool outBusy[2] = {false, false};
++        const uint32_t steps = (stop - first + amount - 1U) / amount;
++        const uint32_t bytes0 = static_cast<uint32_t>(Minimum(amount, stop - first)) * p.total;
++        copy_gm_to_ubuf_align_b8(in, (__gm__ uint8_t*)x + uint64_t(first) * p.total, 0, 1, bytes0, 0, 0, 0, 0);
++        set_flag(PIPE_MTE2, PIPE_V, ev[0]);
++        for(uint32_t s = 0U; s < steps; ++s){
++            const uint32_t cur = s & 1U;
++            const uint32_t batch = first + s * amount;
++            const uint32_t bytes = static_cast<uint32_t>(Minimum(amount, stop - batch)) * p.total;
++            if(s + 1U < steps){
++                const uint32_t nxt = cur ^ 1U;
++                const uint32_t nBatch = first + (s + 1U) * amount;
++                const uint32_t nBytes = static_cast<uint32_t>(Minimum(amount, stop - nBatch)) * p.total;
++                if(inBusy[nxt]) wait_flag(PIPE_V, PIPE_MTE2, ev[nxt]);
++                copy_gm_to_ubuf_align_b8(in + nxt * capacity, (__gm__ uint8_t*)x + uint64_t(nBatch) * p.total, 0, 1, nBytes, 0, 0, 0, 0);
++                set_flag(PIPE_MTE2, PIPE_V, ev[nxt]);
++            }
++            wait_flag(PIPE_MTE2, PIPE_V, ev[cur]);
++            if(outBusy[cur]) wait_flag(PIPE_MTE3, PIPE_V, ev[cur]);
++            RawReorderWord(out + cur * capacity, in + cur * capacity, index, word, bytes, bytes);
++            set_flag(PIPE_V, PIPE_MTE2, ev[cur]); inBusy[cur] = true;
++            set_flag(PIPE_V, PIPE_MTE3, ev[cur]); wait_flag(PIPE_V, PIPE_MTE3, ev[cur]);
++            copy_ubuf_to_gm_align_b8((__gm__ uint8_t*)y + uint64_t(batch) * p.total, out + cur * capacity, 0, 1, bytes, 0, 0, 0, 0);
++            set_flag(PIPE_MTE3, PIPE_V, ev[cur]); outBusy[cur] = true;
++        }
++        for(uint32_t d = 0U; d < 2U; ++d){
++            if(inBusy[d]) wait_flag(PIPE_V, PIPE_MTE2, ev[d]);
++            if(outBusy[d]) wait_flag(PIPE_MTE3, PIPE_V, ev[d]);
++        }
++        set_flag(PIPE_MTE3, PIPE_S, EVENT_ID0); wait_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++        return;
++    }
+     for(uint32_t batch=first;batch<stop;batch+=amount){
+         const uint32_t bytes=static_cast<uint32_t>(Minimum(amount,stop-batch))*p.total;
+         RawRead(in,x+uint64_t(batch)*p.total,bytes);wait_flag(PIPE_MTE2,PIPE_V,EVENT_ID0);

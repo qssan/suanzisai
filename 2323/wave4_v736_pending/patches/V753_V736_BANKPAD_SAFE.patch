@@ -1,0 +1,42 @@
+diff '--color=auto' -ruN code/op_kernel/confusion_transpose_d.cpp ../v753/code/op_kernel/confusion_transpose_d.cpp
+--- a/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 13:26:45.802627911 +0000
++++ b/code/op_kernel/confusion_transpose_d.cpp	2026-12-18 13:27:11.003627610 +0000
+@@ -149,11 +149,26 @@
+     }
+ }
+ 
++__aicore__ inline uint32_t GridBudget(const ConfusionTransposeDTilingData& p)
++{
++    return p.tileBytes;
++}
++__aicore__ inline uint32_t GridBudget(const CTDCompact& p)
++{
++    return p.tileBytes * p.slots;
++}
++
+ template<class Plan>
+ __aicore__ inline void GridTranspose(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g)
+ {
+     const uint32_t run = static_cast<uint32_t>(p.runBytes), word = WordBytes(run);
+-    const uint32_t pitch = g.width * run, block = g.span * run, size = g.width * block;
++    const uint32_t rawPitch = g.width * run, block = g.span * run, outSize = g.width * block;
++    const uint32_t lutBytes = IsByteRun(run) ? 0U : (g.tableRows * block / word * 4U);
++    const uint32_t safeBudget = static_cast<uint32_t>(Minimum(GridBudget(p), 172U * 1024U));
++    const bool usePad = !IsByteRun(run) && (rawPitch % 256U == 0U) &&
++                        (g.depth * (2U * outSize + 32U * g.span) + lutBytes <= safeBudget);
++    const uint32_t pitch = usePad ? (rawPitch + 32U) : rawPitch;
++    const uint32_t inSize = g.span * pitch;
+     const uint32_t id = GetBlockIdx();
+     if (id >= g.jobs) return;
+     const uint32_t groupsBelow = g.step / (block * g.pack);
+@@ -169,8 +184,8 @@
+     TQue<QuePosition::VECIN, 1> in;
+     TQue<QuePosition::VECOUT, 1> out;
+     TBuf<TPosition::VECCALC> lut;
+-    pipe.InitBuffer(in, g.depth, size);
+-    pipe.InitBuffer(out, g.depth, size);
++    pipe.InitBuffer(in, g.depth, inSize);
++    pipe.InitBuffer(out, g.depth, outSize);
+     if (!IsByteRun(run)) {
+         pipe.InitBuffer(lut, g.tableRows * block / word * 4);
+         MakeOffsets(pipe, lut.Get<int32_t>(), g.span, g.tableRows, run, pitch, 1);
