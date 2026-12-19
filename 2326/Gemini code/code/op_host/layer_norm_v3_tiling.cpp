@@ -192,11 +192,11 @@ static ge::graphStatus Plan(gert::TilingContext* c)
         } else if (p.rows <= 1 || totalBytes < 8192ULL) {
             p.rowUnit = static_cast<uint32_t>(std::min<uint64_t>(p.rows ? p.rows : 1, 256));
             p.cores = 1;
-        } else if (dirGroups512 >= 2 && (dirGroups512 >= cores || !vecParams || (dirGroups512 >= 24 && totalBytes >= 262144ULL) || (totalBytes < 32768ULL && dirGroups512 >= dirGroupsFb))) {
+        } else if (dirGroups512 >= 2 && (dirGroups512 >= cores || !vecParams || (dirGroups512 >= 24 && totalBytes >= 262144ULL) || ((totalBytes < 32768ULL || (dirGroups512 >= 4 && totalBytes <= 131072ULL)) && dirGroups512 >= dirGroupsFb))) {
             // 512B-aligned x/y + 32B-aligned stats direct multi-core (eff=1.00, 48 cores, zero SyncAll!)
             p.rowUnit = static_cast<uint32_t>(dirUnit512);
             p.cores = static_cast<uint32_t>(std::min<uint64_t>(cores, dirGroups512));
-        } else if (dirGroupsFb >= 2 && (dirGroupsFb >= cores || dirGroupsFb >= 32 || (dirGroupsFb >= 16 && totalBytes <= 262144ULL) || (!p.bf16 && totalBytes <= 32768ULL))) {
+        } else if (dirGroupsFb >= 2 && (dirGroupsFb >= cores || dirGroupsFb >= 32 || (dirGroupsFb >= 16 && totalBytes <= 262144ULL) || (!p.bf16 && (totalBytes <= 32768ULL || (dirGroupsFb >= 4 && totalBytes <= 131072ULL))))) {
             // 64B/32B direct multi-core for medium & odd-width shapes (zero SyncAll!)
             p.rowUnit = static_cast<uint32_t>(dirUnitFb);
             p.cores = static_cast<uint32_t>(std::min<uint64_t>(cores, dirGroupsFb));
@@ -224,15 +224,6 @@ static ge::graphStatus Plan(gert::TilingContext* c)
         }
     }
 
-    auto* data = c->GetTilingData<LayerNormV3TilingData>();
-    auto* raw = c->GetRawTilingData();
-    auto* ws = c->GetWorkspaceSizes(1);
-    if (!data || !raw || raw->GetCapacity() < sizeof(p) || !ws) return ge::GRAPH_FAILED;
-    *data = p;
-    const bool needColdTail = (p.expanded != 0U) || (p.rowBroadcastParams == 1U);
-    raw->SetDataSize(needColdTail ? sizeof(LayerNormV3TilingData) : sizeof(LayerNormV3FastTilingData));
-    ws[0] = wsSize ? (wsSize + platform.GetLibApiWorkSpaceSize()) : 0;
-    c->SetBlockDim(p.cores);
     const bool fastSimple = simpleParams && !p.floatParams && (p.useWorkspace != 2U) && (p.width <= 2048 || p.wideRow);
     const uint64_t tinyBlk = 32ULL / elemSize;
     const uint64_t tinyStride = (p.width + tinyBlk - 1ULL) / tinyBlk * tinyBlk;
@@ -249,6 +240,20 @@ static ge::graphStatus Plan(gert::TilingContext* c)
                           p.rows > 0ULL && maxRowsPerCore <= 64ULL &&
                           p.width > 0ULL && p.width <= 64ULL &&
                           (maxRowsPerCore * tinyStride) <= 2048ULL;
+    if (p.cores > 1U && (tinyFast || tinyBf16)) {
+        const uint64_t bg = totalGroups / p.cores;
+        const uint64_t eg = totalGroups % p.cores;
+        p.statSlotBytes = static_cast<uint32_t>(bg) | (static_cast<uint32_t>(eg) << 16U);
+    }
+    auto* data = c->GetTilingData<LayerNormV3TilingData>();
+    auto* raw = c->GetRawTilingData();
+    auto* ws = c->GetWorkspaceSizes(1);
+    if (!data || !raw || raw->GetCapacity() < sizeof(p) || !ws) return ge::GRAPH_FAILED;
+    *data = p;
+    const bool needColdTail = (p.expanded != 0U) || (p.rowBroadcastParams == 1U);
+    raw->SetDataSize(needColdTail ? sizeof(LayerNormV3TilingData) : sizeof(LayerNormV3FastTilingData));
+    ws[0] = wsSize ? (wsSize + platform.GetLibApiWorkSpaceSize()) : 0;
+    c->SetBlockDim(p.cores);
     uint64_t tKey = GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_0);
     if (type == ge::DT_FLOAT) {
         tKey = tinyFast ? GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_5)
