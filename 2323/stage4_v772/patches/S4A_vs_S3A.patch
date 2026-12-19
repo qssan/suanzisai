@@ -1,0 +1,349 @@
+diff '--color=auto' -ruN code/op_kernel/confusion_transpose_d.cpp code/op_kernel/confusion_transpose_d.cpp
+--- code/op_kernel/confusion_transpose_d.cpp	2026-12-19 22:15:35.279831245 +0000
++++ code/op_kernel/confusion_transpose_d.cpp	2026-12-19 22:28:48.732817790 +0000
+@@ -172,7 +172,7 @@
+ 
+ 
+ template<class Plan>
+-__aicore__ inline void GridTranspose(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g)
++static __aicore__ __attribute__((noinline)) void GridTranspose(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g)
+ {
+     const uint32_t run = static_cast<uint32_t>(p.runBytes), word = WordBytes(run);
+     const uint32_t pitch = g.width * run, block = g.span * run, size = g.width * block;
+@@ -346,7 +346,7 @@
+     op.Process();
+ }
+ 
+-__aicore__ inline void DispatchStrided(GM_ADDR x, GM_ADDR y, const ConfusionTransposeDTilingData& p)
++static __aicore__ __attribute__((noinline)) void DispatchStrided(GM_ADDR x, GM_ADDR y, const ConfusionTransposeDTilingData& p)
+ {
+     Grid grid{};
+     if (SelectGrid(p, y, grid)) {
+@@ -481,7 +481,7 @@
+ }
+ // uint8 payload -> exact half integers -> 16-bit Gather -> original bytes.
+ // This specialization never performs floating-point arithmetic on payloads.
+-__aicore__ inline void ByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
++static __aicore__ __attribute__((noinline)) void ByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
+ {
+     if (GetBlockIdx()) return;
+     const uint32_t total = p.totalBytes;
+@@ -649,7 +649,7 @@
+ {
+     set_flag(PIPE_S, PIPE_V, EVENT_ID0); wait_flag(PIPE_S, PIPE_V, EVENT_ID0);
+ }
+-__aicore__ inline void RawSeedGeneral(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
++static __aicore__ __attribute__((noinline)) void RawSeedGeneral(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
+ {
+     if (GetBlockIdx()) return;
+     const uint32_t total=p.totalBytes,word=kPayloadBytes?(kPayloadBytes>=4?4U:2U):p.wordBytes,lanes=p.runBytes/word;
+@@ -719,7 +719,7 @@
+     RawReorderWord(out, in, index, word, total, total);
+     RawWrite(y, out, 1, total);
+ }
+-__aicore__ inline void RawRows(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
++static __aicore__ __attribute__((noinline)) void RawRows(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
+ {
+     if(GetBlockIdx())return;
+     const uint32_t total=p.totalBytes,run=p.runBytes,word=kPayloadBytes?(kPayloadBytes>=4?4U:2U):p.wordBytes;
+@@ -837,7 +837,7 @@
+         AddsImpl<T>(dst+at,dst,static_cast<T>(static_cast<int32_t>(at))*step,static_cast<int32_t>(Minimum(at,n-at)));pipe_barrier(PIPE_V);
+     }
+ }
+-__aicore__ inline void RawFlat(GM_ADDR x,GM_ADDR y,const CTDFlat& p)
++static __aicore__ __attribute__((noinline)) void RawFlat(GM_ADDR x,GM_ADDR y,const CTDFlat& p)
+ {
+     if(GetBlockIdx())return;
+     const uint32_t total=p.totalBytes,word=kPayloadBytes?(kPayloadBytes>=4?4U:2U):p.wordBytes,words=total/word,scratch=1024;
+@@ -888,7 +888,7 @@
+         }
+     }
+ }
+-__aicore__ inline void RawByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
++static __aicore__ __attribute__((noinline)) void RawByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
+ {
+     if (GetBlockIdx()) return;
+     const uint32_t total = p.totalBytes;
+@@ -939,6 +939,214 @@
+     CastImpl<uint8_t, half>(out, gathered, RoundMode::CAST_NONE, total);
+     RawWrite(y, out, 1U, total);
+ }
++// Ultra-compact zero-TPipe, zero-Vector, 1-MTE2 + 1-MTE3 UB->UB scalar transpose
++// for tiny tensors (<= 512B word / <= 128B byte) to eliminate I-cache misses on T1-T5.
++__aicore__ inline void RawTinyScalar(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
++{
++    if (GetBlockIdx()) return;
++    const uint32_t total = p.totalBytes;
++    const uint32_t run = p.runBytes;
++    const uint32_t rank = p.rank;
++    auto in = (__ubuf__ uint8_t*)uint64_t(256U);
++    auto out = (__ubuf__ uint8_t*)uint64_t(256U + Align32(total));
++    copy_gm_to_ubuf_align_b8(in, (__gm__ uint8_t*)x, 0, 1, total, 0, 0, 0, 0);
++    set_flag(PIPE_MTE2, PIPE_S, EVENT_ID0);
++    wait_flag(PIPE_MTE2, PIPE_S, EVENT_ID0);
++    const uint32_t runs = total / run;
++    uint32_t coord[16]{};
++    uint32_t src = 0U, dst = 0U;
++    for (uint32_t r = 0U; r < runs; ++r) {
++        if constexpr (kPayloadBytes >= 4U) {
++            const uint32_t n = run >> 2;
++            auto s = (__ubuf__ uint32_t*)(in + src);
++            auto d = (__ubuf__ uint32_t*)(out + dst);
++            for (uint32_t i = 0U; i < n; ++i) d[i] = s[i];
++        } else if constexpr (kPayloadBytes == 2U) {
++            const uint32_t n = run >> 1;
++            auto s = (__ubuf__ uint16_t*)(in + src);
++            auto d = (__ubuf__ uint16_t*)(out + dst);
++            for (uint32_t i = 0U; i < n; ++i) d[i] = s[i];
++        } else {
++            for (uint32_t i = 0U; i < run; ++i) out[dst + i] = in[src + i];
++        }
++        dst += run;
++        if (r + 1U < runs) {
++            for (uint32_t a = rank; a-- > 0U;) {
++                if (++coord[a] < p.extent[a]) {
++                    src += p.srcStride[a];
++                    break;
++                }
++                src -= (p.extent[a] - 1U) * p.srcStride[a];
++                coord[a] = 0U;
++            }
++        }
++    }
++    set_flag(PIPE_S, PIPE_MTE3, EVENT_ID0);
++    wait_flag(PIPE_S, PIPE_MTE3, EVENT_ID0);
++    copy_ubuf_to_gm_align_b8((__gm__ uint8_t*)y, out, 0, 1, total, 0, 0, 0, 0);
++    set_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++    wait_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++}
++__aicore__ inline void RawAdvanceCompact(const CTDCompact& p, uint32_t coord[4], uint32_t& src, uint32_t axis, uint32_t n)
++{
++    for (;;) {
++        if (n < p.extent[axis] - coord[axis]) {
++            coord[axis] += n;
++            src += n * p.srcStride[axis];
++            return;
++        }
++        src -= coord[axis] * p.srcStride[axis];
++        coord[axis] = 0U;
++        if (axis == 0U) return;
++        --axis;
++        n = 1U;
++    }
++}
++static __aicore__ __attribute__((noinline)) void RawNonLast(GM_ADDR x, GM_ADDR y, const CTDCompact& p)
++{
++    if (!p.totalBytes) return;
++    uint64_t begin64 = 0ULL, end64 = p.totalBytes;
++    if (p.blockCount > 1U) {
++        const uint32_t id = GetBlockIdx(), cores = p.blockCount;
++        if (id >= cores) return;
++        const uint64_t bias = reinterpret_cast<uint64_t>(y) & 511ULL;
++        const uint64_t groups = (end64 + bias + 511ULL) >> 9;
++        const uint64_t extra = groups % cores, base = groups / cores;
++        const uint64_t first = uint64_t(id) * base + Minimum(id, extra);
++        begin64 = id == 0U ? 0ULL : first * 512ULL - bias;
++        if (id + 1U < cores) {
++            end64 = (first + base + (id < extra ? 1ULL : 0ULL)) * 512ULL - bias;
++            if (end64 > p.totalBytes) end64 = p.totalBytes;
++        }
++    } else if (GetBlockIdx()) {
++        return;
++    }
++    if (begin64 >= end64) return;
++    const uint32_t copyBytes = p.tileBytes;
++    uint32_t slots = p.slots;
++    if (!slots) slots = 1U;
++    if (slots > 4U) slots = 4U;
++    if (!p.axisCount && (end64 - begin64) <= copyBytes) slots = 1U;
++    const event_t ev[4] = {EVENT_ID0, EVENT_ID1, EVENT_ID2, EVENT_ID3};
++    bool active[4] = {false, false, false, false};
++    uint32_t slot = 0U;
++    uint32_t pos = static_cast<uint32_t>(begin64);
++    const uint32_t stop = static_cast<uint32_t>(end64);
++    if (!p.axisCount) {
++        while (pos < stop) {
++            const uint32_t n = static_cast<uint32_t>(Minimum(stop - pos, copyBytes));
++            if (active[slot]) wait_flag(PIPE_MTE3, PIPE_MTE2, ev[slot]);
++            auto buf = (__ubuf__ uint8_t*)(256ULL + uint64_t(slot) * copyBytes);
++            copy_gm_to_ubuf_align_b8(buf, (__gm__ uint8_t*)x + pos, 0, 1, n, 0, 0, 0, 0);
++            set_flag(PIPE_MTE2, PIPE_MTE3, ev[slot]);
++            wait_flag(PIPE_MTE2, PIPE_MTE3, ev[slot]);
++            copy_ubuf_to_gm_align_b8((__gm__ uint8_t*)y + pos, buf, 0, 1, n, 0, 0, 0, 0);
++            set_flag(PIPE_MTE3, PIPE_MTE2, ev[slot]);
++            active[slot] = true;
++            if (++slot == slots) slot = 0U;
++            pos += n;
++        }
++        for (uint32_t s = 0U; s < slots; ++s) {
++            if (active[s]) wait_flag(PIPE_MTE3, PIPE_MTE2, ev[s]);
++        }
++        set_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++        wait_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++        return;
++    }
++    const uint32_t run = p.runBytes;
++    const uint32_t d = p.axisCount - 1U;
++    uint32_t coord[4] = {0U, 0U, 0U, 0U};
++    uint32_t src = 0U;
++    uint32_t idx = pos / run;
++    if (idx) {
++        for (uint32_t i = p.axisCount; i > 0U; --i) {
++            const uint32_t k = i - 1U;
++            coord[k] = idx % p.extent[k];
++            idx /= p.extent[k];
++            src += coord[k] * p.srcStride[k];
++        }
++    }
++    uint32_t inside = pos % run;
++    uint32_t capacity = 0U, pitch = 0U;
++    if (p.batchRuns > 1U && run <= copyBytes) {
++        pitch = Align32(run);
++        capacity = static_cast<uint32_t>(Minimum(4095U, copyBytes / pitch));
++    }
++    const uint32_t rows = p.extent[d];
++    const uint32_t gap = p.srcStride[d] - run;
++    const uint32_t colStride = d ? p.srcStride[d - 1U] : 0U;
++    const bool canBatchCols = d && colStride >= run && colStride <= p.srcStride[d];
++    const bool dense = (run == pitch);
++    while (pos < stop) {
++        const uint32_t left = stop - pos;
++        if (capacity && !inside && left >= run) {
++            const uint32_t available = left / run;
++            uint32_t n = static_cast<uint32_t>(Minimum(available, capacity));
++            const uint32_t head = rows - coord[d];
++            if (n < available && n > head) n -= (n - head) % rows;
++            if (active[slot]) wait_flag(PIPE_MTE3, PIPE_MTE2, ev[slot]);
++            auto buf = (__ubuf__ uint8_t*)(256ULL + uint64_t(slot) * copyBytes);
++            uint32_t used = 0U;
++            while (used < n) {
++                if (canBatchCols && coord[d] == 0U && rows < n - used) {
++                    const uint32_t cols = static_cast<uint32_t>(
++                        Minimum((n - used) / rows, p.extent[d - 1U] - coord[d - 1U]));
++                    if (cols > rows) {
++                        const uint32_t colGap = colStride - run;
++                        const uint32_t ubGap = (rows - 1U) * (pitch / 32U);
++                        for (uint32_t j = 0U; j < rows; ++j) {
++                            copy_gm_to_ubuf_align_b8(buf + (used + j) * pitch,
++                                (__gm__ uint8_t*)x + src + j * p.srcStride[d],
++                                0, static_cast<uint16_t>(cols), run, 0, 0, colGap, ubGap);
++                        }
++                        RawAdvanceCompact(p, coord, src, d - 1U, cols);
++                        used += rows * cols;
++                        continue;
++                    }
++                }
++                const uint32_t m = static_cast<uint32_t>(Minimum(n - used, rows - coord[d]));
++                copy_gm_to_ubuf_align_b8(buf + used * pitch, (__gm__ uint8_t*)x + src,
++                    0, static_cast<uint16_t>(m), run, 0, 0, gap, 0);
++                RawAdvanceCompact(p, coord, src, d, m);
++                used += m;
++            }
++            set_flag(PIPE_MTE2, PIPE_MTE3, ev[slot]);
++            wait_flag(PIPE_MTE2, PIPE_MTE3, ev[slot]);
++            copy_ubuf_to_gm_align_b8((__gm__ uint8_t*)y + pos, buf, 0,
++                static_cast<uint16_t>(dense ? 1U : n), dense ? n * run : run, 0, 0, 0, 0);
++            set_flag(PIPE_MTE3, PIPE_MTE2, ev[slot]);
++            active[slot] = true;
++            if (++slot == slots) slot = 0U;
++            pos += n * run;
++        } else {
++            uint32_t rem = static_cast<uint32_t>(Minimum(left, run - inside));
++            uint32_t sOff = src + inside, dOff = pos;
++            pos += rem;
++            inside = 0U;
++            while (rem) {
++                const uint32_t chunk = static_cast<uint32_t>(Minimum(rem, copyBytes));
++                if (active[slot]) wait_flag(PIPE_MTE3, PIPE_MTE2, ev[slot]);
++                auto buf = (__ubuf__ uint8_t*)(256ULL + uint64_t(slot) * copyBytes);
++                copy_gm_to_ubuf_align_b8(buf, (__gm__ uint8_t*)x + sOff, 0, 1, chunk, 0, 0, 0, 0);
++                set_flag(PIPE_MTE2, PIPE_MTE3, ev[slot]);
++                wait_flag(PIPE_MTE2, PIPE_MTE3, ev[slot]);
++                copy_ubuf_to_gm_align_b8((__gm__ uint8_t*)y + dOff, buf, 0, 1, chunk, 0, 0, 0, 0);
++                set_flag(PIPE_MTE3, PIPE_MTE2, ev[slot]);
++                active[slot] = true;
++                if (++slot == slots) slot = 0U;
++                sOff += chunk;
++                dOff += chunk;
++                rem -= chunk;
++            }
++            if (pos < stop) RawAdvanceCompact(p, coord, src, d, 1U);
++        }
++    }
++    for (uint32_t s = 0U; s < slots; ++s) {
++        if (active[s]) wait_flag(PIPE_MTE3, PIPE_MTE2, ev[s]);
++    }
++    set_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++    wait_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++}
+ #endif
+ 
+ __aicore__ inline void BatchGather(GM_ADDR x, GM_ADDR y, const CTDSmall& p)
+@@ -1080,6 +1288,11 @@
+ #if defined(CTD_SOFT_MOCK) || (defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1)
+         FlatRowGather(x,y,data);
+ #else
++        if (data.totalBytes > 0U && data.totalBytes <= 512U && data.runBytes > 0U &&
++            data.totalBytes % data.runBytes == 0U && data.rank >= 1U && data.rank <= 16U) {
++            RawTinyScalar(x, y, data);
++            return;
++        }
+         RawRows(x,y,data);
+ #endif
+     } else if constexpr (schMode == CTD_SEED) {
+@@ -1087,6 +1300,11 @@
+ #if defined(CTD_SOFT_MOCK) || (defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1)
+         FlatSeedGather(x,y,data);
+ #else
++        if (data.totalBytes > 0U && data.totalBytes <= 128U && data.runBytes > 0U &&
++            data.totalBytes % data.runBytes == 0U && data.rank >= 1U && data.rank <= 16U) {
++            RawTinyScalar(x, y, data);
++            return;
++        }
+         RawSeedGeneral(x,y,data);
+ #endif
+     } else if constexpr (schMode == CTD_FLAT) {
+@@ -1094,12 +1312,22 @@
+ #if defined(CTD_SOFT_MOCK) || (defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1)
+         FlatGather(x, y, data);
+ #else
++        if (data.totalBytes > 0U && data.totalBytes <= 512U && data.runBytes > 0U &&
++            data.totalBytes % data.runBytes == 0U && data.rank >= 1U && data.rank <= 16U) {
++            RawTinyScalar(x, y, data);
++            return;
++        }
+         RawFlat(x,y,data);
+ #endif
+     } else if constexpr (schMode == CTD_BYTE) {
+         if constexpr (kPayloadBytes == 0 || kPayloadBytes == 1) {
+             GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling);
+ #if !defined(CTD_SOFT_MOCK) && (!defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1)
++            if (data.totalBytes > 0U && data.totalBytes <= 128U && data.runBytes > 0U &&
++                data.totalBytes % data.runBytes == 0U && data.rank >= 1U && data.rank <= 16U) {
++                RawTinyScalar(x, y, data);
++                return;
++            }
+             // Full 128-lane repeats, contiguous 8-byte seed, complete 2-D permutation.
+             if (kPayloadBytes == 1U && data.kind == 2U && data.rank == 2U && data.runBytes == 1U &&
+                 data.seedWords == 8U && data.seedGroup == 8U && data.seedAxis == 1U &&
+@@ -1121,9 +1349,18 @@
+         } else {
+             GridTranspose(x, y, data.plan, data.grid);
+         }
+-    } else if constexpr (schMode == CTD_COMPACT || schMode == CTD_NLAST) {
++    } else if constexpr (schMode == CTD_NLAST) {
+         GET_TILING_DATA_WITH_STRUCT(CTDCompact, data, tiling);
+-        ConfusionTransposeD<schMode, CTDCompact> op;
++#if defined(CTD_SOFT_MOCK) || (defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1)
++        ConfusionTransposeD<CTD_NLAST, CTDCompact> op;
++        op.Init(x, y, &data);
++        op.Process();
++#else
++        RawNonLast(x, y, data);
++#endif
++    } else if constexpr (schMode == CTD_COMPACT) {
++        GET_TILING_DATA_WITH_STRUCT(CTDCompact, data, tiling);
++        ConfusionTransposeD<CTD_COMPACT, CTDCompact> op;
+         op.Init(x, y, &data);
+         op.Process();
+     } else if constexpr (schMode == CTD_SPANS) {
