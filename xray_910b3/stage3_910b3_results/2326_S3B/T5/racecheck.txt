@@ -1,0 +1,3 @@
+[mssanitizer] No active sanitizer tool on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_11.
+[mssanitizer] WARN: racecheck is not supported on the kernel that without `--cce-enable-sanitizer' compiler option, thus it's temporarily ignored.
+[mssanitizer] Sanitizer finished on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_11. No error detected.

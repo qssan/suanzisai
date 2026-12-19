@@ -1,0 +1,8 @@
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+[mssanitizer] logging to file: ./mindstudio_sanitizer_log/mssanitizer_20261219200520_129531.log
+[mssanitizer] WARNING: Current file or dir permission is 0755, which poses a security risk. It's recommended to chmod /root/xray_run/xray_910b3/out/stage2-20261219-195124-105503/2326_S3A/T3 permission to the 0750.
+XRAY tag=T3 bucket=public width=48 axis=1 params=1 weights=full host_us=3.22595e+06 bytes=976 ws=0 verify=PASS

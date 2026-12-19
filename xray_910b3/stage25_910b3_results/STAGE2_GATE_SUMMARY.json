@@ -1,0 +1,77 @@
+{
+  "run": "stage2-20261219-190443-63572",
+  "ops": {
+    "2323": {
+      "2323_V736": {
+        "ok": 65,
+        "tot": 65,
+        "san_bad": [],
+        "ratios": 17,
+        "median_speedup": 1.0,
+        "geomean_speedup": 1.0,
+        "worst_reg_pct": 0.0,
+        "worst_tag": "",
+        "verdict": "BASELINE"
+      },
+      "2323_S2D": {
+        "ok": 65,
+        "tot": 65,
+        "san_bad": [],
+        "ratios": 17,
+        "median_speedup": 1.0081980519480518,
+        "geomean_speedup": 1.1027341782985898,
+        "worst_reg_pct": 2.500000000000002,
+        "worst_tag": "T3",
+        "verdict": "CHECK-REG"
+      }
+    },
+    "2326": {
+      "2326_V57A": {
+        "ok": 38,
+        "tot": 42,
+        "san_bad": [],
+        "ratios": 15,
+        "median_speedup": 1.0,
+        "geomean_speedup": 1.0,
+        "worst_reg_pct": 0.0,
+        "worst_tag": "",
+        "verdict": "BASELINE"
+      },
+      "2326_S2D": {
+        "ok": 40,
+        "tot": 42,
+        "san_bad": [],
+        "ratios": 15,
+        "median_speedup": 1.001910228575156,
+        "geomean_speedup": 1.0569591243403076,
+        "worst_reg_pct": 62.83338732318325,
+        "worst_tag": "wide_fp16_8192",
+        "verdict": "FAIL"
+      }
+    },
+    "2327": {
+      "2327_v57_01": {
+        "ok": 33,
+        "tot": 33,
+        "san_bad": [],
+        "ratios": 17,
+        "median_speedup": 1.0,
+        "geomean_speedup": 1.0,
+        "worst_reg_pct": 0.0,
+        "worst_tag": "",
+        "verdict": "BASELINE"
+      },
+      "2327_S2D": {
+        "ok": 33,
+        "tot": 33,
+        "san_bad": [],
+        "ratios": 17,
+        "median_speedup": 1.016563961365325,
+        "geomean_speedup": 1.1875419691046694,
+        "worst_reg_pct": 8.98692810457516,
+        "worst_tag": "B256_t150_fp16",
+        "verdict": "CHECK-REG"
+      }
+    }
+  }
+}

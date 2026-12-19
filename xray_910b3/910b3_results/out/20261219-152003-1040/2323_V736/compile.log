@@ -1,0 +1,4 @@
+/root/xray_run/xray_910b3/bench_2323_xray.cpp:3:10: fatal error: aclnn_confusion_transpose_d.h: No such file or directory
+    3 | #include "aclnn_confusion_transpose_d.h"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.

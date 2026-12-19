@@ -1,0 +1,60 @@
+=== 2326_V61A out/cache/2326_V61A/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_3e95970beac68f2b74f2e2cfb839c406.o ===
+-rw-r--r--. 1 root root 627072 Dec 19 15:23 out/cache/2326_V61A/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_3e95970beac68f2b74f2e2cfb839c406.o
+
+Symbol table '.symtab' contains 53 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 .text
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    4 .ascend.stack.size.record
+     3: 0000000000096000     0 SECTION LOCAL  DEFAULT    2 .data
+     4: 0000000000000000     0 SECTION LOCAL  DEFAULT    5 .ascend.meta.LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_0_mix_aiv
+     5: 0000000000000000     0 SECTION LOCAL  DEFAULT    6 __CCE_KernelArgSize
+     6: 0000000000000000     0 SECTION LOCAL  DEFAULT    8 .ascend.meta.LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_1_mix_aiv
+     7: 0000000000000000     0 SECTION LOCAL  DEFAULT    9 .ascend.meta.LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_2_mix_aiv
+     8: 0000000000000000     0 SECTION LOCAL  DEFAULT   10 .ascend.meta.LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_3_mix_aiv
+     9: 0000000000000000     0 SECTION LOCAL  DEFAULT   11 .ascend.meta.LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_4_mix_aiv
+    10: 0000000000000000     0 SECTION LOCAL  DEFAULT   12 .ascend.meta.LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_5_mix_aiv
+    11: 0000000000000000     0 SECTION LOCAL  DEFAULT   13 .ascend.meta.LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_6_mix_aiv
+    12: 0000000000000000     0 SECTION LOCAL  DEFAULT   14 .ascend.meta.LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_7_mix_aiv
+    13: 0000000000000000     0 SECTION LOCAL  DEFAULT    7 .comment
+    14: 0000000000000000 0x19f20 FUNC    GLOBAL DEFAULT    1 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_0_mix_aiv
+    15: 0000000000000000     8 OBJECT  WEAK   DEFAULT   15 g_sysWorkspaceReserved
+    16: 0000000000000008     8 OBJECT  WEAK   DEFAULT   15 g_vecTPipePtr
+    17: 0000000000096000   256 OBJECT  GLOBAL DEFAULT    2 g_opSystemRunCfg
+    18: 0000000000035e88 24072 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3ItE15SplitReductionDIfEEvjN7AscendC12GlobalTensorIT_EES6_PU3AS1h
+    19: 0000000000041ae8 14924 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3ItE13RowVaryingVecIfEEvjN7AscendC12GlobalTensorIT_EES6_
+    20: 000000000005dd98 25108 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3IDhE15SplitReductionDIfEEvjN7AscendC12GlobalTensorIT_EES6_PU3AS1h
+    21: 000000000006a198 14924 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3IDhE13RowVaryingVecIfEEvjN7AscendC12GlobalTensorIT_EES6_
+    22: 000000000003bc90 24152 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3ItE15SplitReductionDItEEvjN7AscendC12GlobalTensorIT_EES6_PU3AS1h
+    23: 000000000004900c 31276 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3ItE9WideTiledIfEEvjN7AscendC12GlobalTensorIT_EES6_
+    24: 0000000000063fac 25068 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3IDhE15SplitReductionDIDhEEvjN7AscendC12GlobalTensorIT_EES6_PU3AS1h
+    25: 00000000000716ac 30796 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3IDhE9WideTiledIfEEvjN7AscendC12GlobalTensorIT_EES6_
+    26: 0000000000045534 15064 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3ItE13RowVaryingVecItEEvjN7AscendC12GlobalTensorIT_EES6_
+    27: 0000000000050a38 32836 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3ItE9WideTiledItEEvjN7AscendC12GlobalTensorIT_EES6_
+    28: 000000000006dbe4 15048 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3IDhE13RowVaryingVecIDhEEvjN7AscendC12GlobalTensorIT_EES6_
+    29: 0000000000078ef8 31204 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3IDhE9WideTiledIDhEEvjN7AscendC12GlobalTensorIT_EES6_
+    30: 0000000000058a7c 10576 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3ItE13WideTiledBf16IfEEvjN7AscendC12GlobalTensorIT_EES6_
+    31: 000000000005b3cc 10700 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3ItE13WideTiledBf16ItEEvjN7AscendC12GlobalTensorIT_EES6_
+    32: 00000000000808dc 10576 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3IDhE13WideTiledBf16IfEEvjN7AscendC12GlobalTensorIT_EES6_
+    33: 000000000008322c 10684 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3IDhE13WideTiledBf16IDhEEvjN7AscendC12GlobalTensorIT_EES6_
+    34: 0000000000000010     8 OBJECT  WEAK   DEFAULT   15 _ZN7AscendC11g_kfcClientE
+    35: 0000000000000000     4 OBJECT  WEAK   DEFAULT    6 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_0_mix_aiv__
+    36: 0000000000019f20 16560 FUNC    GLOBAL DEFAULT    1 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_1_mix_aiv
+    37: 0000000000000004     4 OBJECT  WEAK   DEFAULT    6 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_1_mix_aiv__
+    38: 000000000001dfd0 16672 FUNC    GLOBAL DEFAULT    1 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_2_mix_aiv
+    39: 0000000000000008     4 OBJECT  WEAK   DEFAULT    6 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_2_mix_aiv__
+    40: 00000000000220f0 12196 FUNC    GLOBAL DEFAULT    1 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_3_mix_aiv
+    41: 000000000000000c     4 OBJECT  WEAK   DEFAULT    6 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_3_mix_aiv__
+    42: 0000000000025094 48092 FUNC    GLOBAL DEFAULT    1 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_4_mix_aiv
+    43: 0000000000085be8 23728 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3IfE15SplitReductionDIfEEvjN7AscendC12GlobalTensorIT_EES6_PU3AS1h
+    44: 000000000008b898 13776 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3IfE13RowVaryingVecIfEEvjN7AscendC12GlobalTensorIT_EES6_
+    45: 000000000008ee68 27744 FUNC    WEAK   DEFAULT    1 _ZN13NsLayerNormV311LayerNormV3IfE9WideTiledIfEEvjN7AscendC12GlobalTensorIT_EES6_
+    46: 0000000000000010     4 OBJECT  WEAK   DEFAULT    6 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_4_mix_aiv__
+    47: 0000000000030c70  7124 FUNC    GLOBAL DEFAULT    1 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_5_mix_aiv
+    48: 0000000000000014     4 OBJECT  WEAK   DEFAULT    6 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_5_mix_aiv__
+    49: 0000000000032844  7512 FUNC    GLOBAL DEFAULT    1 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_6_mix_aiv
+    50: 0000000000000018     4 OBJECT  WEAK   DEFAULT    6 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_6_mix_aiv__
+    51: 000000000003459c  6380 FUNC    GLOBAL DEFAULT    1 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_7_mix_aiv
+    52: 000000000000001c     4 OBJECT  WEAK   DEFAULT    6 LayerNormV3_3e95970beac68f2b74f2e2cfb839c406_7_mix_aiv__
+--- msobjdump ---
+[WARNING]: nothing to list in single op elf file

@@ -1,0 +1,50 @@
+--- a/code/op_kernel/multilabel_margin_loss.h
++++ b/code/op_kernel/multilabel_margin_loss.h
+@@ -550,5 +550,5 @@
+                 auto sortA = pairBufA.Get<float>();
+                 auto sortB = pairBufB.Get<float>();
+-                auto x32Reuse = xBuf.Get<float>();
++                auto x32Reuse = x32;
+                 uint32_t sz[4] = {0U, 0U, 0U, 0U};
+                 uint32_t szPad[4] = {0U, 0U, 0U, 0U};
+@@ -1531,5 +1531,5 @@
+         const uint32_t minUT = (totalUnique < nonTargets) ? totalUnique : nonTargets;
+         const uint32_t sizePad64 = (size + 63U) / 64U * 64U;
+-        const uint32_t sortThresh = (subWorkers == 1U && size >= 1024U) ? 64U : (48U * subWorkers);
++        const uint32_t sortThresh = (subWorkers == 1U && size >= 1024U) ? 10U : (16U * subWorkers);
+         const bool useSortPath = (totalUnique > 0U && nonTargets > 0U &&
+                                   size >= 64U && sizePad64 <= 4096U && sizePad64 <= pairStride &&
+@@ -2557,5 +2557,5 @@
+         bool directOverflow = false;
+         const uint32_t cPad64Pre = (classes + 63U) / 64U * 64U;
+-        const uint32_t sortThreshPre = (vecMask && classes == cPad64Pre) ? (useBrcb ? 72U : 48U) : (useBrcb ? 96U : 64U);
++        const uint32_t sortThreshPre = (vecMask && classes == cPad64Pre) ? (useBrcb ? 24U : 12U) : (useBrcb ? 48U : 28U);
+         const bool canSortChunk = (classes >= 32U && cPad64Pre <= 512U && 2U * cPad64Pre <= pairStride);
+         bool chunkHitSort = false;
+@@ -2664,5 +2664,5 @@
+         // O(C log C) Hardware Sort32 + MrgSort + 100% Vectorized EvalSortedRowVec inside ProcessBatchChunk!
+         const uint32_t cPad64 = (classes + 63U) / 64U * 64U;
+-        const uint32_t sortThresh = (vecMask && classes == cPad64) ? (useBrcb ? 72U : 48U) : (useBrcb ? 96U : 64U);
++        const uint32_t sortThresh = (vecMask && classes == cPad64) ? (useBrcb ? 24U : 12U) : (useBrcb ? 48U : 28U);
+         if (anyActive && classes >= 32U && cPad64 <= 512U && 2U * cPad64 <= pairStride && maxNumT > sortThresh) {
+             Wait<HardEvent::S_V>();
+@@ -3151,5 +3151,8 @@
+                                1, 1, static_cast<int32_t>(cStride / 8U));
+             } else if (fastReduce64) {
+-                WholeReduceSum(swork[2048], accAll, 64, static_cast<int32_t>(chunkRows * full64Reduce), 1, 1, 8);
++                const int32_t nRep = static_cast<int32_t>(chunkRows * full64Reduce);
++                BlockReduceSum<float>(work, accAll, nRep, 64, 1, 1, 8);
++                PipeBarrier<PIPE_V>();
++                WholeReduceSum(swork[2048], work, 8, nRep, 1, 1, 1);
+             } else {
+                 for (uint32_t row = 0; row < chunkRows; ++row) {
+@@ -3163,7 +3166,7 @@
+                         const uint32_t full = classes / 64U;
+                         const uint32_t tail = classes & 63U;
+-                        WholeReduceSum(swork[2048], accAll[sBase], 64, static_cast<int32_t>(full), 1, 1, 8);
++                        BlockReduceSum<float>(swork[2048], accAll[sBase], static_cast<int32_t>(full), 64, 1, 1, 8);
+                         PipeBarrier<PIPE_V>();
+-                        WholeReduceSum(swork[sOff], swork[2048], static_cast<int32_t>(full), 1, 1, 1, 0);
++                        WholeReduceSum(swork[sOff], swork[2048], static_cast<int32_t>(full << 3), 1, 1, 1, 0);
+                         if (tail) {
+                             PipeBarrier<PIPE_V>();

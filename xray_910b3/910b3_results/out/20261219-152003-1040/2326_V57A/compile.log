@@ -1,0 +1,4 @@
+/root/xray_run/xray_910b3/bench_2326_xray.cpp:3:10: fatal error: aclnn_layer_norm_v3.h: No such file or directory
+    3 | #include "aclnn_layer_norm_v3.h"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.

@@ -1,0 +1,22 @@
+--- a/code/op_kernel/multilabel_margin_loss.h
++++ b/code/op_kernel/multilabel_margin_loss.h
+@@ -3151,8 +3151,5 @@
+                                1, 1, static_cast<int32_t>(cStride / 8U));
+             } else if (fastReduce64) {
+-                const int32_t nRep = static_cast<int32_t>(chunkRows * full64Reduce);
+-                BlockReduceSum<float>(work, accAll, nRep, 64, 1, 1, 8);
+-                PipeBarrier<PIPE_V>();
+-                WholeReduceSum(swork[2048], work, 8, nRep, 1, 1, 1);
++                WholeReduceSum(swork[2048], accAll, 64, static_cast<int32_t>(chunkRows * full64Reduce), 1, 1, 8);
+             } else {
+                 for (uint32_t row = 0; row < chunkRows; ++row) {
+@@ -3166,7 +3163,7 @@
+                         const uint32_t full = classes / 64U;
+                         const uint32_t tail = classes & 63U;
+-                        BlockReduceSum<float>(swork[2048], accAll[sBase], static_cast<int32_t>(full), 64, 1, 1, 8);
++                        WholeReduceSum(swork[2048], accAll[sBase], 64, static_cast<int32_t>(full), 1, 1, 8);
+                         PipeBarrier<PIPE_V>();
+-                        WholeReduceSum(swork[sOff], swork[2048], static_cast<int32_t>(full << 3), 1, 1, 1, 0);
++                        WholeReduceSum(swork[sOff], swork[2048], static_cast<int32_t>(full), 1, 1, 1, 0);
+                         if (tail) {
+                             PipeBarrier<PIPE_V>();

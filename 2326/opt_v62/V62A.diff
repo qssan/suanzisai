@@ -1,0 +1,254 @@
+--- a/code/op_kernel/layer_norm_v3.h
++++ b/code/op_kernel/layer_norm_v3.h
+@@ -27,6 +27,40 @@
+     }
+ };
+ 
++#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
++
++// Physical DMA on one registered slab. No queues, no manual LocalTensor ABI.
++__aicore__ inline void TinyRead(uint64_t u, GM_ADDR g, uint32_t n) {
++    auto dst = (__ubuf__ uint8_t*)u;
++    copy_gm_to_ubuf_align_b8(dst, (__gm__ uint8_t*)g, 0, 1, n, 0, 0, 0, 0);
++}
++__aicore__ inline void TinyWrite(GM_ADDR g, uint64_t u, uint32_t n) {
++    auto src = (__ubuf__ uint8_t*)u;
++    copy_ubuf_to_gm_align_b8((__gm__ uint8_t*)g, src, 0, 1, n, 0, 0, 0, 0);
++}
++__aicore__ inline bool TinyEligible(const LayerNormV3FastTilingData* p, GM_ADDR x, GM_ADDR g,
++                                    GM_ADDR b, GM_ADDR y) {
++    return x && y && g && b && p->cores == 1U && p->rows >= 1ULL && p->rows <= 16ULL &&
++           p->width >= 16ULL && p->width <= 64ULL && !(p->width & 15ULL) &&
++           (p->gammaPeriod == 1ULL || p->gammaPeriod == p->width) &&
++           (p->betaPeriod == 1ULL || p->betaPeriod == p->width);
++}
++__aicore__ inline void TinyTranspose(uint64_t dst, uint64_t src, uint32_t width) {
++    uint64_t from[16], to[16];
++    TransDataTo5HDParams prm;
++    prm.dstHighHalf = false;
++    prm.srcHighHalf = false;
++    prm.repeatTimes = static_cast<uint8_t>(width / 16U);
++    prm.srcRepStride = width > 16U ? 1U : 0U;
++    prm.dstRepStride = width > 16U ? 16U : 0U;
++    for (uint32_t i = 0; i < 16U; ++i) {
++        from[i] = src + i * width * 2U;
++        to[i] = dst + i * 32U;
++    }
++    TransDataTo5HD<uint16_t>(to, from, prm);
++    PipeBarrier<PIPE_V>();
++}
++#endif
+ // Ultra-light standalone kernel class for tiny single-core FP32/FP16 tensors (SCH_MODE_5 / SCH_MODE_6)
+ template<class T>
+ class LayerNormV3Tiny {
+@@ -380,6 +414,195 @@
+     }
+ 
+ public:
++#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
++    __aicore__ inline void RawTinyBf16(GM_ADDR xAddr, GM_ADDR gammaAddr, GM_ADDR betaAddr, GM_ADDR yAddr,
++                                       GM_ADDR meanAddr, GM_ADDR rstdAddr, const LayerNormV3FastTilingData* p) {
++        if (GetBlockIdx()) return;
++        const uint32_t rows = static_cast<uint32_t>(p->rows);
++        const uint32_t width = static_cast<uint32_t>(p->width);
++        const uint32_t rowStride = width, elems = rows * width;
++        constexpr uint32_t rowsPad = 16U;
++        const bool gScalar = p->gammaPeriod == 1ULL, bScalar = p->betaPeriod == 1ULL;
++        const bool wantM = meanAddr != nullptr, wantR = rstdAddr != nullptr;
++        const uint32_t bStat32 = rowsPad * sizeof(float);
++        const uint32_t bBrc = rowsPad * 8U * sizeof(float);
++        const uint32_t bData = rowsPad * width * sizeof(uint16_t);
++        const uint32_t bF32 = elems * sizeof(float);
++        const uint32_t bParam = rowStride * sizeof(uint16_t);
++        const uint32_t bParam32 = rowStride * sizeof(float);
++        const uint32_t bStat16 = ((rowsPad * sizeof(uint16_t) + 31U) / 32U) * 32U;
++        uint32_t off = 0U;
++        const uint32_t oSw = off; off += bStat32;
++        const uint32_t oMean = off; off += bStat32;
++        const uint32_t oRstd = off; off += bStat32;
++        const uint32_t oOnes = off; off += bStat32;
++        const uint32_t oBrc = off; off += bBrc;
++        const uint32_t oIn = off; off += bData;
++        const uint32_t oX32 = off; off += bF32;
++        const uint32_t oY32 = off; off += bF32;
++        const uint32_t oG = off; off += bParam;
++        const uint32_t oB = off; off += bParam;
++        const uint32_t oG32 = off; off += bParam32;
++        const uint32_t oB32 = off; off += bParam32;
++        const uint32_t oM16 = off; off += bStat16;
++        const uint32_t oR16 = off; off += bStat16;
++        const uint32_t oTrans = off; off += rowsPad * width * 4U;
++        const uint32_t oPacked = off; off += rowsPad * width * 2U;
++        pipe.InitBuffer(sumWorkBuf, off);
++        auto slab = sumWorkBuf.Get<uint8_t>();
++
++        auto sumWork = slab[oSw].template ReinterpretCast<float>();
++        auto mean32 = slab[oMean].template ReinterpretCast<float>();
++        auto rstd32 = slab[oRstd].template ReinterpretCast<float>();
++        auto ones = slab[oOnes].template ReinterpretCast<float>();
++        auto brc = slab[oBrc].template ReinterpretCast<float>();
++        auto input = slab[oIn].template ReinterpretCast<uint16_t>();
++        auto output = input; // single-batch: safe to alias output onto input after CastToFp32!
++        auto x32 = slab[oX32].template ReinterpretCast<float>();
++        auto y32 = slab[oY32].template ReinterpretCast<float>();
++        auto means16 = slab[oM16].template ReinterpretCast<uint16_t>();
++        auto invs16 = slab[oR16].template ReinterpretCast<uint16_t>();
++        auto transF32 = slab[oTrans].template ReinterpretCast<float>();
++        auto packed = slab[oPacked].template ReinterpretCast<bfloat16_t>();
++        auto scales = slab[oG].template ReinterpretCast<uint16_t>();
++        auto biases = slab[oB].template ReinterpretCast<uint16_t>();
++        auto g32 = slab[oG32].template ReinterpretCast<float>();
++        auto b32 = slab[oB32].template ReinterpretCast<float>();
++        constexpr uint32_t bytes = 2U;
++        const uint64_t base = (uint64_t)slab.GetPhyAddr();
++        TinyRead(base + oIn, xAddr, elems * bytes);
++        TinyRead(base + oG, gammaAddr, gScalar ? bytes : width * bytes);
++        TinyRead(base + oB, betaAddr, bScalar ? bytes : width * bytes);
++        Duplicate(ones, 1.0f, rowsPad);
++        // Complete the physical 16-row tile without loading past x.
++        if (rows < rowsPad) {
++            auto tail = slab[oIn + elems * 2U].template ReinterpretCast<float>();
++            Duplicate(tail, 0.0f, (rowsPad - rows) * width / 2U);
++        }
++        Sync<HardEvent::MTE2_V>();
++        float g0 = 1.0f, b0 = 0.0f;
++        if (gScalar || bScalar) {
++            Sync<HardEvent::MTE2_S>();
++            if (gScalar) g0 = Number<uint16_t>::Read(scales.GetValue(0));
++            if (bScalar) b0 = Number<uint16_t>::Read(biases.GetValue(0));
++        }
++        Cast(x32, input.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, elems);
++        if (!gScalar) Cast(g32, scales.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, rowStride);
++        if (!bScalar) Cast(b32, biases.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, rowStride);
++        PipeBarrier<PIPE_V>();
++        TinyTranspose(base + oPacked, base + oIn, width);
++        Cast(transF32, packed, RoundMode::CAST_NONE, width * rowsPad);
++        PipeBarrier<PIPE_V>();
++        uint32_t cStart = 0U;
++        if (width >= 2U) {
++            Add(mean32, transF32, transF32[rowsPad], rowsPad);
++            PipeBarrier<PIPE_V>();
++            Cast(means16.template ReinterpretCast<bfloat16_t>(), mean32, RoundMode::CAST_RINT, rowsPad);
++            PipeBarrier<PIPE_V>();
++            Cast(mean32, means16.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, rowsPad);
++            PipeBarrier<PIPE_V>();
++            cStart = 2U;
++        } else {
++            Adds(mean32, transF32, 0.0f, rowsPad);
++            PipeBarrier<PIPE_V>();
++            cStart = 1U;
++        }
++        for (uint32_t c = cStart; c < width; ++c) {
++            Add(mean32, mean32, transF32[c * rowsPad], rows);
++            PipeBarrier<PIPE_V>();
++            Cast(means16.template ReinterpretCast<bfloat16_t>(), mean32, RoundMode::CAST_RINT, rowsPad);
++            PipeBarrier<PIPE_V>();
++            Cast(mean32, means16.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, rowsPad);
++            PipeBarrier<PIPE_V>();
++        }
++        Muls(mean32, mean32, p->invWidth, rows);
++        PipeBarrier<PIPE_V>();
++        Cast(means16.template ReinterpretCast<bfloat16_t>(), mean32, RoundMode::CAST_RINT, rowsPad);
++        PipeBarrier<PIPE_V>();
++        Cast(mean32, means16.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, rowsPad);
++        PipeBarrier<PIPE_V>();
++
++        const uint8_t repStride = static_cast<uint8_t>(rowStride / 8U);
++        const uint8_t rCnt = static_cast<uint8_t>(rows);
++        const BinaryRepeatParams repBrc{1, 1, 0, repStride, repStride, 1};
++        const BinaryRepeatParams repParam{1, 1, 1, repStride, repStride, 0};
++
++        Brcb(brc, mean32, static_cast<uint8_t>(rowsPad / 8U), BrcbRepeatParams{1, 8});
++        PipeBarrier<PIPE_V>();
++        Sub(x32, x32, brc, width, rCnt, repBrc);
++        PipeBarrier<PIPE_V>();
++        Cast(output.template ReinterpretCast<bfloat16_t>(), x32, RoundMode::CAST_RINT, elems);
++        PipeBarrier<PIPE_V>();
++        Cast(x32, output.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, elems);
++        PipeBarrier<PIPE_V>();
++        Mul(y32, x32, x32, elems);
++        PipeBarrier<PIPE_V>();
++        Cast(output.template ReinterpretCast<bfloat16_t>(), y32, RoundMode::CAST_RINT, elems);
++        PipeBarrier<PIPE_V>();
++        // Squared residual is already rounded to BF16 in the aliased input buffer.
++        TinyTranspose(base + oPacked, base + oIn, width);
++        Cast(transF32, packed, RoundMode::CAST_NONE, width * rowsPad);
++        PipeBarrier<PIPE_V>();
++        if (width >= 2U) {
++            Add(rstd32, transF32, transF32[rowsPad], rowsPad);
++            PipeBarrier<PIPE_V>();
++            Cast(invs16.template ReinterpretCast<bfloat16_t>(), rstd32, RoundMode::CAST_RINT, rowsPad);
++            PipeBarrier<PIPE_V>();
++            Cast(rstd32, invs16.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, rowsPad);
++            PipeBarrier<PIPE_V>();
++            cStart = 2U;
++        } else {
++            Adds(rstd32, transF32, 0.0f, rowsPad);
++            PipeBarrier<PIPE_V>();
++            cStart = 1U;
++        }
++        for (uint32_t c = cStart; c < width; ++c) {
++            Add(rstd32, rstd32, transF32[c * rowsPad], rows);
++            PipeBarrier<PIPE_V>();
++            Cast(invs16.template ReinterpretCast<bfloat16_t>(), rstd32, RoundMode::CAST_RINT, rowsPad);
++            PipeBarrier<PIPE_V>();
++            Cast(rstd32, invs16.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, rowsPad);
++            PipeBarrier<PIPE_V>();
++        }
++        Muls(rstd32, rstd32, p->invWidth, rows);
++        PipeBarrier<PIPE_V>();
++        Cast(invs16.template ReinterpretCast<bfloat16_t>(), rstd32, RoundMode::CAST_RINT, rowsPad);
++        PipeBarrier<PIPE_V>();
++        Cast(rstd32, invs16.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, rowsPad);
++        PipeBarrier<PIPE_V>();
++        Adds(rstd32, rstd32, p->epsilon, rows);
++        PipeBarrier<PIPE_V>();
++        Sqrt(sumWork, rstd32, rows);
++        PipeBarrier<PIPE_V>();
++        Div(rstd32, ones, sumWork, rows);
++        PipeBarrier<PIPE_V>();
++        if (wantR) Cast(invs16.template ReinterpretCast<bfloat16_t>(), rstd32, RoundMode::CAST_RINT, rowsPad);
++        if (gScalar) {
++            Muls(sumWork, rstd32, g0, rowsPad);
++            PipeBarrier<PIPE_V>();
++            Brcb(brc, sumWork, static_cast<uint8_t>(rowsPad / 8U), BrcbRepeatParams{1, 8});
++        } else {
++            Brcb(brc, rstd32, static_cast<uint8_t>(rowsPad / 8U), BrcbRepeatParams{1, 8});
++        }
++        PipeBarrier<PIPE_V>();
++        Mul(y32, x32, brc, width, rCnt, repBrc);
++        if (!gScalar) {
++            PipeBarrier<PIPE_V>();
++            Mul(y32, y32, g32, width, rCnt, repParam);
++        }
++        PipeBarrier<PIPE_V>();
++        if (bScalar) Adds(y32, y32, b0, elems);
++        else Add(y32, y32, b32, width, rCnt, repParam);
++        PipeBarrier<PIPE_V>();
++        Cast(output.template ReinterpretCast<bfloat16_t>(), y32, RoundMode::CAST_RINT, elems);
++        Sync<HardEvent::V_MTE3>();
++        TinyWrite(yAddr, base + oIn, elems * bytes);
++        if (wantM) TinyWrite(meanAddr, base + oM16, rows * bytes);
++        if (wantR) TinyWrite(rstdAddr, base + oR16, rows * bytes);
++        set_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++        wait_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
++    }
++#endif
+     __aicore__ inline void RunTinyBf16(GM_ADDR xAddr, GM_ADDR gammaAddr, GM_ADDR betaAddr, GM_ADDR yAddr,
+                                        GM_ADDR meanAddr, GM_ADDR rstdAddr, const LayerNormV3FastTilingData* p) {
+         const uint32_t id = GetBlockIdx();
+--- a/code/op_kernel/layer_norm_v3.cpp
++++ b/code/op_kernel/layer_norm_v3.cpp
+@@ -48,6 +48,12 @@
+         LayerNormV3FastTilingData p;
+         LoadFastTiling64(p, tiling);
+         NsLayerNormV3::LayerNormV3TinyBf16 op;
++#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
++        if (NsLayerNormV3::TinyEligible(&p, x, gamma, beta, y)) {
++            op.RawTinyBf16(x, gamma, beta, y, mean, rstd, &p);
++            return;
++        }
++#endif
+         op.RunTinyBf16(x, gamma, beta, y, mean, rstd, &p);
+     } else if constexpr (schMode == LAYERNORMV3_TPL_SCH_MODE_1) {
+         LayerNormV3FastTilingData p;

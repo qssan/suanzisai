@@ -1,0 +1,50 @@
+[mssanitizer] Start memcheck sanitizer on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9
+[mssanitizer] Warning:Register VECTOR_MASK_0 was not reset to default in block aiv(0) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (65535)
+
+[mssanitizer] Warning:Register VECTOR_MASK_1 was not reset to default in block aiv(0) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (0)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(0) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register VECTOR_MASK_0 was not reset to default in block aiv(1) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (65535)
+
+[mssanitizer] Warning:Register VECTOR_MASK_1 was not reset to default in block aiv(1) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (0)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(1) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register VECTOR_MASK_0 was not reset to default in block aiv(2) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (65535)
+
+[mssanitizer] Warning:Register VECTOR_MASK_1 was not reset to default in block aiv(2) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (0)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(2) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register VECTOR_MASK_0 was not reset to default in block aiv(3) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (65535)
+
+[mssanitizer] Warning:Register VECTOR_MASK_1 was not reset to default in block aiv(3) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (0)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(3) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register VECTOR_MASK_0 was not reset to default in block aiv(4) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (65535)
+
+[mssanitizer] Warning:Register VECTOR_MASK_1 was not reset to default in block aiv(4) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (0)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(4) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register VECTOR_MASK_0 was not reset to default in block aiv(5) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (65535)
+
+[mssanitizer] Warning:Register VECTOR_MASK_1 was not reset to default in block aiv(5) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (0)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(5) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register VECTOR_MASK_0 was not reset to default in block aiv(6) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (65535)
+
+[mssanitizer] Warning:Register VECTOR_MASK_1 was not reset to default in block aiv(6) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (0)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(6) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register VECTOR_MASK_0 was not reset to default in block aiv(7) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (65535)
+
+[mssanitizer] Warning:Register VECTOR_MASK_1 was not reset to default in block aiv(7) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (18446744073709551615), but current value is (0)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(7) on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Sanitizer finished on kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9. See all detected errors above.

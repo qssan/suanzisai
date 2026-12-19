@@ -1,0 +1,9 @@
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+[mssanitizer] logging to file: ./mindstudio_sanitizer_log/mssanitizer_20261219202734_156086.log
+[mssanitizer] WARNING: Current file or dir permission is 0755, which poses a security risk. It's recommended to chmod /root/xray_run/xray_910b3/out/stage2-20261219-195124-105503/2327_S3A/R4096_t4_fp32 permission to the 0750.
+XRAY tag=R4096_t4_fp32 bucket=SPARSE reduction=mean positives=4 host_us=3.07812e+07 bytes=393220 ws=16793600 verify=PASS
+[mssanitizer] WARN: Kernel MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9 missed debug_line information. Please recompile kernel with `-g' or `-gline-tables-only' option to enable callstack display.

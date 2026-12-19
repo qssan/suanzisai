@@ -1,0 +1,49 @@
+--- a/code/op_kernel/multilabel_margin_loss.h
++++ b/code/op_kernel/multilabel_margin_loss.h
+@@ -907,16 +907,6 @@
+                 Adds(shifted, x32, 1.0f, size);
+                 PipeBarrier<PIPE_V>();
+-                bool useTilePrune = false;
+-                float tileMaxShifted = 0.0f;
+-                if (myUnique >= 4U && size >= 64U) {
+-                    tileMaxShifted = VecMax1D(shifted, swork, size);
+-                    useTilePrune = Finite(tileMaxShifted);
+-                    Wait<HardEvent::S_V>();
+-                }
+-                bool tileActive = false;
+                 for (uint32_t i = 0; i < myUnique; ++i) {
+                     const float score = swork.GetValue(256U + i);
+-                    if (useTilePrune && score >= tileMaxShifted) continue;
+-                    tileActive = true;
+                     const int32_t w = iswork.GetValue(768U + i);
+                     Adds(work, shifted, -score, size);
+@@ -930,9 +920,4 @@
+                     }
+                     PipeBarrier<PIPE_V>();
+-                }
+-                if (!tileActive) {
+-                    const float xCheck = VecSum1D(x32, swork, size);
+-                    if (!Finite(xCheck)) return false;
+-                    continue;
+                 }
+                 Cast(mask, cnt, RoundMode::CAST_NONE, size);
+@@ -3076,5 +3061,8 @@
+                                1, 1, static_cast<int32_t>(cStride / 8U));
+             } else if (fastReduce64) {
+-                WholeReduceSum(swork[2048], accAll, 64, static_cast<int32_t>(chunkRows * full64Reduce), 1, 1, 8);
++                const int32_t nRep = static_cast<int32_t>(chunkRows * full64Reduce);
++                BlockReduceSum<float>(work, accAll, nRep, 64, 1, 1, 8);
++                PipeBarrier<PIPE_V>();
++                WholeReduceSum(swork[2048], work, 8, nRep, 1, 1, 1);
+             } else {
+                 for (uint32_t row = 0; row < chunkRows; ++row) {
+@@ -3088,7 +3076,7 @@
+                         const uint32_t full = classes / 64U;
+                         const uint32_t tail = classes & 63U;
+-                        WholeReduceSum(swork[2048], accAll[sBase], 64, static_cast<int32_t>(full), 1, 1, 8);
++                        BlockReduceSum<float>(swork[2048], accAll[sBase], static_cast<int32_t>(full), 64, 1, 1, 8);
+                         PipeBarrier<PIPE_V>();
+-                        WholeReduceSum(swork[sOff], swork[2048], static_cast<int32_t>(full), 1, 1, 1, 0);
++                        WholeReduceSum(swork[sOff], swork[2048], static_cast<int32_t>(full << 3), 1, 1, 1, 0);
+                         if (tail) {
+                             PipeBarrier<PIPE_V>();

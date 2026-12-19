@@ -1,0 +1,14 @@
+--- 
++++ 
+@@ -170,7 +170,10 @@
+     const bool useSingleTileRowKey = (!useTinySmallKey && !useFastBatchKey && !hostHasParHist &&
+                                       uc >= 16ULL && uc <= tile);
+     if (useTinySmallKey) {
+-        if (dtype == ge::DT_FLOAT && uc <= 16ULL) ctx->SetTilingKey(GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_3));
++        if (uc <= 16ULL || (uc <= 64ULL && uk <= 4ULL && un * uc <= 256ULL)) {
++            p->tile = elemSize;
++            ctx->SetTilingKey(GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_3));
++        }
+         else if (dtype == ge::DT_FLOAT) ctx->SetTilingKey(GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_4));
+         else ctx->SetTilingKey(GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_5));
+     } else if (useFastBatchKey) {

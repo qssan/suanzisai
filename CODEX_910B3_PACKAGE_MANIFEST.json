@@ -1,0 +1,66 @@
+[
+  {
+    "path": "2323/历史压缩包/ConfusionTransposeD_2323_V765_V736_COMBO_SAFE_CODEX_CLEAN38.zip",
+    "bytes": 64409,
+    "sha256": "158397df579c238e711da399de8e602daef4171d8c6ee1bc5e3f47ff1d5b4342",
+    "files": 38,
+    "crlf_files": 0,
+    "residual_files": 0
+  },
+  {
+    "path": "2323/历史压缩包/ConfusionTransposeD_2323_V766_V736_COMBO_RAWGRID_CODEX_CLEAN38.zip",
+    "bytes": 66111,
+    "sha256": "6981395fecfe0497e1565b0cacaf71d0a992a77c46281668c074198ae7dd3891",
+    "files": 38,
+    "crlf_files": 0,
+    "residual_files": 0
+  },
+  {
+    "path": "2326/历史压缩包/LayerNormV3_2326_V61A_SAFE_4PATCH_CODEX_CLEAN38.zip",
+    "bytes": 61444,
+    "sha256": "3d26b4ee80bac0952f13779806f62db62016dfbc049cf6ce70995b77ba10ecee",
+    "files": 38,
+    "crlf_files": 0,
+    "residual_files": 0
+  },
+  {
+    "path": "2326/历史压缩包/LayerNormV3_2326_V61B_SAFE_5PATCH_W768_CODEX_CLEAN38.zip",
+    "bytes": 61642,
+    "sha256": "40a9427b194e81ce8d96915dd8003c1d0f0303147a0557a215070d233e816c35",
+    "files": 38,
+    "crlf_files": 0,
+    "residual_files": 0
+  },
+  {
+    "path": "2326/历史压缩包/LayerNormV3_2326_V61C_W768_ONLY_PENDING_910B3_CODEX_CLEAN38.zip",
+    "bytes": 61643,
+    "sha256": "3d70e41290ef8d0c8d63e05920d14f725d523a38f6a010c0d3a41168a0ab43bf",
+    "files": 38,
+    "crlf_files": 0,
+    "residual_files": 0
+  },
+  {
+    "path": "2327/历史压缩包/MultilabelMarginLoss_2327_v56_01_NO_INTRAROW_B12_SBUF_CODEX_CLEAN38.zip",
+    "bytes": 79110,
+    "sha256": "31e02e12b5d53d001befdab9650d8236329d4801bf7ff961d0a3dcfb9f1bd46c",
+    "files": 38,
+    "crlf_files": 0,
+    "residual_files": 0
+  },
+  {
+    "path": "2327/历史压缩包/MultilabelMarginLoss_2327_v56_03_NO_INTRAROW_B12_OVERLAP_CODEX_CLEAN38.zip",
+    "bytes": 78951,
+    "sha256": "a3ba431f384b82626b260acb2b42e87c2dea464a5f89d28b4c6673555d499578",
+    "files": 38,
+    "crlf_files": 0,
+    "residual_files": 0
+  },
+  {
+    "path": "2327/历史压缩包/MultilabelMarginLoss_2327_v55_01_NO_INTRAROW_C4096_CODEX_CLEAN38.zip",
+    "bytes": 78934,
+    "sha256": "6ed036e663d15b0b9de563db56f13c0f7b0ff5576edced59e2828b4010477a86",
+    "files": 38,
+    "crlf_files": 0,
+    "residual_files": 0
+  }
+]

@@ -1,0 +1,264 @@
+--- a/code/op_host/confusion_transpose_d_tiling.cpp
++++ b/code/op_host/confusion_transpose_d_tiling.cpp
+@@ -96,7 +96,7 @@
+     const uint64_t extentLast = plan.axisCount ? plan.extent[plan.axisCount - 1] : 0;
+     const uint32_t slots = QueueSlots(plan.runBytes, extentLast);
+     const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
+-    const uint64_t cap = (ub - reserve) / slots / kAlign * kAlign;
++    const uint64_t cap = std::min<uint64_t>(ub - reserve, 180U * 1024U - 256U) / slots / kAlign * kAlign;
+     // A minimum-size tile uses one buffer, including on a reduced-UB test platform.
+     plan.tileBytes = static_cast<uint32_t>(std::min({desired, kMaxTile, std::max(kAlign, cap)}));
+     uint64_t grain = kGrain;
+@@ -126,7 +126,7 @@
+     const uint32_t pitch = (t.run + 31) / 32 * 32;
+     const uint32_t count = t.total / t.run;
+     const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
+-    if (count > 4095 || uint64_t(count) * pitch > ub - reserve) return false;
++    if (count > 4095 || uint64_t(count) * pitch > std::min<uint64_t>(ub - reserve, 180U * 1024U - 256U)) return false;
+     t.tile = count * pitch;
+     if (!p.axisCount) {
+         t.groups = t.lines = t.blocks = 1;
+@@ -185,8 +185,8 @@
+         batch < 2048 || batch > 32768 || batch % 512 ||
+         p.srcStride[0] != batch || p.srcStride[1] != p.runBytes ||
+         p.srcStride[2] != cols * p.runBytes) return false;
+-    if (ub <= 8192) return false;
+-    const uint64_t available = std::min<uint64_t>(ub - 8192, 184U * 1024U) - 256U;
++    if (ub <= 8448) return false;
++    const uint64_t available = std::min<uint64_t>(ub - 8192, 180U * 1024U) - 256U;
+     const uint32_t word = wordHint ? wordHint : (p.runBytes % 4 == 0 ? 4U : 2U);
+     const uint64_t perBatch = 2 * batch + batch / word * 4;
+     if (perBatch > available) return false;
+@@ -209,7 +209,7 @@
+ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
+               const CTDSmall* small, CTDFlat& f, uint32_t wordHint = 0)
+ {
+-    if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 16 || p.totalBytes > 131072 ||
++    if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 16 || p.totalBytes > 65535 ||
+         p.runBytes < 2 || p.runBytes % 2 || p.runBytes % 32 == 0) return false;
+     const bool smallGather = small && SmallGatherHeight(*small,
+         static_cast<uint32_t>(p.extent[p.axisCount - 1]),
+@@ -232,8 +232,8 @@
+     // Every intermediate offset fits signed int32; the final offset is within x.
+     if (words * maxStride + p.totalBytes > INT32_MAX) return false;
+     const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
+-    const uint64_t available = std::min<uint64_t>(ub - reserve, 184U * 1024U - 256U);
+-    const uint64_t newBudget = ub > 8192 ? std::min<uint64_t>(ub - 8192, 184U * 1024U) - 256U : 0;
++    const uint64_t available = std::min<uint64_t>(ub - reserve, 180U * 1024U - 256U);
++    const uint64_t newBudget = ub > 8448 ? std::min<uint64_t>(ub - 8192, 180U * 1024U) - 256U : 0;
+     f.totalBytes = static_cast<uint32_t>(p.totalBytes); f.wordBytes = static_cast<uint32_t>(word);
+     f.rank = p.axisCount; f.runBytes = static_cast<uint32_t>(p.runBytes);
+     for (uint32_t d = 0; d < p.axisCount; ++d) {
+@@ -286,7 +286,7 @@
+                                     static_cast<int64_t>(previous);
+         if (coefficient) {
+             f.coefficient[f.axisCount] = static_cast<int32_t>(coefficient);
+-            f.inverse[f.axisCount] = 1.0f / static_cast<float>(divisor);
++            f.inverse[f.axisCount] = 1.0f / static_cast<float>(static_cast<int32_t>(divisor));
+             ++f.axisCount;
+         }
+         divisor *= p.extent[d - 1];
+@@ -300,7 +300,7 @@
+                     const CTDSmall& small, CTDFlat& f, uint32_t wordHint = 0)
+ {
+     if (p.totalBytes < 8192 || p.totalBytes > 16384 || p.axisCount < 2 || p.axisCount > 16 ||
+-        p.runBytes != 32 || ub <= 8192) return false;
++        p.runBytes != 32 || ub <= 8448) return false;
+     if (SmallGatherHeight(small, static_cast<uint32_t>(p.extent[p.axisCount - 1]),
+                           static_cast<uint32_t>(p.extent[p.axisCount - 2]), wordHint)) return false;
+     const uint32_t reads = small.groups > small.blocks ? uint32_t(small.lines) * small.blocks :
+@@ -312,7 +312,7 @@
+     if (reads < 12 || (!batchSource && !small.srcGap) || sourceStep % 512 == 0) return false;
+     const uint64_t word = wordHint ? wordHint : (p.runBytes % 4 == 0 ? 4 : 2), words = p.totalBytes / word;
+     const uint64_t capacity = ((p.totalBytes + 31) / 32 * 32);
+-    const uint64_t budget = std::min<uint64_t>(ub - 8192, 184U * 1024U) - 256U;
++    const uint64_t budget = std::min<uint64_t>(ub - 8192, 180U * 1024U) - 256U;
+     if (words > 8192 || 2 * capacity + ((words * 4 + 31) / 32 * 32) > budget) return false;
+     uint64_t seed = p.runBytes / word;
+     uint32_t axis = p.axisCount, group = 1;
+@@ -348,7 +348,7 @@
+         p.srcStride[last] == p.extent[last - 1]) return false;
+     const uint64_t total = p.totalBytes;
+     const uint64_t reserve = std::min(kUbReserve, ub / 16 / kAlign * kAlign);
+-    const uint64_t available = std::min<uint64_t>(ub - reserve, 188U * 1024U);
++    const uint64_t available = std::min<uint64_t>(ub - reserve, 180U * 1024U - 256U);
+     const uint64_t bytes = (total + 31) / 32 * 32;
+     const uint64_t halfBytes = (total * 2 + 31) / 32 * 32;
+     const uint64_t lutBytes = (total * 4 + 31) / 32 * 32;
+@@ -379,7 +379,7 @@
+                                          static_cast<int64_t>(previous));
+         if (coefficient) {
+             f.coefficient[f.axisCount] = static_cast<int32_t>(coefficient);
+-            f.inverse[f.axisCount] = 1.0f / static_cast<float>(divisor);
++            f.inverse[f.axisCount] = 1.0f / static_cast<float>(static_cast<int32_t>(divisor));
+             ++f.axisCount;
+         }
+         divisor *= p.extent[d - 1];
+@@ -507,7 +507,7 @@
+                 const uint32_t seed = group * row / flat.wordBytes;
+                 const uint64_t denseIn = (uint64_t(flat.totalBytes) + 31ULL) / 32ULL * 32ULL;
+                 const uint64_t denseIdx = (uint64_t(flat.totalBytes) / flat.wordBytes * 4ULL + 31ULL) / 32ULL * 32ULL;
+-                const uint64_t budget = ub > 8192 ? std::min<uint64_t>(ub - 8192, 184U * 1024U) - 256U : 0ULL;
++                const uint64_t budget = ub > 8448 ? std::min<uint64_t>(ub - 8192, 180U * 1024U) - 256U : 0ULL;
+                 const uint64_t padOut = uint64_t(flat.extent[0]) * ((uint64_t(row) + 31ULL) / 32ULL * 32ULL);
+                 if (flat.extent[0] >= group && flat.extent[0] <= 4095 &&
+                     2ULL * denseIn + denseIdx <= budget &&
+--- a/code/op_kernel/confusion_transpose_d.cpp
++++ b/code/op_kernel/confusion_transpose_d.cpp
+@@ -149,11 +149,41 @@
+     }
+ }
+ 
++__aicore__ inline void HalfGrid(LocalTensor<uint8_t> dst, LocalTensor<uint8_t> src,
++                                uint32_t span, uint32_t pitch, uint32_t active)
++{
++    const uint64_t a = (uint64_t)src.GetPhyAddr(), b = (uint64_t)dst.GetPhyAddr();
++    uint64_t from[16], to[16];
++    TransDataTo5HDParams prm;
++    prm.dstHighHalf = false;
++    prm.srcHighHalf = false;
++    prm.repeatTimes = static_cast<uint8_t>(span / 16U);
++    prm.srcRepStride = span > 16U ? (pitch / 2U) : 0U;
++    prm.dstRepStride = span > 16U ? 1U : 0U;
++    for (uint32_t c = 0U; c < active; c += 16U) {
++        for (uint32_t i = 0U; i < 16U; ++i) {
++            from[i] = a + i * pitch + c * 2U;
++            to[i] = b + (c + i) * span * 2U;
++        }
++        TransDataTo5HD<uint16_t>(to, from, prm);
++        PipeBarrier<PIPE_V>();
++    }
++}
++
++
+ template<class Plan>
+ __aicore__ inline void GridTranspose(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g)
+ {
+     const uint32_t run = static_cast<uint32_t>(p.runBytes), word = WordBytes(run);
+     const uint32_t pitch = g.width * run, block = g.span * run, size = g.width * block;
++    // Only full 16-bit matrix tiles. Other plans keep the original Gather and LUT.
++    const bool useHalf5HD = kPayloadBytes == 2U && run == 2U && p.axisCount == 2U &&
++        g.span >= 16U && g.span <= 512U && !(g.span % 16U) && g.inner == g.span &&
++        g.width >= 16U && g.width <= 128U && !(g.width % 16U) && !(g.rows % g.width) &&
++        g.depth >= 1U && g.depth <= 2U && 2ULL * g.depth * size <= 172ULL * 1024ULL &&
++        p.srcStride[0] == 2U && p.srcStride[1] == 2ULL * g.rows && p.srcStride[1] <= 65535U &&
++        g.step >= block && g.step <= 65535U && !(reinterpret_cast<uint64_t>(y) & 511ULL) &&
++        !(reinterpret_cast<uint64_t>(x) & 31ULL);
+     const uint32_t id = GetBlockIdx();
+     if (id >= g.jobs) return;
+     const uint32_t groupsBelow = g.step / (block * g.pack);
+@@ -171,7 +201,7 @@
+     TBuf<TPosition::VECCALC> lut;
+     pipe.InitBuffer(in, g.depth, size);
+     pipe.InitBuffer(out, g.depth, size);
+-    if (!IsByteRun(run)) {
++    if (!IsByteRun(run) && !useHalf5HD) {
+         pipe.InitBuffer(lut, g.tableRows * block / word * 4);
+         MakeOffsets(pipe, lut.Get<int32_t>(), g.span, g.tableRows, run, pitch, 1);
+     }
+@@ -202,6 +232,8 @@
+             auto b = out.AllocTensor<uint8_t>();
+             if (IsByteRun(run)) {
+                 ByteGrid(b, a, g.span, pitch, active);
++            } else if (useHalf5HD) {
++                HalfGrid(b, a, g.span, pitch, active);
+             } else {
+                 for (uint32_t q = 0; q < active; q += g.tableRows) {
+                     const uint32_t n = static_cast<uint32_t>(Minimum(g.tableRows, active - q));
+@@ -833,6 +865,76 @@
+         RawReorderWord(out,in,index,word,active*word,total);RawWrite(y+first*word,out,1,active*word);
+         // RawWrite waits MTE3->S, after its V->MTE3 dependency: no live LUT reads remain.
+     }
++}
++template<class T>
++__aicore__ inline void RawReorderByte(__ubuf__ uint8_t* out, __ubuf__ uint8_t* in,
++                                      __ubuf__ int32_t* index, uint32_t bytes, uint32_t inputBytes)
++{
++    for (uint32_t at = 0; at < bytes / sizeof(T); at += 8192) {
++        const uint32_t n = static_cast<uint32_t>(Minimum(8192, bytes / sizeof(T) - at));
++        const uint32_t lanes = 256 / sizeof(T), repeats = n / lanes, tail = n % lanes;
++        if (repeats) {
++            GatherImpl<T>((__ubuf__ T*)out + at, (__ubuf__ T*)in,
++                (__ubuf__ uint32_t*)index + at, inputBytes, 0, uint64_t(lanes), uint8_t(repeats), uint16_t(8));
++            pipe_barrier(PIPE_V);
++        }
++        if (tail) {
++            GatherImpl<T>((__ubuf__ T*)out + at + n - tail, (__ubuf__ T*)in,
++                (__ubuf__ uint32_t*)index + at + n - tail, inputBytes, 0, uint64_t(tail), uint8_t(1), uint16_t(8));
++            pipe_barrier(PIPE_V);
++        }
++    }
++}
++__aicore__ inline void RawByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
++{
++    if (GetBlockIdx()) return;
++    const uint32_t total = p.totalBytes;
++    const uint32_t c1 = Align32(total);
++    const uint32_t c2 = Align32(total * 2U);
++    auto in       = (__ubuf__ uint8_t*)uint64_t(256U);
++    auto out      = (__ubuf__ uint8_t*)uint64_t(256U + c1);
++    auto widened  = (__ubuf__ half*)   uint64_t(256U + 2U * c1);
++    auto gathered = (__ubuf__ half*)   uint64_t(256U + 2U * c1 + c2);
++    auto index    = (__ubuf__ int32_t*)uint64_t(256U + 2U * c1 + 2U * c2);
++    RawRead(in, x, total);
++    if (p.kind == 2) {
++        if (p.seedWords == p.runBytes) {
++            for (uint32_t i = 0; i < p.seedWords; ++i) index[i] = static_cast<int32_t>(2U * i);
++        } else {
++            const uint32_t runs = p.seedWords / p.runBytes;
++            uint8_t coord[16]{};
++            uint32_t off = 0, at = 0;
++            for (uint32_t r = 0; r < runs; ++r) {
++                for (uint32_t l = 0; l < p.runBytes; ++l) index[at++] = static_cast<int32_t>(2U * (off + l));
++                if (r + 1U < runs) {
++                    for (uint32_t d = p.rank; d-- > 0;) {
++                        if (++coord[d] < p.extent[d]) { off += p.srcStride[d]; break; }
++                        off -= (p.extent[d] - 1U) * p.srcStride[d];
++                        coord[d] = 0;
++                    }
++                }
++            }
++        }
++        RawScalarReady();
++        uint32_t entries = p.seedWords;
++        if (p.seedAxis < p.rank) {
++            const uint32_t n = p.extent[p.seedAxis] / p.seedGroup;
++            RawRepeat(index, entries, n, 2U * p.seedGroup * p.srcStride[p.seedAxis]);
++            entries *= n;
++        }
++        for (uint32_t d = p.seedAxis; d > 0; --d) {
++            RawRepeat(index, entries, p.extent[d - 1], 2U * p.srcStride[d - 1]);
++            entries *= p.extent[d - 1];
++        }
++    }
++    wait_flag(PIPE_MTE2, PIPE_V, EVENT_ID0);
++    CastImpl<half, uint8_t>(widened, in, RoundMode::CAST_NONE, total);
++    pipe_barrier(PIPE_V);
++    RawReorderByte<uint16_t>(reinterpret_cast<__ubuf__ uint8_t*>(gathered),
++                             reinterpret_cast<__ubuf__ uint8_t*>(widened),
++                             index, total * 2U, total * 2U);
++    CastImpl<uint8_t, half>(out, gathered, RoundMode::CAST_NONE, total);
++    RawWrite(y, out, 1U, total);
+ }
+ #endif
+ 
+@@ -994,6 +1096,19 @@
+     } else if constexpr (schMode == CTD_BYTE) {
+         if constexpr (kPayloadBytes == 0 || kPayloadBytes == 1) {
+             GET_TILING_DATA_WITH_STRUCT(CTDFlat, data, tiling);
++#if !defined(CTD_SOFT_MOCK) && (!defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1)
++            // Full 128-lane repeats, contiguous 8-byte seed, complete 2-D permutation.
++            if (kPayloadBytes == 1U && data.kind == 2U && data.rank == 2U && data.runBytes == 1U &&
++                data.seedWords == 8U && data.seedGroup == 8U && data.seedAxis == 1U &&
++                data.totalBytes >= 128U && data.totalBytes <= 16384U && data.totalBytes % 128U == 0U &&
++                data.extent[0] >= 2U && data.extent[1] >= 8U && data.extent[1] % 8U == 0U &&
++                uint64_t(data.extent[0]) * data.extent[1] == data.totalBytes &&
++                data.srcStride[0] == 1U && data.srcStride[1] == data.extent[0] &&
++                ((reinterpret_cast<uint64_t>(x) | reinterpret_cast<uint64_t>(y)) & 31ULL) == 0ULL) {
++                RawByteGather(x, y, data);
++                return;
++            }
++#endif
+             ByteGather(x, y, data);
+         }
+     } else if constexpr (schMode == CTD_GRID) {

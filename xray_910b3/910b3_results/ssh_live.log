@@ -1,0 +1,18 @@
+=== START 2026-12-19T15:20:03+00:00 ===
+/usr/local/Ascend/cann-9.1.0/aarch64-linux/bin/msprof
+/usr/local/Ascend/cann-9.1.0/aarch64-linux/bin/mssanitizer
+/usr/local/Ascend/cann-9.1.0/aarch64-linux/bin/llvm-objdump
+/usr/local/Ascend/cann-9.1.0/tools/msobjdump/msobjdump
+/usr/bin/g++
+/usr/bin/python3
+2323_V736 compile.log
+2323_V767 compile.log
+2326_V57A compile.log
+2326_V61A compile.log
+2327_v57_01 compile.log
+2327_v58_01 compile.log
+2327_probe compile.log
+/root/xray_run/xray_910b3/out cases 0 profiled 0 errors 7
+=== XRAY_RC=1 2026-12-19T15:25:58+00:00 ===
+RUN_DIR=out/20261219-152003-1040
+

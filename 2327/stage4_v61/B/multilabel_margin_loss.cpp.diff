@@ -1,0 +1,11 @@
+--- 
++++ 
+@@ -7,7 +7,7 @@
+     REGISTER_TILING_DEFAULT(MultilabelMarginLossTilingData);
+     GET_TILING_DATA_WITH_STRUCT(MultilabelMarginLossTilingData, p, tiling);
+     if constexpr (schMode == MULTILABELMARGINLOSS_TPL_SCH_MODE_3) {
+-        NsMultilabelMarginLoss::StageTiny<float>(x, target, y, is_target, p);
++        NsMultilabelMarginLoss::StageTiny(x, target, y, is_target, p);
+     } else if constexpr (schMode == MULTILABELMARGINLOSS_TPL_SCH_MODE_4) {
+         AscendC::TPipe pipe;
+         NsMultilabelMarginLoss::StripeTiny<float> op;

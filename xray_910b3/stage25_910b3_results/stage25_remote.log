@@ -1,0 +1,27 @@
+[19:04:43] Stage-2 910B3 run start: 6 variants -> ['2323_V736', '2323_S2D', '2326_V57A', '2326_S2D', '2327_v57_01', '2327_S2D']
+[19:04:43] [2323_V736] reusing cached AscendC op (/root/xray_run/xray_910b3/out/cache/2323_V736/code/build/packages/vendors/confusion_transpose_d_custom)
+[19:04:56] [2323_V736] verify 65/65 PASS (rc=0, 4.0s)
+[19:07:20] [2323_V736] msprof PipeUtilization 17/17 (144.3s)
+[19:07:20] [2323_S2D] building AscendC op (2323_S2D_BATCH5HD_CLEAN38.zip, -j16)...
+[19:08:06] [2323_S2D] AscendC op built in 46.5s
+[19:08:19] [2323_S2D] verify 65/65 PASS (rc=0, 3.9s)
+[19:10:34] [2323_S2D] msprof PipeUtilization 17/17 (134.3s)
+[19:12:45] [2323_S2D] mssanitizer 7 cases (memcheck+racecheck): 0 errors (131.2s)
+[19:12:45] [2326_V57A] reusing cached AscendC op (/root/xray_run/xray_910b3/out/cache/2326_V57A/code/build/packages/vendors/layer_norm_v3_custom)
+[19:13:04] [2326_V57A] verify 38/42 PASS (rc=1, 4.9s)
+[19:15:15] [2326_V57A] msprof PipeUtilization 15/18 (131.2s)
+[19:15:15] [2326_S2D] building AscendC op (2326_S2D_VEC_MULTIROW_AND_MIXED_CLEAN38.zip, -j16)...
+[19:16:08] [2326_S2D] AscendC op built in 52.8s
+[19:16:26] [2326_S2D] verify 40/42 PASS (rc=1, 3.9s)
+[19:18:39] [2326_S2D] msprof PipeUtilization 16/18 (132.2s)
+[19:23:44] [2326_S2D] mssanitizer 7 cases (memcheck+racecheck): 0 errors (305.1s)
+[19:23:44] [2327_v57_01] reusing cached AscendC op (/root/xray_run/xray_910b3/out/cache/2327_v57_01/code/build/packages/vendors/multilabel_margin_loss_custom)
+[19:24:03] [2327_v57_01] verify 33/33 PASS (rc=0, 3.9s)
+[19:26:31] [2327_v57_01] msprof PipeUtilization 17/17 (147.3s)
+[19:26:31] [2327_S2D] building AscendC op (2327_S2D_BEST_OF_ALL_CLEAN38.zip, -j16)...
+[19:27:23] [2327_S2D] AscendC op built in 52.4s
+[19:27:41] [2327_S2D] verify 33/33 PASS (rc=0, 3.9s)
+[19:30:07] [2327_S2D] msprof PipeUtilization 17/17 (145.3s)
+[19:38:22] [2327_S2D] mssanitizer 8 cases (memcheck+racecheck): 0 errors (495.5s)
+/root/xray_run/xray_910b3/out cases 280 profiled 99 errors 2
+[19:38:27] Wrote /root/xray_run/xray_910b3/out/STAGE2_GATE_REPORT.md

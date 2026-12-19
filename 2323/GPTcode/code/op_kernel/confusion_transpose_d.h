@@ -95,17 +95,7 @@ public:
             }
         }
         if (!p_->axisCount && end_ - begin_ <= copyBytes_) slots_ = 1;
-        if constexpr (schMode == CTD_NLAST || schMode == CTD_SPANS) {
-            if (slots_ >= 2 && end_ - begin_ > copyBytes_) {
-                pipe_.InitBuffer(copy_, 1, copyBytes_);
-                pipe_.InitBuffer(copy1_, 1, copyBytes_);
-                dualCopy_ = true;
-            } else {
-                pipe_.InitBuffer(copy_, 1, copyBytes_);
-            }
-        } else {
-            pipe_.InitBuffer(copy_, slots_, copyBytes_);
-        }
+        pipe_.InitBuffer(copy_, slots_, copyBytes_);
     }
 
     __aicore__ inline void Process()
@@ -160,77 +150,36 @@ private:
         }
     }
 
-    __aicore__ inline void IssueSpanTo(TQueBind<QuePosition::VECIN, QuePosition::VECOUT, 1>& q,
-                                       uint64_t src, uint32_t n, const DataCopyPadExtParams<uint8_t>& pad)
-    {
-        const DataCopyExtParams one{1, n, 0, 0, 0};
-        auto tile = q.AllocTensor<uint8_t>();
-        DataCopyPad(tile, x_[src], one, pad);
-        q.EnQue(tile);
-    }
-
-    __aicore__ inline void DrainSpanFrom(TQueBind<QuePosition::VECIN, QuePosition::VECOUT, 1>& q,
-                                         uint64_t dst, uint32_t n)
-    {
-        const DataCopyExtParams one{1, n, 0, 0, 0};
-        auto ready = q.DeQue<uint8_t>();
-        DataCopyPad(y_[dst], ready, one);
-        q.FreeTensor(ready);
-    }
-
     __aicore__ inline void CopySpan(uint64_t src, uint64_t dst, uint64_t bytes)
     {
         const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
-        if constexpr (schMode == CTD_NLAST || schMode == CTD_SPANS) {
-            if (dualCopy_ && bytes > copyBytes_) {
-                bool pending = false;
-                uint32_t slot = 0;
-                uint64_t pDst = 0;
-                uint32_t pLen = 0;
-                while (bytes) {
-                    const uint32_t n = static_cast<uint32_t>(Minimum(bytes, copyBytes_));
-                    if (slot == 0) IssueSpanTo(copy_, src, n, pad);
-                    else IssueSpanTo(copy1_, src, n, pad);
-                    if (pending) {
-                        if (slot == 0) DrainSpanFrom(copy1_, pDst, pLen);
-                        else DrainSpanFrom(copy_, pDst, pLen);
-                    }
-                    pDst = dst;
-                    pLen = n;
-                    pending = true;
-                    slot ^= 1U;
-                    src += n;
-                    dst += n;
-                    bytes -= n;
-                }
-                if (pending) {
-                    if (slot == 0) DrainSpanFrom(copy1_, pDst, pLen);
-                    else DrainSpanFrom(copy_, pDst, pLen);
-                }
-                return;
-            }
-        }
         while (bytes) {
             const uint32_t n = static_cast<uint32_t>(Minimum(bytes, copyBytes_));
-            IssueSpanTo(copy_, src, n, pad);
-            DrainSpanFrom(copy_, dst, n);
+            const DataCopyExtParams one{1, n, 0, 0, 0};
+            auto tile = copy_.AllocTensor<uint8_t>();
+            DataCopyPad(tile, x_[src], one, pad);
+            copy_.EnQue(tile);
+            auto ready = copy_.DeQue<uint8_t>();
+            DataCopyPad(y_[dst], ready, one);
+            copy_.FreeTensor(ready);
             src += n;
             dst += n;
             bytes -= n;
         }
     }
 
-    __aicore__ inline void IssuePackTo(TQueBind<QuePosition::VECIN, QuePosition::VECOUT, 1>& q,
-                                       uint32_t count, uint32_t run, uint32_t pitch)
+    // Assemble complete output runs in padded UB slots, then drain the tile once.
+    __aicore__ inline void Pack(uint64_t dst, uint32_t count, uint32_t run, uint32_t pitch)
     {
         const uint32_t d = p_->axisCount - 1;
         const uint64_t rows = p_->extent[d];
         const uint32_t gap = static_cast<uint32_t>(p_->srcStride[d] - run);
         const uint64_t colStride = d ? p_->srcStride[d - 1] : 0;
+        // Batch across columns only when the GM step is no larger than the row step.
         const bool canBatchCols = colStride >= run && colStride <= p_->srcStride[d] &&
                                   colStride - run <= UINT32_MAX;
         const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
-        auto tile = q.AllocTensor<uint8_t>();
+        auto tile = copy_.AllocTensor<uint8_t>();
         uint32_t used = 0;
         while (used < count) {
             if (canBatchCols && coord_[d] == 0 && rows < count - used) {
@@ -255,24 +204,12 @@ private:
             Advance(d, n);
             used += n;
         }
-        q.EnQue(tile);
-    }
-
-    __aicore__ inline void DrainPackFrom(TQueBind<QuePosition::VECIN, QuePosition::VECOUT, 1>& q,
-                                         uint64_t dst, uint32_t count, uint32_t run, uint32_t pitch)
-    {
-        auto ready = q.DeQue<uint8_t>();
+        copy_.EnQue(tile);
+        auto ready = copy_.DeQue<uint8_t>();
         const bool dense = run == pitch;
         const DataCopyExtParams write{static_cast<uint16_t>(dense ? 1 : count), dense ? count * run : run, 0, 0, 0};
         DataCopyPad(y_[dst], ready, write);
-        q.FreeTensor(ready);
-    }
-
-    // Assemble complete output runs in padded UB slots, then drain the tile once.
-    __aicore__ inline void Pack(uint64_t dst, uint32_t count, uint32_t run, uint32_t pitch)
-    {
-        IssuePackTo(copy_, count, run, pitch);
-        DrainPackFrom(copy_, dst, count, run, pitch);
+        copy_.FreeTensor(ready);
     }
 
     __aicore__ inline void CopyRange(uint64_t pos, uint64_t stop)
@@ -288,10 +225,6 @@ private:
                 capacity = static_cast<uint32_t>(Minimum(4095, copyBytes_ / pitch));
             }
         }
-        bool pending = false;
-        uint32_t activeSlot = 0;
-        uint64_t pendingDst = 0;
-        uint32_t pendingCount = 0;
         while (pos < stop) {
             const uint64_t left = stop - pos;
             if (capacity && !inside && left >= run) {
@@ -299,44 +232,14 @@ private:
                 uint32_t n = static_cast<uint32_t>(Minimum(available, capacity));
                 const uint64_t rows = p_->extent[d], head = rows - coord_[d];
                 if (n < available && n > head) n -= static_cast<uint32_t>((n - head) % rows);
-                if constexpr (schMode == CTD_NLAST) {
-                    if (dualCopy_) {
-                        if (activeSlot == 0) IssuePackTo(copy_, n, static_cast<uint32_t>(run), pitch);
-                        else IssuePackTo(copy1_, n, static_cast<uint32_t>(run), pitch);
-                        if (pending) {
-                            if (activeSlot == 0) DrainPackFrom(copy1_, pendingDst, pendingCount, static_cast<uint32_t>(run), pitch);
-                            else DrainPackFrom(copy_, pendingDst, pendingCount, static_cast<uint32_t>(run), pitch);
-                        }
-                        pendingDst = pos;
-                        pendingCount = n;
-                        pending = true;
-                        activeSlot ^= 1U;
-                    } else {
-                        Pack(pos, n, static_cast<uint32_t>(run), pitch);
-                    }
-                } else {
-                    Pack(pos, n, static_cast<uint32_t>(run), pitch);
-                }
+                Pack(pos, n, static_cast<uint32_t>(run), pitch);
                 pos += n * run;
             } else {
-                if constexpr (schMode == CTD_NLAST) {
-                    if (pending) {
-                        if (activeSlot == 0) DrainPackFrom(copy1_, pendingDst, pendingCount, static_cast<uint32_t>(run), pitch);
-                        else DrainPackFrom(copy_, pendingDst, pendingCount, static_cast<uint32_t>(run), pitch);
-                        pending = false;
-                    }
-                }
                 const uint64_t n = Minimum(left, run - inside);
                 CopySpan(src_ + inside, pos, n);
                 pos += n;
                 inside = 0;
                 if (pos < stop) Advance(d, 1);
-            }
-        }
-        if constexpr (schMode == CTD_NLAST) {
-            if (pending) {
-                if (activeSlot == 0) DrainPackFrom(copy1_, pendingDst, pendingCount, static_cast<uint32_t>(run), pitch);
-                else DrainPackFrom(copy_, pendingDst, pendingCount, static_cast<uint32_t>(run), pitch);
             }
         }
     }
@@ -352,14 +255,20 @@ private:
         if (end_ / row <= firstFull) return;
         const uint64_t whole = Minimum(p_->extent[d - 1], end_ / row - firstFull);
         const uint32_t word = kPayloadBytes >= 4 ? 4 : (run == 2 ? 2 : 4), budget = slots_ * copyBytes_;
-        for (uint32_t w = 256; w >= 32; w /= 2) {
+        const uint32_t hStep = IsByteRun(run) ? 32U : 16U;
+        const uint32_t fitH = (rows <= 512ULL) ? static_cast<uint32_t>((rows + hStep - 1U) / hStep * hStep) : 0U;
+        const uint32_t hCands[4] = {fitH >= 32U ? fitH : 0U, 128U, 64U, 32U};
+        for (uint32_t w = 128; w >= 32; w /= 2) {
             const uint32_t minCols = w == 32 ? 1U : static_cast<uint32_t>(3 * w / (4 * run));
             if (whole < minCols) continue;
-            for (uint32_t h = 256; h >= 32; h /= 2) {
+            for (uint32_t ci = 0; ci < 4U; ++ci) {
+                const uint32_t h = hCands[ci];
+                if (!h) continue;
+                if (ci > 0U && h > (rows < 32 ? 32 : rows)) continue;
                 const uint32_t size = h * w;
-                const uint32_t indexBytes = (IsByteRun(run) || run == 2 || run == 4) ? 0 : size / word * sizeof(uint32_t);
+                const uint32_t indexBytes = IsByteRun(run) ? 0 : size / word * sizeof(uint32_t);
                 const uint32_t reserved = 4 * size + indexBytes;
-                if (h > (rows < 32 ? 32 : rows) || budget < reserved + slots_ * 1024) continue;
+                if (budget < reserved + slots_ * 1024) continue;
                 cols_ = static_cast<uint32_t>(w / run);
                 rectRows_ = h;
                 rectWidth_ = w;
@@ -385,7 +294,8 @@ private:
         SetFlag<HardEvent::S_V>(event);
         WaitFlag<HardEvent::S_V>(event);
         for (uint32_t n = 8; n < perCol; n *= 2) {
-            Adds(index[n], index, static_cast<int32_t>(n / lanes * rectWidth_), static_cast<int32_t>(n));
+            const uint32_t more = static_cast<uint32_t>(Minimum(n, perCol - n));
+            Adds(index[n], index, static_cast<int32_t>(n / lanes * rectWidth_), static_cast<int32_t>(more));
             PipeBarrier<PIPE_V>();
         }
         for (uint32_t c = 1; c < cols_; c *= 2) {
@@ -419,85 +329,23 @@ private:
         }
     }
 
-    __aicore__ inline void HalfTile(LocalTensor<uint8_t> dst, LocalTensor<uint8_t> src, uint32_t h, uint32_t cols)
-    {
-        const uint32_t reps = h / 16;
-        const uint64_t srcBase = (uint64_t)src.GetPhyAddr();
-        const uint64_t dstBase = (uint64_t)dst.GetPhyAddr();
-        uint64_t srcList[16], dstList[16];
-        TransDataTo5HDParams p;
-        p.repeatTimes = static_cast<uint8_t>(reps);
-        p.srcRepStride = reps > 1 ? static_cast<uint16_t>(rectWidth_ / 2) : 0;
-        p.dstRepStride = reps > 1 ? 1 : 0;
-        p.srcHighHalf = false;
-        p.dstHighHalf = false;
-        const uint32_t widthBytes = cols * 2;
-        for (uint32_t c = 0; c < widthBytes; c += 32) {
-            for (uint32_t i = 0; i < 16; ++i) srcList[i] = srcBase + i * rectWidth_ + c;
-            for (uint32_t i = 0; i < 16; ++i) dstList[i] = dstBase + (c / 2 + i) * (rectRows_ * 2);
-            TransDataTo5HD<uint16_t>(dstList, srcList, p);
-        }
-        PipeBarrier<PIPE_V>();
-    }
-
-    __aicore__ inline void WordTile(LocalTensor<uint8_t> dst, LocalTensor<uint8_t> src, uint32_t h, uint32_t cols)
-    {
-        const uint32_t reps = h / 16;
-        const uint64_t srcBase = (uint64_t)src.GetPhyAddr();
-        const uint64_t dstBase = (uint64_t)dst.GetPhyAddr();
-        uint64_t srcList[16], dstList[16];
-        TransDataTo5HDParams p;
-        p.repeatTimes = static_cast<uint8_t>(reps);
-        p.srcRepStride = reps > 1 ? static_cast<uint16_t>(rectWidth_ / 2) : 0;
-        p.dstRepStride = reps > 1 ? 2 : 0;
-        p.srcHighHalf = false;
-        p.dstHighHalf = false;
-        const uint32_t widthBytes = cols * 4;
-        const uint32_t colStride = rectRows_ * 4;
-        for (uint32_t c = 0; c < widthBytes; c += 32) {
-            for (uint32_t i = 0; i < 16; ++i) srcList[i] = srcBase + i * rectWidth_ + c;
-            for (uint32_t i = 0; i < 8; ++i) {
-                const uint64_t colBase = dstBase + (c / 4 + i) * colStride;
-                dstList[2 * i] = colBase;
-                dstList[2 * i + 1] = colBase + 32;
-            }
-            TransDataTo5HD<uint32_t>(dstList, srcList, p);
-        }
-        PipeBarrier<PIPE_V>();
-    }
-
-    __aicore__ inline void IssueBandRead(uint64_t src, uint64_t rr, uint32_t hh, uint32_t width,
-                                         uint64_t stride, uint32_t readDstStride,
-                                         const DataCopyPadExtParams<uint8_t>& pad)
-    {
-        const DataCopyExtParams read{static_cast<uint16_t>(hh), width, static_cast<uint32_t>(stride - width),
-                                     readDstStride, 0};
-        auto input = in_.AllocTensor<uint8_t>();
-        DataCopyPad(input, x_[src + rr * stride], read, pad);
-        in_.EnQue(input);
-    }
-
     template<class T>
     __aicore__ inline void Band(uint64_t src, uint64_t dst, uint64_t rows, uint64_t stride, uint32_t cols)
     {
         const uint32_t run = static_cast<uint32_t>(p_->runBytes);
         const uint32_t perCol = rectRows_ * run / sizeof(T);
         const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
-        const uint32_t width = cols * run;
-        const uint32_t readDstStride = (rectWidth_ - Align32(width)) / 32;
-        uint32_t h = static_cast<uint32_t>(Minimum(rectRows_, rows));
-        IssueBandRead(src, 0, h, width, stride, readDstStride, pad);
         for (uint64_t r = 0; r < rows; r += rectRows_) {
-            const uint64_t rNext = r + rectRows_;
-            uint32_t hNext = 0;
-            if (rNext < rows) {
-                hNext = static_cast<uint32_t>(Minimum(rectRows_, rows - rNext));
-                IssueBandRead(src, rNext, hNext, width, stride, readDstStride, pad);
-            }
-            auto input = in_.DeQue<uint8_t>();
+            const uint32_t h = static_cast<uint32_t>(Minimum(rectRows_, rows - r));
+            const uint32_t width = cols * run;
+            const DataCopyExtParams read{static_cast<uint16_t>(h), width, static_cast<uint32_t>(stride - width),
+                                         (rectWidth_ - Align32(width)) / 32, 0};
+            auto input = in_.AllocTensor<uint8_t>();
+            DataCopyPad(input, x_[src + r * stride], read, pad);
+            in_.EnQue(input);
+            input = in_.DeQue<uint8_t>();
             auto output = out_.AllocTensor<uint8_t>();
-            const uint32_t computeRows = sizeof(T) == 1 ? Align32(h)
-                : ((sizeof(T) == 2 || run == 4) ? ((h + 15U) / 16U * 16U) : rectRows_);
+            const uint32_t computeRows = sizeof(T) == 1 ? Align32(h) : rectRows_;
             if (h < computeRows) {
                 auto padRows = input.template ReinterpretCast<uint16_t>()[h * rectWidth_ / 2];
                 Duplicate(padRows, uint16_t(0), static_cast<int32_t>((computeRows - h) * rectWidth_ / 2));
@@ -505,15 +353,16 @@ private:
             }
             if constexpr (sizeof(T) == 1) {
                 ByteTile(output, input, computeRows, cols);
-            } else if constexpr (sizeof(T) == 2) {
-                HalfTile(output, input, computeRows, cols);
-            } else if (run == 4) {
-                WordTile(output, input, computeRows, cols);
             } else {
                 auto a = input.template ReinterpretCast<T>();
                 auto b = output.template ReinterpretCast<T>();
                 auto index = index_.Get<uint32_t>();
-                Gather(b, a, index, 0, cols * perCol);
+                const uint32_t total = cols * perCol;
+                for (uint32_t at = 0; at < total; at += 8192U) {
+                    const uint32_t n = static_cast<uint32_t>(Minimum(8192U, total - at));
+                    Gather(b[at], a, index[at], 0, n);
+                    if (at + n < total) PipeBarrier<PIPE_V>();
+                }
             }
             out_.EnQue(output);
             in_.FreeTensor(input);
@@ -522,83 +371,6 @@ private:
                 (rectRows_ * run - Align32(h * run)) / 32, static_cast<uint32_t>((rows - h) * run), 0};
             DataCopyPad(y_[dst + r * run], output, write);
             out_.FreeTensor(output);
-            h = hNext;
-        }
-    }
-
-    // Zero-LUT 5HD compaction for partial output rows (run = 1, 2, 4).
-    // Uses already-allocated in_ and out_ buffers; writes 1 contiguous GM burst per chunk.
-    template<class T>
-    __aicore__ inline void RectTail5HD(uint64_t pos, uint64_t bytes)
-    {
-        const uint32_t d = p_->axisCount - 1;
-        const uint32_t run = static_cast<uint32_t>(sizeof(T));
-        const uint32_t limit = rectRows_ * rectWidth_ / 32;
-        const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
-        Locate(pos / run);
-        while (bytes) {
-            const uint32_t n = static_cast<uint32_t>(Minimum(bytes / run, limit));
-            auto a = in_.AllocTensor<uint8_t>();
-            DataCopyPad(a, x_[src_], DataCopyExtParams{static_cast<uint16_t>(n), run,
-                static_cast<uint32_t>(p_->srcStride[d] - run), 0, 0}, pad);
-            in_.EnQue(a);
-            a = in_.DeQue<uint8_t>();
-            auto b = out_.AllocTensor<uint8_t>();
-            const uint64_t srcBase = (uint64_t)a.GetPhyAddr();
-            const uint64_t dstBase = (uint64_t)b.GetPhyAddr();
-            uint64_t srcList[16], dstList[16];
-            TransDataTo5HDParams prm;
-            if constexpr (sizeof(T) == 1) {
-                const uint32_t m = Align32(n);
-                const uint32_t reps = m / 32;
-                prm.repeatTimes = static_cast<uint8_t>(reps);
-                prm.srcRepStride = reps > 1 ? 32 : 0;
-                prm.dstRepStride = reps > 1 ? 1 : 0;
-                prm.srcHighHalf = false;
-                for (uint32_t halfIdx = 0; halfIdx < 2; ++halfIdx) {
-                    prm.dstHighHalf = halfIdx != 0;
-                    for (uint32_t i = 0; i < 16; ++i) srcList[i] = srcBase + (16 * halfIdx + i) * 32;
-                    for (uint32_t i = 0; i < 16; ++i) dstList[i] = dstBase + i * m;
-                    TransDataTo5HD<uint8_t>(dstList, srcList, prm);
-                }
-                PipeBarrier<PIPE_V>();
-            } else if constexpr (sizeof(T) == 2) {
-                const uint32_t m = (n + 15U) / 16U * 16U;
-                const uint32_t reps = m / 16;
-                prm.repeatTimes = static_cast<uint8_t>(reps);
-                prm.srcRepStride = reps > 1 ? 16 : 0;
-                prm.dstRepStride = reps > 1 ? 1 : 0;
-                prm.srcHighHalf = false;
-                prm.dstHighHalf = false;
-                for (uint32_t i = 0; i < 16; ++i) srcList[i] = srcBase + i * 32;
-                for (uint32_t i = 0; i < 16; ++i) dstList[i] = dstBase + i * (m * 2);
-                TransDataTo5HD<uint16_t>(dstList, srcList, prm);
-                PipeBarrier<PIPE_V>();
-            } else {
-                const uint32_t m = (n + 15U) / 16U * 16U;
-                const uint32_t reps = m / 16;
-                prm.repeatTimes = static_cast<uint8_t>(reps);
-                prm.srcRepStride = reps > 1 ? 16 : 0;
-                prm.dstRepStride = reps > 1 ? 2 : 0;
-                prm.srcHighHalf = false;
-                prm.dstHighHalf = false;
-                for (uint32_t i = 0; i < 16; ++i) srcList[i] = srcBase + i * 32;
-                for (uint32_t i = 0; i < 8; ++i) {
-                    const uint64_t colBase = dstBase + i * (m * 4);
-                    dstList[2 * i] = colBase;
-                    dstList[2 * i + 1] = colBase + 32;
-                }
-                TransDataTo5HD<uint32_t>(dstList, srcList, prm);
-                PipeBarrier<PIPE_V>();
-            }
-            out_.EnQue(b);
-            in_.FreeTensor(a);
-            b = out_.DeQue<uint8_t>();
-            DataCopyPad(y_[pos], b, DataCopyExtParams{1, n * run, 0, 0, 0});
-            out_.FreeTensor(b);
-            pos += n * run;
-            bytes -= n * run;
-            Advance(d, n);
         }
     }
 
@@ -657,7 +429,7 @@ private:
             const uint64_t whole = Minimum(left / rowBytes, p_->extent[d - 1] - col);
             if (!inside && whole >= 1) {
                 const uint32_t cols = static_cast<uint32_t>(Minimum(whole, cols_));
-                if (!IsByteRun(run) && run != 2 && run != 4 && !indexed) { BuildIndex(); indexed = true; }
+                if (!IsByteRun(run) && !indexed) { BuildIndex(); indexed = true; }
                 Locate(pos / run);
                 if constexpr (kPayloadBytes >= 4) Band<uint32_t>(src_, pos, rows, p_->srcStride[d], cols);
                 else if (IsByteRun(run)) Band<uint8_t>(src_, pos, rows, p_->srcStride[d], cols);
@@ -666,17 +438,11 @@ private:
                 pos += cols * rowBytes;
             } else {
                 const uint64_t n = inside ? Minimum(left, rowBytes - inside) : (whole ? whole * rowBytes : left);
-                if (pos % run == 0 && n % run == 0) {
-                    if (IsByteRun(run)) {
-                        RectTail5HD<uint8_t>(pos, n);
-                    } else if (run == 2) {
-                        RectTail5HD<uint16_t>(pos, n);
-                    } else if (run == 4) {
-                        RectTail5HD<uint32_t>(pos, n);
-                    } else {
-                        RectTail<uint32_t>(pos, n);
-                        indexed = false;
-                    }
+                if (!IsByteRun(run) && pos % run == 0 && n % run == 0) {
+                    if constexpr (kPayloadBytes >= 4) RectTail<uint32_t>(pos, n);
+                    else if (run == 2) RectTail<uint16_t>(pos, n);
+                    else RectTail<uint32_t>(pos, n);
+                    indexed = false;
                 } else {
                     CopyRange(pos, pos + n);
                 }
@@ -687,9 +453,8 @@ private:
 
     TPipe pipe_;
     TQueBind<QuePosition::VECIN, QuePosition::VECOUT, 1> copy_;
-    TQueBind<QuePosition::VECIN, QuePosition::VECOUT, 1> copy1_;
-    TQue<QuePosition::VECIN, 2> in_;
-    TQue<QuePosition::VECOUT, 2> out_;
+    TQue<QuePosition::VECIN, 1> in_;
+    TQue<QuePosition::VECOUT, 1> out_;
     TBuf<TPosition::VECCALC> index_;
     GlobalTensor<uint8_t> x_, y_;
     const Plan* p_ = nullptr;
@@ -697,7 +462,6 @@ private:
     uint64_t src_ = 0, begin_ = 0, end_ = 0;
     uint32_t copyBytes_ = 0, slots_ = 1, wholeRuns_ = 0;
     uint32_t cols_ = 0, rectRows_ = 0, rectWidth_ = 0;
-    bool dualCopy_ = false;
 };
 }  // namespace NsConfusionTransposeD
 #endif

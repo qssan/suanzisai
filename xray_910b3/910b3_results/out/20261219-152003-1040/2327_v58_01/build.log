@@ -1,0 +1,197 @@
+----------------------------------------------------------------
+[INFO] Configuring project...
+[INFO] CMAKE_ARGS: -DASCEND_COMPUTE_UNIT=ascend910b -DCANNJUDGE_COMPILE_JOBS=16
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- set package config: INSTALL_PATH;/root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build
+----------------------------------------------------------------
+[INFO] Building project with 16 threads...
+[  6%] Generating scripts/install.sh, scripts/upgrade.sh, scripts/uninstall.sh
+[ 13%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/multilabel_margin_loss_tiling.cpp.o
+[ 20%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+[ 26%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/multilabel_margin_loss_infershape.cpp.o
+[ 33%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/multilabel_margin_loss_def.cpp.o
+[ 40%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/multilabel_margin_loss_infershape.cpp.o
+[ 46%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/__/autogen/op_proto.cc.o
+[ 53%] Generating ../autogen/copy_kernel_src.timestamp
+[ 73%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/multilabel_margin_loss_def.cpp.o
+[ 73%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_multilabel_margin_loss.cpp.o
+[ 73%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/multilabel_margin_loss_tiling.cpp.o
+[ 73%] Built target gen_version_info
+/root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/autogen /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core
+[ 73%] Built target modify_vendor
+[ 73%] Built target ascendc_kernels_copy_kernel_srcs
+[INFO] Succeeded generated /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+[ 73%] Built target multilabel_margin_loss_custom_npu_supported_ops
+[ 80%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/ascend910b/aic-ascend910b-ops-info.json
+[ 80%] Built target multilabel_margin_loss_custom_update_so_names
+
+
+==============check valid for ops info start==============
+==============check valid for ops info end================
+
+
+Compile op info cfg successfully.
+[ 80%] Built target ascendc_kernels_ops_info_gen_ascend910b
+/root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/autogen/aclnn_multilabel_margin_loss.cpp: In function ‘aclnnStatus aclnnMultilabelMarginLossGetWorkspaceSize(const aclTensor*, const aclTensor*, char*, const aclTensor*, const aclTensor*, uint64_t*, aclOpExecutor**)’:
+/root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/autogen/aclnn_multilabel_margin_loss.cpp:234:45: warning: ISO C++ forbids converting a string constant to ‘char*’ [-Wwrite-strings]
+  234 |         static char *reductionOptionalDef = "mean";
+      |                                             ^~~~~~
+[ 80%] Built target cust_opapi
+[ 86%] Linking CXX shared library libcust_opapi.so
+[ 86%] Built target multilabel_margin_loss_custom_ascendc_cust_opapi
+[ 86%] Built target cust_optiling
+[ 86%] Built target cust_op_proto
+[ 93%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Linking CXX shared library libcust_opsproto_rt2.0.so
+[100%] Built target multilabel_margin_loss_custom_ascendc_cust_optiling
+[100%] Built target multilabel_margin_loss_custom_ascendc_cust_op_proto
+[100%] Built target optiling_compat
+Consolidate compiler generated dependencies of target cust_optiling
+[ 16%] Built target ascendc_kernels_copy_kernel_srcs
+[ 66%] Built target cust_optiling
+[ 83%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[100%] Built target multilabel_margin_loss_custom_ascendc_cust_optiling
+[ascend910b] Generating MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f ...
+[ascend910b] Generating MultilabelMarginLoss_b54e60505b13da63fa79d11715fb28fe ...
+[ascend910b] Generating MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118 ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating MultilabelMarginLoss_b54e60505b13da63fa79d11715fb28fe Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118 Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f Done
+[100%] Built target MultilabelMarginLoss_ascend910b
+[100%] Built target ascendc_kernels_ascendc_bin_ascend910b_gen_ops_config
+[100%] Built target binary
+Consolidate compiler generated dependencies of target cust_opapi
+Consolidate compiler generated dependencies of target cust_op_proto
+[  6%] Built target ascendc_kernels_copy_kernel_srcs
+[ 13%] Built target multilabel_margin_loss_custom_npu_supported_ops
+[ 33%] Built target cust_optiling
+[ 40%] Built target cust_opapi
+[ 46%] Built target gen_version_info
+[ 66%] Built target cust_op_proto
+[ 73%] Built target modify_vendor
+[ 80%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 86%] Built target multilabel_margin_loss_custom_ascendc_cust_optiling
+[100%] Built target multilabel_margin_loss_custom_ascendc_cust_op_proto
+[100%] Built target multilabel_margin_loss_custom_ascendc_cust_opapi
+[100%] Built target multilabel_margin_loss_custom_update_so_names
+[100%] Built target optiling_compat
+Run CPack packaging tool...
+CPack: Create package using External
+CPack: Install projects
+CPack: - Run preinstall target for: multilabel_margin_loss_op_prj
+CPack: - Install project: multilabel_margin_loss_op_prj []
+CPack: Create package
+
+About to compress 5888 KB of data...
+Adding files to archive named "custom_opp_ubuntu_aarch64.run"...
+./help.info
+./install.sh
+./packages/vendors/multilabel_margin_loss_custom/framework/tensorflow/npu_supported_ops.json
+./packages/vendors/multilabel_margin_loss_custom/op_api/include/aclnn_multilabel_margin_loss.h
+./packages/vendors/multilabel_margin_loss_custom/op_api/lib/libcust_opapi.so
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/config/ascend910b/aic-ascend910b-ops-info.json
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/kernel/ascend910b/multilabel_margin_loss/MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f.json
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/kernel/ascend910b/multilabel_margin_loss/MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f.o
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/kernel/ascend910b/multilabel_margin_loss/MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118.json
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/kernel/ascend910b/multilabel_margin_loss/MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118.o
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/kernel/ascend910b/multilabel_margin_loss/MultilabelMarginLoss_b54e60505b13da63fa79d11715fb28fe.json
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/kernel/ascend910b/multilabel_margin_loss/MultilabelMarginLoss_b54e60505b13da63fa79d11715fb28fe.o
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/kernel/config/ascend910b/binary_info_config.json
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/kernel/config/ascend910b/multilabel_margin_loss.json
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/multilabel_margin_loss_custom_impl/dynamic/multilabel_margin_loss.cpp
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/multilabel_margin_loss_custom_impl/dynamic/multilabel_margin_loss.h
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/multilabel_margin_loss_custom_impl/dynamic/multilabel_margin_loss.py
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/multilabel_margin_loss_custom_impl/dynamic/multilabel_margin_loss_tiling_data.h
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/multilabel_margin_loss_custom_impl/dynamic/multilabel_margin_loss_tiling_key.h
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so
+./packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/op_tiling/liboptiling.so
+./packages/vendors/multilabel_margin_loss_custom/op_proto/inc/op_proto.h
+./packages/vendors/multilabel_margin_loss_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so
+./packages/vendors/multilabel_margin_loss_custom/version.info
+./uninstall.sh
+./upgrade.sh
+CRC: 4185054788
+SHA256: a2d4e79b125b176180f90e732f1f2b33403c09dc9ba3326a2a0975cc7ed2336e
+Skipping md5sum at user request
+
+Self-extractable archive "custom_opp_ubuntu_aarch64.run" successfully created.
+Copy /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/_CPack_Packages/Linux/External/custom_opp_ubuntu_aarch64.run/custom_opp_ubuntu_aarch64.run to /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/
+CPack: - package: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/custom_opp_ubuntu_aarch64.run.json generated.
+CPack: - package: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/custom_opp_ubuntu_aarch64.run generated.
+[  6%] Built target ascendc_kernels_copy_kernel_srcs
+[ 13%] Built target multilabel_margin_loss_custom_npu_supported_ops
+[ 20%] Built target cust_opapi
+[ 46%] Built target cust_op_proto
+[ 66%] Built target cust_optiling
+[ 66%] Built target gen_version_info
+[ 73%] Built target modify_vendor
+[ 80%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 86%] Built target multilabel_margin_loss_custom_ascendc_cust_opapi
+[ 93%] Built target multilabel_margin_loss_custom_ascendc_cust_optiling
+[100%] Built target multilabel_margin_loss_custom_ascendc_cust_op_proto
+[100%] Built target multilabel_margin_loss_custom_update_so_names
+[100%] Built target optiling_compat
+Install the project...
+-- Install configuration: ""
+-- Up-to-date: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/.
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/./help.info
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/./install.sh
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/./uninstall.sh
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/./upgrade.sh
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/version.info
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so
+-- Set runtime path of "/root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so" to ""
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/op_tiling/liboptiling.so
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so
+-- Set runtime path of "/root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so" to ""
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_proto/inc/op_proto.h
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_api/lib/libcust_opapi.so
+-- Set runtime path of "/root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_api/lib/libcust_opapi.so" to ""
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_api/include/aclnn_multilabel_margin_loss.h
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/multilabel_margin_loss_custom_impl/dynamic/
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/multilabel_margin_loss_custom_impl/dynamic//multilabel_margin_loss.cpp
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/multilabel_margin_loss_custom_impl/dynamic//multilabel_margin_loss.h
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/multilabel_margin_loss_custom_impl/dynamic//multilabel_margin_loss_tiling_data.h
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/multilabel_margin_loss_custom_impl/dynamic//multilabel_margin_loss_tiling_key.h
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/multilabel_margin_loss_custom_impl/dynamic//multilabel_margin_loss.py
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/ascend910b/
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/ascend910b//multilabel_margin_loss
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/ascend910b//multilabel_margin_loss/MultilabelMarginLoss_b54e60505b13da63fa79d11715fb28fe.json
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/ascend910b//multilabel_margin_loss/MultilabelMarginLoss_b54e60505b13da63fa79d11715fb28fe.o
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/ascend910b//multilabel_margin_loss/MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118.json
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/ascend910b//multilabel_margin_loss/MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118.o
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/ascend910b//multilabel_margin_loss/MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f.json
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/ascend910b//multilabel_margin_loss/MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f.o
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/config/
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/config//ascend910b
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/config//ascend910b/binary_info_config.json
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe//kernel/config//ascend910b/multilabel_margin_loss.json
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/config/ascend910b/aic-ascend910b-ops-info.json
+-- Installing: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/packages/vendors/multilabel_margin_loss_custom/framework/tensorflow/npu_supported_ops.json
+----------------------------------------------------------------
+[INFO] Build completed successfully!
+[INFO] Kernel binary: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/op_kernel/ascendc_kernels/binary/ascend910b/multilabel_margin_loss/MultilabelMarginLoss_b54e60505b13da63fa79d11715fb28fe.o
+[INFO] Package: /root/xray_run/xray_910b3/out/cache/2327_v58_01/code/build/custom_opp_ubuntu_aarch64.run

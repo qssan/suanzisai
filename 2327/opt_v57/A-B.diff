@@ -1,0 +1,149 @@
+--- a/code/op_kernel/multilabel_margin_loss.h
++++ b/code/op_kernel/multilabel_margin_loss.h
+@@ -4483,6 +4483,6 @@
+ 
+ // Ultra-lean dedicated kernel for single-core small shapes (SCH_MODE_3/4/5):
+-// Branch A (C < 16): register scalar path (4 tiny InitBuffers).
+-// Branch B (16 <= C <= 64, N*C <= 1024): lean Brcb cross-row PIPE_V path (fits inside 32KB L1 I-Cache).
++// Branch A (C < 16): scalar path (one aligned allocation).
++// Branch B (16 <= C <= 256, N*C <= 2048): lean Brcb cross-row PIPE_V path (fits inside 32KB L1 I-Cache).
+ template<class T>
+ class SmallTinyLoss {
+@@ -4578,14 +4578,15 @@
+ 
+         if (classes < 16U) {
+-            pipe->InitBuffer(countsBuf, (totalElems * 4U + 31U) / 32U * 32U);
+-            pipe->InitBuffer(xBuf, (totalElems * sizeof(T) + 31U) / 32U * 32U);
+-            pipe->InitBuffer(labelsBuf, (totalLabels * 4U + 31U) / 32U * 32U);
+-            pipe->InitBuffer(outBuf, (yCount * sizeof(T) + 31U) / 32U * 32U);
+-
+-            auto vals = xBuf.Get<T>();
+-            auto ids = labelsBuf.Get<int32_t>();
+-            auto cnt = countsBuf.Get<int32_t>();
+-            auto out32 = outBuf.Get<float>();
+-            auto out16 = outBuf.Get<uint16_t>();
++            const uint32_t cntBytes = (totalElems * 4U + 31U) & ~31U;
++            const uint32_t xBytes = (totalElems * static_cast<uint32_t>(sizeof(T)) + 31U) & ~31U;
++            const uint32_t lBytes = (totalLabels * 4U + 31U) & ~31U;
++            const uint32_t oBytes = (yCount * static_cast<uint32_t>(sizeof(T)) + 31U) & ~31U;
++            pipe->InitBuffer(workBuf, cntBytes + xBytes + lBytes + oBytes);
++            auto rawU8 = workBuf.Get<uint8_t>();
++            auto cnt = rawU8.template ReinterpretCast<int32_t>();
++            auto vals = rawU8[cntBytes].template ReinterpretCast<T>();
++            auto ids = rawU8[cntBytes + xBytes].template ReinterpretCast<int32_t>();
++            auto out32 = rawU8[cntBytes + xBytes + lBytes].template ReinterpretCast<float>();
++            auto out16 = rawU8[cntBytes + xBytes + lBytes].template ReinterpretCast<uint16_t>();
+ 
+             const DataCopyPadExtParams<T> padX{false, 0, 0, 0};
+@@ -4752,22 +4753,26 @@
+         const uint32_t rowSumElems = ((rows * chunks64 + 63U) & ~63U);
+ 
+-        pipe->InitBuffer(countsBuf, (totalElems * 4U + 31U) / 32U * 32U);
+-        pipe->InitBuffer(xBuf, (totalStride * sizeof(T) + 31U) / 32U * 32U);
+-        if constexpr (sizeof(T) == 2) pipe->InitBuffer(x32Buf, totalStridePad * 4U);
+-        pipe->InitBuffer(labelsBuf, (totalLabels * 4U + 31U) / 32U * 32U);
+-        pipe->InitBuffer(workBuf, (totalStridePad * 4U + rowSumElems * 2U) * 4U);
+-        if (rows > 1U && cStride <= 64U) pipe->InitBuffer(brcBuf, (rowsPad * 16U + 64U * rowsPad * 2U) * 4U);
+-        pipe->InitBuffer(outBuf, (yCount * sizeof(T) + 31U) / 32U * 32U);
+-
+-        auto vals = xBuf.Get<T>();
+-        auto ids = labelsBuf.Get<int32_t>();
+-        auto cnt = countsBuf.Get<int32_t>();
+-        auto out32 = outBuf.Get<float>();
+-        auto out16 = outBuf.Get<uint16_t>();
++        const uint32_t cntBytes = (totalElems * 4U + 31U) & ~31U;
++        const uint32_t xBytes = (totalStride * static_cast<uint32_t>(sizeof(T)) + 31U) & ~31U;
++        const uint32_t x32Bytes = (sizeof(T) == 2) ? (totalStridePad * 4U) : 0U;
++        const uint32_t lBytes = (totalLabels * 4U + 31U) & ~31U;
++        const uint32_t wBytes = (totalStridePad * 4U + rowSumElems * 2U) * 4U;
++        const uint32_t brcBytes = (rows > 1U && cStride <= 64U) ? ((rowsPad * 16U + 64U * rowsPad * 2U) * 4U) : 0U;
++        const uint32_t oBytes = (yCount * static_cast<uint32_t>(sizeof(T)) + 31U) & ~31U;
++        pipe->InitBuffer(workBuf, cntBytes + xBytes + x32Bytes + lBytes + wBytes + brcBytes + oBytes);
++        auto rawU8 = workBuf.Get<uint8_t>();
++        auto cnt = rawU8.template ReinterpretCast<int32_t>();
++        auto vals = rawU8[cntBytes].template ReinterpretCast<T>();
+         LocalTensor<float> x32;
+         if constexpr (sizeof(T) == 4) x32 = vals.template ReinterpretCast<float>();
+-        else x32 = x32Buf.Get<float>();
+-
+-        auto shifted = workBuf.Get<float>();
++        else x32 = rawU8[cntBytes + xBytes].template ReinterpretCast<float>();
++        const uint32_t offL = cntBytes + xBytes + x32Bytes;
++        auto ids = rawU8[offL].template ReinterpretCast<int32_t>();
++        const uint32_t offW = offL + lBytes;
++        auto shifted = rawU8[offW].template ReinterpretCast<float>();
++        const uint32_t offBrc = offW + wBytes;
++        const uint32_t offOut = offBrc + brcBytes;
++        auto out32 = rawU8[offOut].template ReinterpretCast<float>();
++        auto out16 = rawU8[offOut].template ReinterpretCast<uint16_t>();
+         auto mask = shifted[totalStridePad];
+         auto acc = shifted[totalStridePad * 2U];
+@@ -4910,5 +4915,40 @@
+             }
+             PipeBarrier<PIPE_V>();
+-            if (rows == 1U || cStride > 64U || maxNumT > 64U) {
++            // Equal-length wide rows: disjoint Adds, one contiguous clamp and sum.
++            bool grouped = rows >= 2U && rows <= 8U && cStride > 64U && maxNumT <= 16U;
++            for (uint32_t r = 0; grouped && r < rows; ++r) grouped = rowNumT[r] == maxNumT;
++            if (grouped) {
++                int32_t weights[8];
++                for (uint32_t t = 0; t < maxNumT; ++t) {
++                    bool weighted = false;
++                    for (uint32_t r = 0; r < rows; ++r) {
++                        const uint32_t u = uniq[rowOff[r] + t];
++                        const uint32_t xbase = r * cStride;
++                        const float score = x32.GetValue(xbase + u);
++                        if (!Finite(score)) finiteRows[r] = false;
++                        weights[r] = cnt.GetValue(r * classes + u);
++                        if (weights[r] != 1) weighted = true;
++                        Adds(work[xbase], shifted[xbase], Finite(score) ? -score : 0.0f, cStride);
++                    }
++                    PipeBarrier<PIPE_V>();
++                    if (t == 0U && !weighted) {
++                        Maxs(acc, work, 0.0f, totalStride);
++                        PipeBarrier<PIPE_V>();
++                        continue;
++                    }
++                    Maxs(work, work, 0.0f, totalStride);
++                    PipeBarrier<PIPE_V>();
++                    if (weighted) {
++                        for (uint32_t r = 0; r < rows; ++r) {
++                            if (weights[r] == 1) continue;
++                            const uint32_t xbase = r * cStride;
++                            Muls(work[xbase], work[xbase], static_cast<float>(weights[r]), cStride);
++                        }
++                        PipeBarrier<PIPE_V>();
++                    }
++                    Add(acc, acc, work, totalStride);
++                    PipeBarrier<PIPE_V>();
++                }
++            } else if (rows == 1U || cStride > 64U || maxNumT > 64U) {
+                 for (uint32_t r = 0; r < rows; ++r) {
+                     const uint32_t nT = rowNumT[r];
+@@ -4924,4 +4964,9 @@
+                         Adds(work[xbase], shifted[xbase], -score, classes);
+                         PipeBarrier<PIPE_V>();
++                        if (t == 0U && wu == 1) {
++                            Maxs(acc[xbase], work[xbase], 0.0f, classes);
++                            PipeBarrier<PIPE_V>();
++                            continue;
++                        }
+                         Maxs(work[xbase], work[xbase], 0.0f, classes);
+                         PipeBarrier<PIPE_V>();
+@@ -4936,5 +4981,5 @@
+                 }
+             } else {
+-                auto brcS = brcBuf.Get<float>();
++                auto brcS = rawU8[offBrc].template ReinterpretCast<float>();
+                 auto brcW = brcS[rowsPad * 8U];
+                 auto srcSAll = brcS[rowsPad * 16U];
+@@ -4978,4 +5023,9 @@
+                     Add(work, shifted, brcS, cStride, static_cast<uint8_t>(rows), brcAddP);
+                     PipeBarrier<PIPE_V>();
++                    if (t == 0U && allW1[t]) {
++                        Maxs(acc, work, 0.0f, totalStride);
++                        PipeBarrier<PIPE_V>();
++                        continue;
++                    }
+                     Maxs(work, work, 0.0f, totalStride);
+                     PipeBarrier<PIPE_V>();

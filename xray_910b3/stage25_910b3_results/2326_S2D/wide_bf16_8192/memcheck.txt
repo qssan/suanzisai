@@ -1,0 +1,18 @@
+[mssanitizer] Start memcheck sanitizer on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_0
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(0) on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_0_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(1) on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_0_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(2) on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_0_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(3) on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_0_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(4) on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_0_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(5) on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_0_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(6) on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_0_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Warning:Register FFTS_BASE_ADDR was not reset to default in block aiv(7) on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_0_mix_aiv. Expected default value is (0), but current value is (17514876633088)
+
+[mssanitizer] Sanitizer finished on kernel LayerNormV3_c79e133cb231c327344f336755d5fe87_0. See all detected errors above.

@@ -1,0 +1,99 @@
+{
+  "run": "stage2-20261219-195124-105503",
+  "ops": {
+    "2323": {
+      "2323_V736": {
+        "ok": 65,
+        "tot": 65,
+        "san_bad": [],
+        "ratios": 17,
+        "median_speedup": 1.0,
+        "geomean_speedup": 1.0,
+        "worst_reg_pct": 0.0,
+        "worst_tag": "",
+        "verdict": "BASELINE"
+      },
+      "2323_S3A": {
+        "ok": 65,
+        "tot": 65,
+        "san_bad": [],
+        "ratios": 17,
+        "median_speedup": 1.0377557477325459,
+        "geomean_speedup": 1.092938198857783,
+        "worst_reg_pct": 11.38682106424041,
+        "worst_tag": "grid_256x1024_off32",
+        "verdict": "CHECK-REG"
+      }
+    },
+    "2326": {
+      "2326_V57A": {
+        "ok": 38,
+        "tot": 42,
+        "san_bad": [],
+        "ratios": 15,
+        "median_speedup": 1.0,
+        "geomean_speedup": 1.0,
+        "worst_reg_pct": 0.0,
+        "worst_tag": "",
+        "verdict": "BASELINE"
+      },
+      "2326_S3A": {
+        "ok": 40,
+        "tot": 42,
+        "san_bad": [],
+        "ratios": 15,
+        "median_speedup": 1.010351966873706,
+        "geomean_speedup": 1.0919293709275555,
+        "worst_reg_pct": 9.090909090909092,
+        "worst_tag": "T2",
+        "verdict": "FAIL"
+      },
+      "2326_S3B": {
+        "ok": 40,
+        "tot": 42,
+        "san_bad": [],
+        "ratios": 15,
+        "median_speedup": 0.9994513423618058,
+        "geomean_speedup": 0.8176864852787813,
+        "worst_reg_pct": 213.6617198189664,
+        "worst_tag": "hunt_bf16_nostats",
+        "verdict": "FAIL"
+      }
+    },
+    "2327": {
+      "2327_v57_01": {
+        "ok": 33,
+        "tot": 33,
+        "san_bad": [],
+        "ratios": 17,
+        "median_speedup": 1.0,
+        "geomean_speedup": 1.0,
+        "worst_reg_pct": 0.0,
+        "worst_tag": "",
+        "verdict": "BASELINE"
+      },
+      "2327_S3A": {
+        "ok": 33,
+        "tot": 33,
+        "san_bad": [],
+        "ratios": 17,
+        "median_speedup": 1.1085714285714285,
+        "geomean_speedup": 1.2313548564690944,
+        "worst_reg_pct": 13.166144200626958,
+        "worst_tag": "dup_oob",
+        "verdict": "CHECK-REG"
+      },
+      "2327_S3B": {
+        "ok": 33,
+        "tot": 33,
+        "san_bad": [],
+        "ratios": 17,
+        "median_speedup": 1.1115885976221171,
+        "geomean_speedup": 1.2844541237779445,
+        "worst_reg_pct": 16.300940438871475,
+        "worst_tag": "dup_oob",
+        "verdict": "CHECK-REG"
+      }
+    }
+  }
+}

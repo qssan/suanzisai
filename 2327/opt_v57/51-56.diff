@@ -1,0 +1,169 @@
+--- a/code/op_host/multilabel_margin_loss_tiling.cpp
++++ b/code/op_host/multilabel_margin_loss_tiling.cpp
+@@ -75,5 +75,5 @@
+                 ((un < cores && uc >= 512ULL) || (rawGroups * 2ULL <= targetWorkers));
+             effRowUnit = rawLimitsParallel ? 1ULL : rawCountRowUnit;
+-            if (un < cores && uc >= 512ULL && effRowUnit == 1ULL) {
++            if (un < cores && uc > 4096ULL && effRowUnit == 1ULL) {
+                 const uint64_t subWorkers = std::min<uint64_t>(cores / un, std::max<uint64_t>(1ULL, uc / 128ULL));
+                 workers = un * subWorkers;
+--- a/code/op_kernel/multilabel_margin_loss.h
++++ b/code/op_kernel/multilabel_margin_loss.h
+@@ -2557,5 +2557,7 @@
+         bool directOverflow = false;
+         const uint32_t cPad64Pre = (classes + 63U) / 64U * 64U;
+-        const uint32_t sortThreshPre = (vecMask && classes == cPad64Pre) ? (useBrcb ? 24U : 12U) : (useBrcb ? 48U : 28U);
++        const uint32_t sortThreshPre = (classes >= 64U)
++            ? ((vecMask && classes == cPad64Pre) ? (useBrcb ? 12U : 8U) : (useBrcb ? 24U : 16U))
++            : ((vecMask && classes == cPad64Pre) ? (useBrcb ? 24U : 12U) : (useBrcb ? 48U : 28U));
+         const bool canSortChunk = (classes >= 32U && cPad64Pre <= 512U && 2U * cPad64Pre <= pairStride);
+         bool chunkHitSort = false;
+@@ -2664,5 +2666,7 @@
+         // O(C log C) Hardware Sort32 + MrgSort + 100% Vectorized EvalSortedRowVec inside ProcessBatchChunk!
+         const uint32_t cPad64 = (classes + 63U) / 64U * 64U;
+-        const uint32_t sortThresh = (vecMask && classes == cPad64) ? (useBrcb ? 24U : 12U) : (useBrcb ? 48U : 28U);
++        const uint32_t sortThresh = (classes >= 64U)
++            ? ((vecMask && classes == cPad64) ? (useBrcb ? 12U : 8U) : (useBrcb ? 24U : 16U))
++            : ((vecMask && classes == cPad64) ? (useBrcb ? 24U : 12U) : (useBrcb ? 48U : 28U));
+         if (anyActive && classes >= 32U && cPad64 <= 512U && 2U * cPad64 <= pairStride && maxNumT > sortThresh) {
+             Wait<HardEvent::S_V>();
+@@ -4582,14 +4586,15 @@
+ 
+         if (classes < 16U) {
+-            pipe->InitBuffer(countsBuf, (totalElems * 4U + 31U) / 32U * 32U);
+-            pipe->InitBuffer(xBuf, (totalElems * sizeof(T) + 31U) / 32U * 32U);
+-            pipe->InitBuffer(labelsBuf, (totalLabels * 4U + 31U) / 32U * 32U);
+-            pipe->InitBuffer(outBuf, (yCount * sizeof(T) + 31U) / 32U * 32U);
+-
+-            auto vals = xBuf.Get<T>();
+-            auto ids = labelsBuf.Get<int32_t>();
+-            auto cnt = countsBuf.Get<int32_t>();
+-            auto out32 = outBuf.Get<float>();
+-            auto out16 = outBuf.Get<uint16_t>();
++            const uint32_t cntBytes = (totalElems * 4U + 31U) & ~31U;
++            const uint32_t xBytes = (totalElems * static_cast<uint32_t>(sizeof(T)) + 31U) & ~31U;
++            const uint32_t lBytes = (totalLabels * 4U + 31U) & ~31U;
++            const uint32_t oBytes = (yCount * static_cast<uint32_t>(sizeof(T)) + 31U) & ~31U;
++            pipe->InitBuffer(workBuf, cntBytes + xBytes + lBytes + oBytes);
++            auto rawU8 = workBuf.Get<uint8_t>();
++            auto cnt = rawU8.template ReinterpretCast<int32_t>();
++            auto vals = rawU8[cntBytes].template ReinterpretCast<T>();
++            auto ids = rawU8[cntBytes + xBytes].template ReinterpretCast<int32_t>();
++            auto out32 = rawU8[cntBytes + xBytes + lBytes].template ReinterpretCast<float>();
++            auto out16 = rawU8[cntBytes + xBytes + lBytes].template ReinterpretCast<uint16_t>();
+ 
+             const DataCopyPadExtParams<T> padX{false, 0, 0, 0};
+@@ -4756,22 +4761,26 @@
+         const uint32_t rowSumElems = ((rows * chunks64 + 63U) & ~63U);
+ 
+-        pipe->InitBuffer(countsBuf, (totalElems * 4U + 31U) / 32U * 32U);
+-        pipe->InitBuffer(xBuf, (totalStride * sizeof(T) + 31U) / 32U * 32U);
+-        if constexpr (sizeof(T) == 2) pipe->InitBuffer(x32Buf, totalStridePad * 4U);
+-        pipe->InitBuffer(labelsBuf, (totalLabels * 4U + 31U) / 32U * 32U);
+-        pipe->InitBuffer(workBuf, (totalStridePad * 4U + rowSumElems * 2U) * 4U);
+-        if (rows > 1U && cStride <= 64U) pipe->InitBuffer(brcBuf, (rowsPad * 16U + 64U * rowsPad * 2U) * 4U);
+-        pipe->InitBuffer(outBuf, (yCount * sizeof(T) + 31U) / 32U * 32U);
+-
+-        auto vals = xBuf.Get<T>();
+-        auto ids = labelsBuf.Get<int32_t>();
+-        auto cnt = countsBuf.Get<int32_t>();
+-        auto out32 = outBuf.Get<float>();
+-        auto out16 = outBuf.Get<uint16_t>();
++        const uint32_t cntBytes = (totalElems * 4U + 31U) & ~31U;
++        const uint32_t xBytes = (totalStride * static_cast<uint32_t>(sizeof(T)) + 31U) & ~31U;
++        const uint32_t x32Bytes = (sizeof(T) == 2) ? (totalStridePad * 4U) : 0U;
++        const uint32_t lBytes = (totalLabels * 4U + 31U) & ~31U;
++        const uint32_t wBytes = (totalStridePad * 4U + rowSumElems * 2U) * 4U;
++        const uint32_t brcBytes = (rows > 1U && cStride <= 64U) ? ((rowsPad * 16U + 64U * rowsPad * 2U) * 4U) : 0U;
++        const uint32_t oBytes = (yCount * static_cast<uint32_t>(sizeof(T)) + 31U) & ~31U;
++        pipe->InitBuffer(workBuf, cntBytes + xBytes + x32Bytes + lBytes + wBytes + brcBytes + oBytes);
++        auto rawU8 = workBuf.Get<uint8_t>();
++        auto cnt = rawU8.template ReinterpretCast<int32_t>();
++        auto vals = rawU8[cntBytes].template ReinterpretCast<T>();
+         LocalTensor<float> x32;
+         if constexpr (sizeof(T) == 4) x32 = vals.template ReinterpretCast<float>();
+-        else x32 = x32Buf.Get<float>();
+-
+-        auto shifted = workBuf.Get<float>();
++        else x32 = rawU8[cntBytes + xBytes].template ReinterpretCast<float>();
++        const uint32_t offL = cntBytes + xBytes + x32Bytes;
++        auto ids = rawU8[offL].template ReinterpretCast<int32_t>();
++        const uint32_t offW = offL + lBytes;
++        auto shifted = rawU8[offW].template ReinterpretCast<float>();
++        const uint32_t offBrc = offW + wBytes;
++        const uint32_t offOut = offBrc + brcBytes;
++        auto out32 = rawU8[offOut].template ReinterpretCast<float>();
++        auto out16 = rawU8[offOut].template ReinterpretCast<uint16_t>();
+         auto mask = shifted[totalStridePad];
+         auto acc = shifted[totalStridePad * 2U];
+@@ -4803,4 +4812,13 @@
+         }
+         Adds(shifted, x32, 1.0f, totalStride);
++        if (classes == cStride) {
++            PipeBarrier<PIPE_V>();
++            if (chunks64 == 1U) {
++                WholeReduceSum(finSumVec, shifted, static_cast<int32_t>(cStride), static_cast<int32_t>(rows),
++                               1, 1, static_cast<int32_t>(cStride >> 3));
++            } else {
++                WholeReduceSum(finSumVec, shifted, 64, static_cast<int32_t>(rows * chunks64), 1, 1, 8);
++            }
++        }
+         Wait<HardEvent::MTE2_S>();
+         Wait<HardEvent::V_S>();
+@@ -4904,14 +4922,15 @@
+         if (anyActive) {
+             Wait<HardEvent::S_V>();
+-            // Overlap masked non-target finiteness sum with target loop; read at single end V_S!
+-            Mul(work, shifted, mask, totalStride);
+-            PipeBarrier<PIPE_V>();
+-            if (chunks64 == 1U) {
+-                WholeReduceSum(finSumVec, work, static_cast<int32_t>(cStride), static_cast<int32_t>(rows),
+-                               1, 1, static_cast<int32_t>(cStride >> 3));
+-            } else {
+-                WholeReduceSum(finSumVec, work, 64, static_cast<int32_t>(rows * chunks64), 1, 1, 8);
+-            }
+-            PipeBarrier<PIPE_V>();
++            if (classes < cStride) {
++                Mul(work, shifted, mask, totalStride);
++                PipeBarrier<PIPE_V>();
++                if (chunks64 == 1U) {
++                    WholeReduceSum(finSumVec, work, static_cast<int32_t>(cStride), static_cast<int32_t>(rows),
++                                   1, 1, static_cast<int32_t>(cStride >> 3));
++                } else {
++                    WholeReduceSum(finSumVec, work, 64, static_cast<int32_t>(rows * chunks64), 1, 1, 8);
++                }
++                PipeBarrier<PIPE_V>();
++            }
+             if (rows == 1U || cStride > 64U || maxNumT > 64U) {
+                 for (uint32_t r = 0; r < rows; ++r) {
+@@ -4940,5 +4959,5 @@
+                 }
+             } else {
+-                auto brcS = brcBuf.Get<float>();
++                auto brcS = rawU8[offBrc].template ReinterpretCast<float>();
+                 auto brcW = brcS[rowsPad * 8U];
+                 auto srcSAll = brcS[rowsPad * 16U];
+@@ -5044,5 +5063,4 @@
+         }
+ 
+-        Wait<HardEvent::MTE3_S>();
+         Wait<HardEvent::S_MTE3>();
+         const DataCopyExtParams wrY{1, static_cast<uint32_t>(yCount * sizeof(T)), 0, 0, 0};
+--- a/code/tests/ut/common/any_value.h
++++ b/code/tests/ut/common/any_value.h
+@@ -92,3 +92,3 @@
+ } // namespace Ops
+ 
+-#endif // OPS_MATH_DEV_TESTS_UT_COMMON_ANY_VALUE_H+#endif // OPS_MATH_DEV_TESTS_UT_COMMON_ANY_VALUE_H
+--- a/code/tests/ut/common/infershape_case_executor.h
++++ b/code/tests/ut/common/infershape_case_executor.h
+@@ -8,3 +8,3 @@
+                      const std::vector<std::vector<int64_t>>& expectOutputShape = {});
+ 
+-#endif // OPS_MATH_DEV_TESTS_UT_COMMON_INFERSHAPE_CASE_EXECUTOR_H+#endif // OPS_MATH_DEV_TESTS_UT_COMMON_INFERSHAPE_CASE_EXECUTOR_H
+--- a/code/tests/ut/common/tiling_case_executor.h
++++ b/code/tests/ut/common/tiling_case_executor.h
+@@ -26,3 +26,3 @@
+ bool ExecuteTiling(const gert::TilingContextPara& tilingContextPara, TilingInfo& tilingInfo);
+ 
+-#endif // OPS_MATH_DEV_TESTS_UT_COMMON_TILING_CASE_EXECUTOR_H+#endif // OPS_MATH_DEV_TESTS_UT_COMMON_TILING_CASE_EXECUTOR_H

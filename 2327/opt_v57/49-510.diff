@@ -1,0 +1,200 @@
+--- a/code/op_kernel/multilabel_margin_loss.h
++++ b/code/op_kernel/multilabel_margin_loss.h
+@@ -550,5 +550,5 @@
+                 auto sortA = pairBufA.Get<float>();
+                 auto sortB = pairBufB.Get<float>();
+-                auto x32Reuse = xBuf.Get<float>();
++                auto x32Reuse = x32;
+                 uint32_t sz[4] = {0U, 0U, 0U, 0U};
+                 uint32_t szPad[4] = {0U, 0U, 0U, 0U};
+@@ -1707,5 +1707,31 @@
+             Cast(mask, cnt, RoundMode::CAST_NONE, size);
+             PipeBarrier<PIPE_V>();
+-            for (uint32_t i = 0; i < myNtCount; ++i) {
++            uint32_t activeNtCount = myNtCount;
++            if (myNtCount >= 4U && size >= 64U && resumeJ == size) {
++                const float negMinX = VecMax1D(shifted, swork, size);
++                if (Finite(negMinX)) {
++                    const float minX = -negMinX;
++                    uint32_t wIdx = 0U;
++                    for (uint32_t i = 0; i < myNtCount; ++i) {
++                        const float sh = (i < 64U) ? ntShiftedStack[i] : swork.GetValue(768U + i);
++                        if (sh > minX) {
++                            if (wIdx < 64U) ntShiftedStack[wIdx] = sh;
++                            else swork.SetValue(768U + wIdx, sh);
++                            ++wIdx;
++                        }
++                    }
++                    activeNtCount = wIdx;
++                    if (activeNtCount == 0U) {
++                        Wait<HardEvent::S_V>();
++                        const float xCheck = VecSum1D(x32, swork, size);
++                        if (doEmit) Wait<HardEvent::MTE3_S>();
++                        if (!Finite(xCheck)) return false;
++                        outRowSum = 0.0f;
++                        return true;
++                    }
++                }
++                Wait<HardEvent::S_V>();
++            }
++            for (uint32_t i = 0; i < activeNtCount; ++i) {
+                 const float sh = (i < 64U) ? ntShiftedStack[i] : swork.GetValue(768U + i);
+                 Adds(work, shifted, sh, size);
+@@ -1774,6 +1800,37 @@
+         PipeBarrier<PIPE_V>();
+         if (listComplete) {
++            uint32_t activeCount = myCount;
++            if (myCount >= 4U && size >= 64U) {
++                const float maxShifted = VecMax1D(shifted, swork, size);
++                if (Finite(maxShifted)) {
++                    uint32_t wIdx = 0U;
++                    for (uint32_t k = 0; k < myCount; ++k) {
++                        const float sc = (k < 64U) ? cachedScores[k] : swork.GetValue(768U + k);
++                        if (sc < maxShifted) {
++                            const int32_t wv = (k < 64U) ? cachedWeights[k] : iswork.GetValue(1280U + k);
++                            if (wIdx < 64U) {
++                                cachedScores[wIdx] = sc;
++                                cachedWeights[wIdx] = wv;
++                            } else {
++                                swork.SetValue(768U + wIdx, sc);
++                                iswork.SetValue(1280U + wIdx, wv);
++                            }
++                            ++wIdx;
++                        }
++                    }
++                    activeCount = wIdx;
++                    if (activeCount == 0U) {
++                        Wait<HardEvent::S_V>();
++                        const float xCheck = VecSum1D(x32, swork, size);
++                        if (doEmit) Wait<HardEvent::MTE3_S>();
++                        if (!Finite(xCheck)) return false;
++                        outRowSum = 0.0f;
++                        return true;
++                    }
++                }
++                Wait<HardEvent::S_V>();
++            }
+             auto work1 = mask;
+-            const bool useDualAcc = (myCount >= 6U && size <= kLabelChunk);
++            const bool useDualAcc = (activeCount >= 6U && size <= kLabelChunk);
+             auto acc1 = lbuf.template ReinterpretCast<float>();
+             if (useDualAcc) {
+@@ -1782,5 +1839,5 @@
+             }
+             uint32_t i = 0;
+-            for (; i + 1U < myCount; i += 2U) {
++            for (; i + 1U < activeCount; i += 2U) {
+                 const float score0 = (i < 64U) ? cachedScores[i] : swork.GetValue(768U + i);
+                 const int32_t w0 = (i < 64U) ? cachedWeights[i] : iswork.GetValue(1280U + i);
+@@ -1815,5 +1872,5 @@
+                 PipeBarrier<PIPE_V>();
+             }
+-            if (i < myCount) {
++            if (i < activeCount) {
+                 const float score = (i < 64U) ? cachedScores[i] : swork.GetValue(768U + i);
+                 const int32_t w = (i < 64U) ? cachedWeights[i] : iswork.GetValue(1280U + i);
+@@ -1830,4 +1887,12 @@
+             }
+         } else {
++            bool useRangePrune = false;
++            float maxShifted = 0.0f;
++            if (size >= 64U) {
++                maxShifted = VecMax1D(shifted, swork, size);
++                useRangePrune = Finite(maxShifted);
++                Wait<HardEvent::S_V>();
++            }
++            bool anyUsed = false;
+             uint32_t targetIdx = 0;
+             for (uint32_t l = 0; l < size; ++l) {
+@@ -1837,16 +1902,26 @@
+                     const float score = x32.GetValue(l);
+                     if (!Finite(score)) { anyNonFinite = true; break; }
+-                    Adds(work, shifted, -score, size);
+-                    PipeBarrier<PIPE_V>();
+-                    Maxs(work, work, 0.0f, size);
+-                    PipeBarrier<PIPE_V>();
+-                    if (w != 1) {
+-                        Axpy(acc, work, static_cast<float>(w), static_cast<int32_t>(size));
+-                    } else {
+-                        Add(acc, acc, work, size);
+-                    }
+-                    PipeBarrier<PIPE_V>();
++                    if (!useRangePrune || score < maxShifted) {
++                        anyUsed = true;
++                        Adds(work, shifted, -score, size);
++                        PipeBarrier<PIPE_V>();
++                        Maxs(work, work, 0.0f, size);
++                        PipeBarrier<PIPE_V>();
++                        if (w != 1) {
++                            Axpy(acc, work, static_cast<float>(w), static_cast<int32_t>(size));
++                        } else {
++                            Add(acc, acc, work, size);
++                        }
++                        PipeBarrier<PIPE_V>();
++                    }
+                 }
+                 ++targetIdx;
++            }
++            if (!anyNonFinite && !anyUsed) {
++                const float xCheck = VecSum1D(x32, swork, size);
++                if (doEmit) Wait<HardEvent::MTE3_S>();
++                if (!Finite(xCheck)) return false;
++                outRowSum = 0.0f;
++                return true;
+             }
+         }
+@@ -3076,5 +3151,8 @@
+                                1, 1, static_cast<int32_t>(cStride / 8U));
+             } else if (fastReduce64) {
+-                WholeReduceSum(swork[2048], accAll, 64, static_cast<int32_t>(chunkRows * full64Reduce), 1, 1, 8);
++                const int32_t nRep = static_cast<int32_t>(chunkRows * full64Reduce);
++                BlockReduceSum<float>(work, accAll, nRep, 64, 1, 1, 8);
++                PipeBarrier<PIPE_V>();
++                WholeReduceSum(swork[2048], work, 8, nRep, 1, 1, 1);
+             } else {
+                 for (uint32_t row = 0; row < chunkRows; ++row) {
+@@ -3088,7 +3166,7 @@
+                         const uint32_t full = classes / 64U;
+                         const uint32_t tail = classes & 63U;
+-                        WholeReduceSum(swork[2048], accAll[sBase], 64, static_cast<int32_t>(full), 1, 1, 8);
++                        BlockReduceSum<float>(swork[2048], accAll[sBase], static_cast<int32_t>(full), 64, 1, 1, 8);
+                         PipeBarrier<PIPE_V>();
+-                        WholeReduceSum(swork[sOff], swork[2048], static_cast<int32_t>(full), 1, 1, 1, 0);
++                        WholeReduceSum(swork[sOff], swork[2048], static_cast<int32_t>(full << 3), 1, 1, 1, 0);
+                         if (tail) {
+                             PipeBarrier<PIPE_V>();
+@@ -3628,12 +3706,18 @@
+             auto maskTmp = GetMask();
+             auto keyBuf = sortB;
++            const uint32_t f64 = tSz >> 6;
++            const uint32_t t64 = tSz & 63U;
++            const uint32_t nP = f64 + (t64 > 0U ? 1U : 0U);
+             Cast(maskTmp, cnt0, RoundMode::CAST_NONE, tSz);
+             Adds(keyBuf, x32, 1.0f, tSz);
++            if (f64 > 0U) WholeReduceSum(swork, x32, 64, static_cast<int32_t>(f64), 1, 1, 8);
++            if (t64 > 0U) WholeReduceSum(swork[f64], x32[f64 * 64U], static_cast<int32_t>(t64), 1, 1, 1, 8);
+             PipeBarrier<PIPE_V>();
+             Mins(maskTmp, maskTmp, 1.0f, tSz);
++            if (nP > 1U) WholeReduceSum(swork, swork, static_cast<int32_t>(nP), 1, 1, 1, 8);
+             PipeBarrier<PIPE_V>();
+             Sub(keyBuf, keyBuf, maskTmp, tSz);
+-            const float xFinSum = VecSum1D(x32, swork, tSz);
+-            if (!Finite(xFinSum)) {
++            Wait<HardEvent::V_S>();
++            if (!Finite(swork.GetValue(0))) {
+                 tileOk = false;
+                 Wait<HardEvent::MTE3_S>();
+@@ -4847,8 +4931,9 @@
+                         PipeBarrier<PIPE_V>();
+                         if (wu != 1) {
+-                            Axpy(acc[xbase], work[xbase], static_cast<float>(wu), static_cast<int32_t>(classes));
+-                        } else {
+-                            Add(acc[xbase], acc[xbase], work[xbase], classes);
+-                        }
++                            const float wf = static_cast<float>(wu);
++                            Muls(work[xbase], work[xbase], wf, classes);
++                            PipeBarrier<PIPE_V>();
++                        }
++                        Add(acc[xbase], acc[xbase], work[xbase], classes);
+                         PipeBarrier<PIPE_V>();
+                     }

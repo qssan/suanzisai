@@ -1,0 +1,12 @@
+--- a/code/op_kernel/multilabel_margin_loss.h
++++ b/code/op_kernel/multilabel_margin_loss.h
+@@ -4558,7 +4558,6 @@
+ public:
+     __aicore__ inline void Run(GM_ADDR xp, GM_ADDR tp, GM_ADDR yp, GM_ADDR cp,
+-                               const MultilabelMarginLossTilingData* plan, TPipe* pipeIn = nullptr) {
+-        TPipe fallbackPipe;
+-        pipe = pipeIn ? pipeIn : &fallbackPipe;
++                               const MultilabelMarginLossTilingData* plan, TPipe* pipeIn) {
++        pipe = pipeIn;
+         p = plan;
+         if (GetBlockIdx() != 0U) return;

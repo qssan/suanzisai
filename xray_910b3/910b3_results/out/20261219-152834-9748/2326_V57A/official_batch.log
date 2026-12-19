@@ -1,0 +1,42 @@
+XRAY tag=T1 bucket=public width=48 axis=1 params=1 weights=full host_us=17.14 bytes=1952 ws=512 verify=OFF
+XRAY tag=T2 bucket=public width=48 axis=1 params=1 weights=full host_us=26.05 bytes=992 ws=1536 verify=OFF
+XRAY tag=T3 bucket=public width=48 axis=1 params=1 weights=full host_us=22.83 bytes=992 ws=1536 verify=OFF
+XRAY tag=T4 bucket=public width=48 axis=1 params=1 weights=scalar verify=FAIL error=official_shape_unsupported
+XRAY tag=T5 bucket=public width=48 axis=1 params=1 weights=scalar verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_bf16_mixed bucket=hunter width=48 axis=1 params=1 weights=full host_us=20.68 bytes=1184 ws=512 verify=OFF
+XRAY tag=hunt_bf16_cross bucket=hunter width=48 axis=1 params=2 weights=cross verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_bf16_row bucket=hunter width=48 axis=1 params=0 weights=row verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_bf16_partial bucket=hunter width=48 axis=1 params=1 weights=partial verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_bf16_scalar bucket=hunter width=48 axis=1 params=2 weights=scalar verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_bf16_nostats bucket=hunter width=48 axis=1 params=1 weights=no_stats verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_fp16_mixed bucket=hunter width=48 axis=1 params=1 weights=full host_us=19.26 bytes=1184 ws=512 verify=OFF
+XRAY tag=hunt_fp16_cross bucket=hunter width=48 axis=1 params=2 weights=cross verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_fp16_row bucket=hunter width=48 axis=1 params=0 weights=row verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_fp16_partial bucket=hunter width=48 axis=1 params=1 weights=partial verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_fp16_scalar bucket=hunter width=48 axis=1 params=2 weights=scalar verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_fp16_nostats bucket=hunter width=48 axis=1 params=1 weights=no_stats verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_D6_a0 bucket=hunter width=6 axis=0 params=0 weights=full host_us=25.9 bytes=56 ws=512 verify=OFF
+XRAY tag=hunt_D7_a1 bucket=hunter width=7 axis=1 params=1 weights=no_stats verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_D8_a2 bucket=hunter width=8 axis=2 params=2 weights=full host_us=24.68 bytes=992 ws=512 verify=OFF
+XRAY tag=hunt_D12_a0 bucket=hunter width=12 axis=0 params=0 weights=full host_us=22.51 bytes=104 ws=512 verify=OFF
+XRAY tag=hunt_D15_a1 bucket=hunter width=15 axis=1 params=1 weights=full host_us=25.36 bytes=392 ws=512 verify=OFF
+XRAY tag=hunt_D24_a2 bucket=hunter width=24 axis=2 params=2 weights=full host_us=25.65 bytes=2592 ws=512 verify=OFF
+XRAY tag=hunt_D48_a0 bucket=hunter width=48 axis=0 params=0 weights=full host_us=20.72 bytes=392 ws=1536 verify=OFF
+XRAY tag=hunt_D64_a1 bucket=hunter width=64 axis=1 params=1 weights=no_stats verify=FAIL error=official_shape_unsupported
+XRAY tag=hunt_D96_a2 bucket=hunter width=96 axis=2 params=2 weights=full host_us=24.67 bytes=9792 ws=1536 verify=OFF
+XRAY tag=hunt_D128_a0 bucket=hunter width=128 axis=0 params=0 weights=full host_us=19.49 bytes=1032 ws=1536 verify=OFF
+XRAY tag=wide_bf16_4096 bucket=wide width=4096 axis=1 params=1 weights=full host_us=22.76 bytes=147520 ws=512 verify=OFF
+XRAY tag=wide_bf16_8192 bucket=wide width=8192 axis=1 params=1 weights=full host_us=24.81 bytes=294976 ws=1536 verify=OFF
+XRAY tag=wide_bf16_32768 bucket=wide width=32768 axis=1 params=1 weights=full host_us=33.2 bytes=1179712 ws=1050112 verify=OFF
+XRAY tag=transformer_bf16_768 bucket=transformer width=768 axis=1 params=1 weights=full host_us=36.36 bytes=1580032 ws=3584 verify=OFF
+XRAY tag=transformer_bf16_4096 bucket=transformer width=4096 axis=1 params=1 weights=full host_us=42.71 bytes=8409088 ws=512 verify=OFF
+XRAY tag=wide_fp16_4096 bucket=wide width=4096 axis=1 params=1 weights=full host_us=24.27 bytes=147520 ws=1536 verify=OFF
+XRAY tag=wide_fp16_8192 bucket=wide width=8192 axis=1 params=1 weights=full host_us=22.95 bytes=294976 ws=1536 verify=OFF
+XRAY tag=wide_fp16_32768 bucket=wide width=32768 axis=1 params=1 weights=full host_us=36.15 bytes=1179712 ws=1050112 verify=OFF
+XRAY tag=transformer_fp16_768 bucket=transformer width=768 axis=1 params=1 weights=full host_us=28.25 bytes=1580032 ws=3584 verify=OFF
+XRAY tag=transformer_fp16_4096 bucket=transformer width=4096 axis=1 params=1 weights=full host_us=43.06 bytes=8409088 ws=3584 verify=OFF
+XRAY tag=wide_fp32_4096 bucket=wide width=4096 axis=1 params=1 weights=full host_us=21.2 bytes=294976 ws=512 verify=OFF
+XRAY tag=wide_fp32_8192 bucket=wide width=8192 axis=1 params=1 weights=full host_us=21.18 bytes=589888 ws=512 verify=OFF
+XRAY tag=wide_fp32_32768 bucket=wide width=32768 axis=1 params=1 weights=full host_us=32.7 bytes=2359360 ws=1049088 verify=OFF
+XRAY tag=transformer_fp32_768 bucket=transformer width=768 axis=1 params=1 weights=full host_us=25.55 bytes=3155968 ws=512 verify=OFF
+XRAY tag=transformer_fp32_4096 bucket=transformer width=4096 axis=1 params=1 weights=full host_us=40.82 bytes=16814080 ws=512 verify=OFF

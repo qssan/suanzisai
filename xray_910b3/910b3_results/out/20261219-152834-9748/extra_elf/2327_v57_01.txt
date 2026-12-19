@@ -1,0 +1,52 @@
+=== 2327_v57_01 out/cache/2327_v57_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/kernel/ascend910b/multilabel_margin_loss/MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118.o ===
+-rw-r--r--. 1 root root 1294280 Dec 19 15:24 out/cache/2327_v57_01/code/build/packages/vendors/multilabel_margin_loss_custom/op_impl/ai_core/tbe/kernel/ascend910b/multilabel_margin_loss/MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118.o
+
+Symbol table '.symtab' contains 45 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 .text
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    4 .ascend.stack.size.record
+     3: 0000000000139000     0 SECTION LOCAL  DEFAULT    2 .data
+     4: 0000000000000000     0 SECTION LOCAL  DEFAULT    5 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_0_mix_aiv
+     5: 0000000000000000     0 SECTION LOCAL  DEFAULT    6 __CCE_KernelArgSize
+     6: 0000000000000000     0 SECTION LOCAL  DEFAULT    8 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_1_mix_aiv
+     7: 0000000000000000     0 SECTION LOCAL  DEFAULT    9 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_2_mix_aiv
+     8: 0000000000000000     0 SECTION LOCAL  DEFAULT   10 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_3_mix_aiv
+     9: 0000000000000000     0 SECTION LOCAL  DEFAULT   11 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_4_mix_aiv
+    10: 0000000000000000     0 SECTION LOCAL  DEFAULT   12 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_5_mix_aiv
+    11: 0000000000000000     0 SECTION LOCAL  DEFAULT   13 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_6_mix_aiv
+    12: 0000000000000000     0 SECTION LOCAL  DEFAULT   14 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_7_mix_aiv
+    13: 0000000000000000     0 SECTION LOCAL  DEFAULT   15 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_8_mix_aiv
+    14: 0000000000000000     0 SECTION LOCAL  DEFAULT   16 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_9_mix_aiv
+    15: 0000000000000000     0 SECTION LOCAL  DEFAULT   17 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_10_mix_aiv
+    16: 0000000000000000     0 SECTION LOCAL  DEFAULT   18 .ascend.meta.MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_11_mix_aiv
+    17: 0000000000000000     0 SECTION LOCAL  DEFAULT    7 .comment
+    18: 0000000000000000 0x37440 FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_0_mix_aiv
+    19: 0000000000000000     8 OBJECT  WEAK   DEFAULT   19 g_sysWorkspaceReserved
+    20: 0000000000000008     8 OBJECT  WEAK   DEFAULT   19 g_vecTPipePtr
+    21: 0000000000139000   256 OBJECT  GLOBAL DEFAULT    2 g_opSystemRunCfg
+    22: 0000000000000000     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_0_mix_aiv__
+    23: 0000000000037440 0x36578 FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_1_mix_aiv
+    24: 0000000000000004     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_1_mix_aiv__
+    25: 000000000006d9b8 0x37548 FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_2_mix_aiv
+    26: 0000000000000008     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_2_mix_aiv__
+    27: 00000000000a4f00 14656 FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_3_mix_aiv
+    28: 000000000000000c     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_3_mix_aiv__
+    29: 00000000000a8840 17960 FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_4_mix_aiv
+    30: 0000000000000010     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_4_mix_aiv__
+    31: 00000000000ace68 18040 FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_5_mix_aiv
+    32: 0000000000000014     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_5_mix_aiv__
+    33: 00000000000b14e0 73528 FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_6_mix_aiv
+    34: 0000000000000018     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_6_mix_aiv__
+    35: 00000000000c3418 81500 FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_7_mix_aiv
+    36: 000000000000001c     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_7_mix_aiv__
+    37: 00000000000d7274 81624 FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_8_mix_aiv
+    38: 0000000000000020     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_8_mix_aiv__
+    39: 00000000000eb14c 0x18da8 FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_9_mix_aiv
+    40: 0000000000000024     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_9_mix_aiv__
+    41: 0000000000103ef4 0x1a180 FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_10_mix_aiv
+    42: 0000000000000028     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_10_mix_aiv__
+    43: 000000000011e074 0x1a1cc FUNC    GLOBAL DEFAULT    1 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_11_mix_aiv
+    44: 000000000000002c     4 OBJECT  WEAK   DEFAULT    6 MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_11_mix_aiv__
+--- msobjdump ---
+[WARNING]: nothing to list in single op elf file

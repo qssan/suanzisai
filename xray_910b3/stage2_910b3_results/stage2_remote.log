@@ -1,0 +1,57 @@
+[17:16:53] Stage-2 910B3 run start: 12 variants -> ['2323_V736', '2323_S2A', '2323_S2B', '2323_S2C', '2326_V57A', '2326_S2A', '2326_S2B', '2326_S2C', '2327_v57_01', '2327_S2A', '2327_S2B', '2327_S2C']
+[17:16:53] [2323_V736] reusing cached AscendC op (/root/xray_run/xray_910b3/out/cache/2323_V736/code/build/packages/vendors/confusion_transpose_d_custom)
+[17:17:06] [2323_V736] verify 63/63 PASS (rc=0, 3.9s)
+[17:19:13] [2323_V736] msprof PipeUtilization 15/15 (127.2s)
+[17:19:13] [2323_S2A] building AscendC op (2323_S2A_V736_HALFG_CLEAN38.zip, -j16)...
+[17:19:59] [2323_S2A] AscendC op built in 46.3s
+[17:20:13] [2323_S2A] verify 63/63 PASS (rc=0, 4.9s)
+[17:22:20] [2323_S2A] msprof PipeUtilization 15/15 (127.2s)
+[17:22:21] [2323_S2A] mssanitizer 8 cases (memcheck+racecheck): T1:memcheck=FAIL, T1:racecheck=FAIL, T2:memcheck=FAIL, T2:racecheck=FAIL, T5:memcheck=FAIL, T5:racecheck=FAIL, RE_fp16_65568:memcheck=FAIL, RE_fp16_65568:racecheck=FAIL, grid_512x512_off32:memcheck=FAIL, grid_512x512_off32:racecheck=FAIL, grid_256x1024_off32:memcheck=FAIL, grid_256x1024_off32:racecheck=FAIL, grid_1024x512_off32:memcheck=FAIL, grid_1024x512_off32:racecheck=FAIL, grid5HD:memcheck=FAIL, grid5HD:racecheck=FAIL (0.4s)
+[17:22:21] [2323_S2B] building AscendC op (2323_S2B_OFF32_FAST_CLEAN38.zip, -j16)...
+[17:23:07] [2323_S2B] AscendC op built in 46.2s
+[17:23:20] [2323_S2B] verify 63/63 PASS (rc=0, 3.9s)
+[17:25:26] [2323_S2B] msprof PipeUtilization 15/15 (126.2s)
+[17:25:26] [2323_S2B] mssanitizer 8 cases (memcheck+racecheck): T1:memcheck=FAIL, T1:racecheck=FAIL, T2:memcheck=FAIL, T2:racecheck=FAIL, T5:memcheck=FAIL, T5:racecheck=FAIL, RE_fp16_65568:memcheck=FAIL, RE_fp16_65568:racecheck=FAIL, grid_512x512_off32:memcheck=FAIL, grid_512x512_off32:racecheck=FAIL, grid_256x1024_off32:memcheck=FAIL, grid_256x1024_off32:racecheck=FAIL, grid_1024x512_off32:memcheck=FAIL, grid_1024x512_off32:racecheck=FAIL, grid5HD:memcheck=FAIL, grid5HD:racecheck=FAIL (0.4s)
+[17:25:26] [2323_S2C] building AscendC op (2323_S2C_FULL_COMBO_CLEAN38.zip, -j16)...
+[17:26:13] [2323_S2C] AscendC op built in 46.4s
+[17:26:26] [2323_S2C] verify 63/63 PASS (rc=0, 3.9s)
+[17:28:31] [2323_S2C] msprof PipeUtilization 15/15 (125.2s)
+[17:28:31] [2323_S2C] mssanitizer 8 cases (memcheck+racecheck): T1:memcheck=FAIL, T1:racecheck=FAIL, T2:memcheck=FAIL, T2:racecheck=FAIL, T5:memcheck=FAIL, T5:racecheck=FAIL, RE_fp16_65568:memcheck=FAIL, RE_fp16_65568:racecheck=FAIL, grid_512x512_off32:memcheck=FAIL, grid_512x512_off32:racecheck=FAIL, grid_256x1024_off32:memcheck=FAIL, grid_256x1024_off32:racecheck=FAIL, grid_1024x512_off32:memcheck=FAIL, grid_1024x512_off32:racecheck=FAIL, grid5HD:memcheck=FAIL, grid5HD:racecheck=FAIL (0.4s)
+[17:28:31] [2326_V57A] reusing cached AscendC op (/root/xray_run/xray_910b3/out/cache/2326_V57A/code/build/packages/vendors/layer_norm_v3_custom)
+[17:28:49] [2326_V57A] verify 38/42 PASS (rc=1, 3.9s)
+[17:30:51] [2326_V57A] msprof PipeUtilization 15/18 (121.1s)
+[17:30:51] [2326_S2A] building AscendC op (2326_S2A_MIXED_AND_WIDE_VEC_CLEAN38.zip, -j16)...
+[17:31:44] [2326_S2A] AscendC op built in 53.2s
+[17:32:02] [2326_S2A] verify 40/42 PASS (rc=1, 3.9s)
+[17:34:16] [2326_S2A] msprof PipeUtilization 16/18 (134.2s)
+[17:34:17] [2326_S2A] mssanitizer 7 cases (memcheck+racecheck): T1:memcheck=FAIL, T1:racecheck=FAIL, T3:memcheck=FAIL, T3:racecheck=FAIL, T5:memcheck=FAIL, T5:racecheck=FAIL, hunt_bf16_mixed:memcheck=FAIL, hunt_bf16_mixed:racecheck=FAIL, hunt_bf16_row:memcheck=FAIL, hunt_bf16_row:racecheck=FAIL, hunt_bf16_partial:memcheck=FAIL, hunt_bf16_partial:racecheck=FAIL, wide_bf16_8192:memcheck=FAIL, wide_bf16_8192:racecheck=FAIL (0.4s)
+[17:34:17] [2326_S2B] building AscendC op (2326_S2B_RAW_CCE_BF16_CLEAN38.zip, -j16)...
+[17:35:10] [2326_S2B] AscendC op built in 53.4s
+[17:35:29] [2326_S2B] verify 40/42 PASS (rc=1, 4.9s)
+[17:37:40] [2326_S2B] msprof PipeUtilization 16/18 (130.2s)
+[17:37:40] [2326_S2B] mssanitizer 7 cases (memcheck+racecheck): T1:memcheck=FAIL, T1:racecheck=FAIL, T3:memcheck=FAIL, T3:racecheck=FAIL, T5:memcheck=FAIL, T5:racecheck=FAIL, hunt_bf16_mixed:memcheck=FAIL, hunt_bf16_mixed:racecheck=FAIL, hunt_bf16_row:memcheck=FAIL, hunt_bf16_row:racecheck=FAIL, hunt_bf16_partial:memcheck=FAIL, hunt_bf16_partial:racecheck=FAIL, wide_bf16_8192:memcheck=FAIL, wide_bf16_8192:racecheck=FAIL (0.2s)
+[17:37:40] [2326_S2C] building AscendC op (2326_S2C_SLIM_ZERO_TPIPE_TINY_CLEAN38.zip, -j16)...
+[17:38:35] [2326_S2C] AscendC op built in 55.6s
+[17:38:54] [2326_S2C] verify 40/42 PASS (rc=1, 4.1s)
+[17:41:02] [2326_S2C] msprof PipeUtilization 16/18 (128.2s)
+[17:41:02] [2326_S2C] mssanitizer 7 cases (memcheck+racecheck): T1:memcheck=FAIL, T1:racecheck=FAIL, T3:memcheck=FAIL, T3:racecheck=FAIL, T5:memcheck=FAIL, T5:racecheck=FAIL, hunt_bf16_mixed:memcheck=FAIL, hunt_bf16_mixed:racecheck=FAIL, hunt_bf16_row:memcheck=FAIL, hunt_bf16_row:racecheck=FAIL, hunt_bf16_partial:memcheck=FAIL, hunt_bf16_partial:racecheck=FAIL, wide_bf16_8192:memcheck=FAIL, wide_bf16_8192:racecheck=FAIL (0.4s)
+[17:41:02] [2327_v57_01] reusing cached AscendC op (/root/xray_run/xray_910b3/out/cache/2327_v57_01/code/build/packages/vendors/multilabel_margin_loss_custom)
+[17:41:22] [2327_v57_01] verify 33/33 PASS (rc=0, 3.9s)
+[17:43:41] [2327_v57_01] msprof PipeUtilization 17/17 (139.3s)
+[17:43:41] [2327_S2A] building AscendC op (2327_S2A_V47_CLEAN_RM_WIN_CLEAN38.zip, -j16)...
+[17:44:32] [2327_S2A] AscendC op built in 51.0s
+[17:44:50] [2327_S2A] verify 33/33 PASS (rc=0, 3.9s)
+[17:47:09] [2327_S2A] msprof PipeUtilization 17/17 (139.3s)
+[17:47:09] [2327_S2A] mssanitizer 8 cases (memcheck+racecheck): T1:memcheck=FAIL, T1:racecheck=FAIL, T3:memcheck=FAIL, T3:racecheck=FAIL, T5:memcheck=FAIL, T5:racecheck=FAIL, E2_allneg:memcheck=FAIL, E2_allneg:racecheck=FAIL, B1:memcheck=FAIL, B1:racecheck=FAIL, B512_t2_fp32:memcheck=FAIL, B512_t2_fp32:racecheck=FAIL, R4096_t4_fp32:memcheck=FAIL, R4096_t4_fp32:racecheck=FAIL, M16384_t1_fp32:memcheck=FAIL, M16384_t1_fp32:racecheck=FAIL (0.3s)
+[17:47:09] [2327_S2B] building AscendC op (2327_S2B_PURE_TINY_NO_TPIPE_CLEAN38.zip, -j16)...
+[17:47:58] [2327_S2B] AscendC op built in 49.1s
+[17:48:16] [2327_S2B] verify 33/33 PASS (rc=0, 4.9s)
+[17:50:38] [2327_S2B] msprof PipeUtilization 17/17 (141.3s)
+[17:50:38] [2327_S2B] mssanitizer 8 cases (memcheck+racecheck): T1:memcheck=FAIL, T1:racecheck=FAIL, T3:memcheck=FAIL, T3:racecheck=FAIL, T5:memcheck=FAIL, T5:racecheck=FAIL, E2_allneg:memcheck=FAIL, E2_allneg:racecheck=FAIL, B1:memcheck=FAIL, B1:racecheck=FAIL, B512_t2_fp32:memcheck=FAIL, B512_t2_fp32:racecheck=FAIL, R4096_t4_fp32:memcheck=FAIL, R4096_t4_fp32:racecheck=FAIL, M16384_t1_fp32:memcheck=FAIL, M16384_t1_fp32:racecheck=FAIL (0.3s)
+[17:50:38] [2327_S2C] building AscendC op (2327_S2C_SYNCALL_AND_BATCH_OPT_CLEAN38.zip, -j16)...
+[17:51:30] [2327_S2C] AscendC op built in 52.5s
+[17:51:48] [2327_S2C] verify 33/33 PASS (rc=0, 3.9s)
+[17:54:13] [2327_S2C] msprof PipeUtilization 17/17 (145.3s)
+[17:54:13] [2327_S2C] mssanitizer 8 cases (memcheck+racecheck): T1:memcheck=FAIL, T1:racecheck=FAIL, T3:memcheck=FAIL, T3:racecheck=FAIL, T5:memcheck=FAIL, T5:racecheck=FAIL, E2_allneg:memcheck=FAIL, E2_allneg:racecheck=FAIL, B1:memcheck=FAIL, B1:racecheck=FAIL, B512_t2_fp32:memcheck=FAIL, B512_t2_fp32:racecheck=FAIL, R4096_t4_fp32:memcheck=FAIL, R4096_t4_fp32:racecheck=FAIL, M16384_t1_fp32:memcheck=FAIL, M16384_t1_fp32:racecheck=FAIL (0.3s)
+/root/xray_run/xray_910b3/out cases 552 profiled 191 errors 4
+[17:54:23] Wrote /root/xray_run/xray_910b3/out/STAGE2_GATE_REPORT.md
