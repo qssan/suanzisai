@@ -1,0 +1,420 @@
+--- code/op_host/multilabel_margin_loss_tiling.cpp
+
++++ code/op_host/multilabel_margin_loss_tiling.cpp
+
+@@ -58,10 +58,11 @@
+
+         const uint64_t rawCountRowUnit = 32ULL / Gcd64(32ULL, countRowBytes);
+         const uint64_t rawGroups = (un + rawCountRowUnit - 1ULL) / rawCountRowUnit;
+-        const uint64_t workDiv = (mode == 0) ? ((uc >= 128ULL) ? 256ULL : 128ULL) : ((uc == 512ULL && un * uc <= 65536ULL) ? 1024ULL : 64ULL);
++        const uint64_t workDiv = (mode == 0) ? ((uc >= 128ULL) ? 256ULL : 128ULL) : ((uc >= 256ULL && uc <= 512ULL && un * uc <= 65536ULL) ? (uc == 512ULL ? 2048ULL : 512ULL) : 64ULL);
+         const uint64_t maxByWork = std::max<uint64_t>(1ULL, (un * uc) / workDiv);
+         const uint64_t targetWorkers = std::min<uint64_t>({static_cast<uint64_t>(cores), un, maxByWork});
+         const uint64_t groupsY = (un + yRowUnit - 1ULL) / yRowUnit;
+         const bool useDirectYUnit = (mode == 0) && (un >= 2ULL * yRowUnit) &&
+-            (groupsY >= targetWorkers || (groupsY >= 24ULL && groupsY * 2ULL >= targetWorkers) ||
++            (groupsY >= targetWorkers ||
++             (uc >= 128ULL && uc <= 512ULL && groupsY >= 12ULL && groupsY * 4ULL >= targetWorkers) || (groupsY >= 24ULL && groupsY * 2ULL >= targetWorkers) ||
+              (groupsY >= 16ULL && un * uc <= 65536ULL) ||
+              (groupsY >= 4ULL && uc < 32ULL && un * uc <= 4096ULL));
+@@ -150,6 +151,7 @@
+
+     ws[0] = wsSize ? (wsSize + platform.GetLibApiWorkSpaceSize()) : 0;
+     ctx->SetBlockDim(workers);
+-    const bool useTinySmallKey = workers == 1ULL && un && un <= 16ULL && uc && uc <= 128ULL &&
+-                                 uk && uk <= 512ULL && un * uc <= 512ULL && un * uk <= 512ULL;
++    const bool useTinySmallKey = workers == 1ULL && un && uc && uk && uk <= 512ULL &&
++                                 ((un <= 32ULL && uc <= 16ULL && un * uc <= 512ULL && un * uk <= 512ULL) ||
++                                  (un <= 16ULL && uc <= 128ULL && un * uc <= 512ULL && un * uk <= 512ULL));
+     bool useFastBatchKey = false;
+     if (!useTinySmallKey && un >= 1ULL && uc >= 16ULL && uc <= 512ULL && uk > 0ULL && uk <= 2048ULL && workers <= un) {
+@@ -171,5 +173,5 @@
+
+                                       uc >= 16ULL && uc <= tile);
+     if (useTinySmallKey) {
+-        if (uc <= 16ULL || (uc <= 64ULL && uk <= 4ULL && un * uc <= 256ULL)) {
++        if (uc <= 16ULL || (uc <= 64ULL && uk <= 8ULL && un * uc <= 512ULL && un * uc * uk <= 2048ULL)) {
+             p->tile = elemSize;
+             ctx->SetTilingKey(GET_TPL_TILING_KEY(MULTILABELMARGINLOSS_TPL_SCH_MODE_3));
+--- code/op_kernel/multilabel_margin_loss.h
+
++++ code/op_kernel/multilabel_margin_loss.h
+
+@@ -246,5 +246,5 @@
+
+         }
+     }
+-    __aicore__ inline void FlushBoundaryCounts(uint32_t id, uint32_t workers, GM_ADDR cp,
++    __aicore__ __attribute__((noinline)) void FlushBoundaryCounts(uint32_t id, uint32_t workers, GM_ADDR cp,
+                                                bool intraRow, uint64_t baseG, uint64_t extraG, uint64_t countRowUnit) {
+         const uint64_t cpAddr = reinterpret_cast<uint64_t>(cp);
+@@ -510,6 +510,6 @@
+
+             auto lbuf0 = labelsBuf.Get<int32_t>();
+             const uint32_t probeN = (p->labels < 512ULL) ? static_cast<uint32_t>(p->labels) : 512U;
+-            const uint32_t gateRaw = (subWorkers > 1U) ? (96U * subWorkers) : 128U;
+-            const uint32_t gate = (gateRaw < 512U) ? gateRaw : 512U;
++            const uint32_t gateRaw = (subWorkers > 1U) ? (48U * subWorkers) : 48U;
++            const uint32_t gate = (gateRaw < 256U) ? gateRaw : 256U;
+             uint32_t probeValid = 0U;
+             if (probeN >= gate) {
+@@ -777,4 +777,6 @@
+
+         float rowTotal = 0.0f;
+         bool labelsResident = false;
++        uint32_t occupied=0U;
++        bool occupancyKnown=false;
+         uint32_t totalMyTargets = 0;
+         uint32_t totalGlobalTargets = 0;
+@@ -792,12 +794,22 @@
+
+                     Wait<HardEvent::V_S>();
+                     uint32_t myTileTargets = 0;
+-                    for (uint32_t pos = 0; pos < end;) {
++                    const bool absent=occupancyKnown && !(occupied & (1U<<(start/tile)));
++                    for (uint32_t pos = 0; !absent && pos < end;) {
+                         const uint32_t n = (end - pos < kLabelChunk) ? (end - pos) : kLabelChunk;
+                         if (!labelsResident) Read(lbuf, labels[row * p->labels + pos], n);
+                         bool hitNeg = false;
++                        auto labels64=lbuf.template ReinterpretCast<uint64_t>();
++                        uint64_t packed=0ULL;
+                         for (uint32_t i = 0; i < n; ++i) {
+-                            const int32_t k = lbuf.GetValue(i);
++                            int32_t k;
++                            if (i&1U) k=static_cast<int32_t>(packed>>32);
++                            else if (i+1U<n) {
++                                packed=labels64.GetValue(i>>1);
++                                k=static_cast<int32_t>(packed);
++                            } else k=lbuf.GetValue(i);
+                             if (k < 0) { end = pos + i; hitNeg = true; break; }
+                             const uint32_t idx = static_cast<uint32_t>(k);
++                            if (!occupancyKnown && tile==4096U && idx<p->classes && idx<32768U)
++                                occupied |= 1U<<(idx>>12);
+                             if (idx >= start && idx < start + size) {
+                                 const uint32_t loc = idx - start;
+@@ -821,4 +833,5 @@
+
+                         pos += n;
+                     }
++                    occupancyKnown=tile==4096U && p->classes<=32768ULL;
+                     labelsResident = (!boundaryStage || !doEmitTile) && (end < kLabelChunk || p->labels <= kLabelChunk);
+                     if (targetBatchBase == 0U && doEmitTile) {
+@@ -891,5 +904,9 @@
+
+                 } else {
+                     uint32_t tmpEnd = end;
+-                    Histogram(row, start, size, tmpEnd, labelsResident);
++                    if (occupancyKnown && !(occupied & (1U<<(start/tile)))) {
++                        Wait<HardEvent::S_V>();
++                        Duplicate(cnt,int32_t(0),size);
++                        Wait<HardEvent::V_S>();
++                    } else Histogram(row, start, size, tmpEnd, labelsResident);
+                     const DataCopyPadExtParams<T> padX{false, 0, 0, 0};
+                     const DataCopyExtParams rdX{1, static_cast<uint32_t>(size * sizeof(T)), 0, 0, 0};
+@@ -1244,9 +1261,7 @@
+
+                 Adds(s1, keyVec, -pivot, size);
+                 PipeBarrier<PIPE_V>();
+-                Muls(s1, s1, -1.0f, size);
+-                PipeBarrier<PIPE_V>();
+                 Mul(s1, s1, wf, size);
+                 PipeBarrier<PIPE_V>();
+-                outStat1 = VecSum1D(s1, swork, size);
++                outStat1 = -VecSum1D(s1, swork, size);
+             }
+             if (!Finite(outStat0) || !Finite(outStat1)) return false;
+@@ -1559,5 +1574,5 @@
+
+         const uint32_t minUT = (totalUnique < nonTargets) ? totalUnique : nonTargets;
+         const uint32_t sizePad64 = (size + 63U) / 64U * 64U;
+-        const uint32_t sortThresh = size >= 1024U ? (subWorkers == 1U ? 10U : 16U * subWorkers) : 48U * subWorkers;
++        const uint32_t sortThresh = size >= 512U ? (subWorkers == 1U ? 8U : 12U * subWorkers) : 24U * subWorkers;
+         const bool useSortPath = (totalUnique > 0U && nonTargets > 0U &&
+                                   size >= 64U && sizePad64 <= 4096U && sizePad64 <= pairStride &&
+@@ -2040,5 +2055,5 @@
+
+     }
+ 
+-    __aicore__ inline void GatherFastSlots(uint32_t firstSlot, uint32_t count, float& sum, bool& needExact) {
++    __aicore__ __attribute__((noinline)) void GatherFastSlots(uint32_t firstSlot, uint32_t count, float& sum, bool& needExact) {
+         const uint32_t pairWords = pairStride * 2U;
+         const bool usePairBuf = (pairWords > 1792U);
+@@ -2055,5 +2070,5 @@
+
+ 
+     // Copy staged counts from 512B-aligned wsCounts to unaligned GM counts in disjoint 512B blocks.
+-    __aicore__ inline void CopyStagedCounts(uint32_t id, uint32_t workers, GM_ADDR cp) {
++    __aicore__ __attribute__((noinline)) void CopyStagedCounts(uint32_t id, uint32_t workers, GM_ADDR cp) {
+         const uint64_t totalBytes = p->rows * p->classes * 4ULL;
+         const uint64_t bias = reinterpret_cast<uint64_t>(cp) & 511ULL;
+@@ -2186,5 +2201,5 @@
+
+     }
+ 
+-    __aicore__ inline void ParallelGatherYFromWs(uint32_t id, uint32_t workers, GM_ADDR yp,
++    __aicore__ __attribute__((noinline)) void ParallelGatherYFromWs(uint32_t id, uint32_t workers, GM_ADDR yp,
+                                                  uint64_t ySlotElems, uint64_t baseG, uint64_t extraG,
+                                                  uint64_t rowUnit, uint32_t bufElems, uint32_t sworkFloats) {
+@@ -2397,5 +2412,5 @@
+
+ 
+     // Copy slotted 512B-aligned wsCounts into flat GM counts in disjoint 512B blocks across all workers!
+-    __aicore__ inline void CopyStagedCountsSlotted(uint32_t id, uint32_t workers, GM_ADDR cp,
++    __aicore__ __attribute__((noinline)) void CopyStagedCountsSlotted(uint32_t id, uint32_t workers, GM_ADDR cp,
+                                                    bool intraRow, uint64_t baseG, uint64_t extraG, uint64_t rowUnit) {
+         const uint64_t totalElems = p->rows * p->classes;
+@@ -2585,5 +2600,5 @@
+
+         bool directOverflow = false;
+         const uint32_t cPad64Pre = (classes + 63U) / 64U * 64U;
+-        const uint32_t sortThreshPre = (vecMask && classes == cPad64Pre) ? (useBrcb ? 72U : 48U) : (useBrcb ? 96U : 64U);
++        const uint32_t sortThreshPre = (vecMask && classes == cPad64Pre) ? (useBrcb ? 56U : 40U) : (useBrcb ? 80U : 56U);
+         const bool canSortChunk = (classes >= 32U && cPad64Pre <= 512U && 2U * cPad64Pre <= pairStride);
+         // Hint only. A negative earlier in the list still terminates the true scan.
+@@ -2725,5 +2740,5 @@
+
+         // O(C log C) Hardware Sort32 + MrgSort + 100% Vectorized EvalSortedRowVec inside ProcessBatchChunk!
+         const uint32_t cPad64 = (classes + 63U) / 64U * 64U;
+-        const uint32_t sortThresh = (vecMask && classes == cPad64) ? (useBrcb ? 72U : 48U) : (useBrcb ? 96U : 64U);
++        const uint32_t sortThresh = (vecMask && classes == cPad64) ? (useBrcb ? 56U : 40U) : (useBrcb ? 80U : 56U);
+         if (anyActive && classes >= 32U && cPad64 <= 512U && 2U * cPad64 <= pairStride && (denseFirst || maxNumT > sortThresh)) {
+             Wait<HardEvent::S_V>();
+@@ -2950,4 +2965,16 @@
+
+                         }
+                         PipeBarrier<PIPE_V>();
++                        if (dt == 0U && useDualAcc && allW1[0] && allW1[1]) {
++                            Maxs(accAll, work, 0.0f, strideElems);
++                            Maxs(accAll1, work1, 0.0f, strideElems);
++                            if (dt + 3U < maxNumT) {
++                                Brcb(brc, swork[4224U + 2U * rowsPad], brcRep, BrcbRepeatParams{1, 8});
++                                Brcb(brc1, swork[4224U + 3U * rowsPad], brcRep, BrcbRepeatParams{1, 8});
++                            } else if (dt + 2U < maxNumT) {
++                                Brcb(brc, swork[4224U + 2U * rowsPad], brcRep, BrcbRepeatParams{1, 8});
++                            }
++                            PipeBarrier<PIPE_V>();
++                            continue;
++                        }
+                         Maxs(work, work, 0.0f, strideElems);
+                         Maxs(work1, work1, 0.0f, strideElems);
+@@ -3001,14 +3028,19 @@
+
+                         if (tail64) Sub(work[full64 * 64U], shiftedAll[full64 * 64U], brc, tail64, rCnt, rep);
+                         PipeBarrier<PIPE_V>();
+-                        Maxs(work, work, 0.0f, strideElems);
+-                        if (!allW1[dt]) {
+-                            Brcb(brc, swork[5248U + dt * rowsPad], brcRep, BrcbRepeatParams{1, 8});
++                        if (dt == 0U && allW1[0]) {
++                            Maxs(accAll, work, 0.0f, strideElems);
+                             PipeBarrier<PIPE_V>();
+-                            for (uint32_t c = 0; c < full64; ++c) Mul(work[c * 64U], work[c * 64U], brc, 64, rCnt, rep);
+-                            if (tail64) Mul(work[full64 * 64U], work[full64 * 64U], brc, tail64, rCnt, rep);
+-                        }
+-                        PipeBarrier<PIPE_V>();
+-                        Add(accAll, accAll, work, strideElems);
+-                        PipeBarrier<PIPE_V>();
++                        } else {
++                            Maxs(work, work, 0.0f, strideElems);
++                            if (!allW1[dt]) {
++                                Brcb(brc, swork[5248U + dt * rowsPad], brcRep, BrcbRepeatParams{1, 8});
++                                PipeBarrier<PIPE_V>();
++                                for (uint32_t c = 0; c < full64; ++c) Mul(work[c * 64U], work[c * 64U], brc, 64, rCnt, rep);
++                                if (tail64) Mul(work[full64 * 64U], work[full64 * 64U], brc, tail64, rCnt, rep);
++                            }
++                            PipeBarrier<PIPE_V>();
++                            Add(accAll, accAll, work, strideElems);
++                            PipeBarrier<PIPE_V>();
++                        }
+                     }
+                 } else {
+@@ -3335,5 +3367,5 @@
+
+     // Batched register-level processor for tiny-class rows (1 <= classes < 16, e.g. 1024x8, 2048x6).
+     // Avoids catastrophic O(N) per-row RowExact 384-bit bignum fallback!
+-    __aicore__ inline void ProcessTinyClassChunk(uint64_t r0, uint32_t chunkRows, uint32_t classes, uint32_t labelCount,
++    __aicore__ __attribute__((noinline)) void ProcessTinyClassChunk(uint64_t r0, uint32_t chunkRows, uint32_t classes, uint32_t labelCount,
+                                                  bool writeYWs, uint64_t wsYFlatOff,
+                                                  float& workerSum, bool& workerExact) {
+@@ -4165,5 +4197,5 @@
+
+                 const uint64_t rawCountRowUnit = 32ULL / Gcd64(32ULL, p->classes * 4ULL);
+                 const uint64_t rawGroups = (p->rows + rawCountRowUnit - 1ULL) / rawCountRowUnit;
+-                const uint64_t workDiv = (p->reduction == 0) ? ((p->classes >= 128ULL) ? 256ULL : 128ULL) : ((p->classes == 512ULL && p->rows * p->classes <= 65536ULL) ? 1024ULL : 64ULL);
++                const uint64_t workDiv = (p->reduction == 0) ? ((p->classes >= 128ULL) ? 256ULL : 128ULL) : ((p->classes >= 256ULL && p->classes <= 512ULL && p->rows * p->classes <= 65536ULL) ? (p->classes == 512ULL ? 2048ULL : 512ULL) : 64ULL);
+                 const uint64_t maxByWork = ((p->rows * p->classes) / workDiv > 1ULL) ? ((p->rows * p->classes) / workDiv) : 1ULL;
+                 uint64_t targetW = static_cast<uint64_t>(workers);
+@@ -4685,49 +4717,64 @@
+
+             for (;j<c;++j) cnt[base+j]=cReg[j];
+         }
+-        float rowSum=0.0f;
+-        bool rowOk=true;
+-        if (used && used<c) {
+-            // Compact positives, then stream negatives once, including the singleton case.
++        float rowSum = 0.0f;
++        bool rowOk = true;
++        if (used && used < c) {
+             float score[16];
+-            int32_t mult[16];
+-            for (uint32_t t=0;t<used;++t) {
+-                const uint32_t u=order[t];
+-                score[t]=InputValue<float>::Read(vals[base+u]);
+-                mult[t]=small ? cReg[u] : cnt[base+u];
+-            }
+-            if (used==1U) {
+-                const float s=score[0], w=static_cast<float>(mult[0]);
+-                const uint32_t u=order[0];
+-                for (uint32_t j=0;j<c;++j) {
+-                    if (j==u) continue;
+-                    const float d=(InputValue<float>::Read(vals[base+j])+1.0f)-s;
+-                    if (d>0.0f) rowSum+=d*w;
+-                    if (!TinyFinite(d)) rowOk=false;
+-                }
++            float multF[16];
++            float finCheck = 0.0f;
++            for (uint32_t t = 0; t < used; ++t) {
++                const uint32_t u = order[t];
++                const float sv = InputValue<float>::Read(vals[base + u]);
++                score[t] = sv;
++                finCheck += sv;
++                multF[t] = static_cast<float>(small ? cReg[u] : cnt[base + u]);
++            }
++            if (used == 1U) {
++                const float s = score[0];
++                const float w = multF[0];
++                const uint32_t u = order[0];
++                float tSum = 0.0f;
++                for (uint32_t j = 0; j < c; ++j) {
++                    if (j == u) continue;
++                    const float sh = InputValue<float>::Read(vals[base + j]) + 1.0f;
++                    finCheck += sh;
++                    const float d = sh - s;
++                    tSum += (d > 0.0f) ? d : 0.0f;
++                }
++                rowSum = tSum * w;
+             } else {
+                 float shiftedReg[16];
+-                uint32_t neg=0;
+-                for (uint32_t j=0;j<c;++j) {
+-                    if (small ? cReg[j]!=0 : cnt[base+j]!=0) continue;
+-                    shiftedReg[neg++]=InputValue<float>::Read(vals[base+j])+1.0f;
+-                    if (neg==16U) {
+-                        for (uint32_t t=0;t<used;++t) {
+-                            for (uint32_t a=0;a<16U;++a) {
+-                                const float d=shiftedReg[a]-score[t];
+-                                if (d>0.0f) rowSum+=d*static_cast<float>(mult[t]);
+-                                if (!TinyFinite(d)) rowOk=false;
++                uint32_t neg = 0;
++                for (uint32_t j = 0; j < c; ++j) {
++                    if (small ? cReg[j] != 0 : cnt[base + j] != 0) continue;
++                    const float sh = InputValue<float>::Read(vals[base + j]) + 1.0f;
++                    finCheck += sh;
++                    shiftedReg[neg++] = sh;
++                    if (neg == 16U) {
++                        for (uint32_t t = 0; t < used; ++t) {
++                            const float st = score[t];
++                            float tSum = 0.0f;
++                            for (uint32_t a = 0; a < 16U; ++a) {
++                                const float d = shiftedReg[a] - st;
++                                tSum += (d > 0.0f) ? d : 0.0f;
+                             }
+-                        }
+-                        neg=0;
+-                    }
+-                }
+-                for (uint32_t t=0;t<used;++t) {
+-                    for (uint32_t a=0;a<neg;++a) {
+-                        const float d=shiftedReg[a]-score[t];
+-                        if (d>0.0f) rowSum+=d*static_cast<float>(mult[t]);
+-                        if (!TinyFinite(d)) rowOk=false;
+-                    }
+-                }
+-            }
++                            rowSum += tSum * multF[t];
++                        }
++                        neg = 0;
++                    }
++                }
++                if (neg) {
++                    for (uint32_t t = 0; t < used; ++t) {
++                        const float st = score[t];
++                        float tSum = 0.0f;
++                        for (uint32_t a = 0; a < neg; ++a) {
++                            const float d = shiftedReg[a] - st;
++                            tSum += (d > 0.0f) ? d : 0.0f;
++                        }
++                        rowSum += tSum * multF[t];
++                    }
++                }
++            }
++            if (!TinyFinite(finCheck)) rowOk = false;
+         }
+ 
+@@ -4921,7 +4968,14 @@
+
+         uint32_t maxNumT=0;
+         for (uint32_t row=0;row<rows;++row) {
++            uint64_t packedId=0ULL;
+             uint32_t base=row*classes, xbase=row*cStride, numT=0, pair=0;
+             for (uint32_t j=0;j<labelCount;++j) {
+-                int32_t id=ids.GetValue(row*labelCount+j);
++                const uint32_t at=row*labelCount+j;
++                int32_t id;
++                if (!(at&1U) && j+1U<labelCount) {
++                    packedId=ids.template ReinterpretCast<uint64_t>().GetValue(at>>1);
++                    id=static_cast<int32_t>(packedId);
++                } else if ((at&1U) && j) id=static_cast<int32_t>(packedId>>32);
++                else id=ids.GetValue(at);
+                 if (id<0) break;
+                 uint32_t u=static_cast<uint32_t>(id);
+@@ -4972,7 +5026,7 @@
+
+             }
+             PipeBarrier<PIPE_V>();
+-            // Equal-length wide rows: disjoint Adds, one contiguous clamp and sum.
+-            bool grouped = rows >= 2U && rows <= 16U && maxNumT <= 16U;
+-            for (uint32_t r = 0; grouped && r < rows; ++r) grouped = rowNumT[r] == maxNumT;
++            // Ragged rows: disjoint Adds, one contiguous clamp and sum.
++            bool grouped = rows >= 2U && rows <= 16U && maxNumT <= 64U;
++            // A missing target contributes zero, including fully masked rows.
+             if (grouped) {
+                 int32_t weights[16];
+@@ -4980,4 +5034,9 @@
+
+                     bool weighted = false;
+                     for (uint32_t r = 0; r < rows; ++r) {
++                        if (t>=rowNumT[r]) {
++                            Duplicate(work[r*cStride],0.0f,cStride);
++                            weights[r]=1;
++                            continue;
++                        }
+                         const uint32_t u = t<2U ? ((head[r]>>(t*8U))&255U) : static_cast<uint32_t>(ids.GetValue(r * labelCount + t));
+                         const uint32_t xbase = r * cStride;
+@@ -5014,11 +5073,17 @@
+
+                     const uint32_t base = r * classes;
+                     const uint32_t xbase = r * cStride;
++                    const bool hasDupR = (head[r] & 0x10000U) != 0U;
+                     for (uint32_t t = 0; t < nT; ++t) {
+-                        const uint32_t u = static_cast<uint32_t>(ids.GetValue(off + t));
++                        const uint32_t u = (t < 2U) ? ((head[r] >> (t * 8U)) & 255U) : static_cast<uint32_t>(ids.GetValue(off + t));
+                         const float score = x32.GetValue(xbase + u);
+                         if (!Finite(score)) { finiteRows[r] = false; break; }
+-                        const int32_t wu = cnt.GetValue(base + u);
++                        const int32_t wu = hasDupR ? cnt.GetValue(base + u) : 1;
+                         Adds(work[xbase], shifted[xbase], -score, classes);
+                         PipeBarrier<PIPE_V>();
++                        if (t == 0U && wu == 1) {
++                            Maxs(acc[xbase], work[xbase], 0.0f, classes);
++                            PipeBarrier<PIPE_V>();
++                            continue;
++                        }
+                         Maxs(work[xbase], work[xbase], 0.0f, classes);
+                         PipeBarrier<PIPE_V>();
+@@ -5085,5 +5150,4 @@
+
+         }
+ 
+-        Wait<HardEvent::MTE3_S>();
+         Wait<HardEvent::S_MTE3>();
+         const DataCopyExtParams wrY{1, static_cast<uint32_t>(yCount * sizeof(T)), 0, 0, 0};

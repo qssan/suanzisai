@@ -1,0 +1,20 @@
+7G4A.zip 81226 e52d9fdf99dbe6f35f5087726be06e9f657483eb5b2b4d63551c8d1b4dc944f3
+PASS BiSheng CCE pre-flight: C:\Users\LENOVO\Desktop\算子赛\verify_local_tmp\7G4A\A\code
+code/op_host/multilabel_margin_loss_tiling.cpp 4 3
+code/op_kernel/multilabel_margin_loss.h 111 69
+fp16 overflow proxy_2048x128_96_2_1 N=2048 C=128 dtype=fp16 reduction=2 v=0 f=inf g=90172.16015625
+fp16 overflow proxy_2048x128_96_2_1 N=2048 C=128 dtype=fp16 reduction=2 v=1 f=inf g=90172.16015625
+fp16 overflow proxy_1024x512_150_2_1 N=1024 C=512 dtype=fp16 reduction=2 v=0 f=inf g=199092.33911132812
+fp16 overflow proxy_1024x512_150_2_1 N=1024 C=512 dtype=fp16 reduction=2 v=1 f=inf g=199092.33911132812
+PASS cases 10640 counts 52899211 y 70988 diffbits 18 worst 1.9534409080218442e-07 0 0 zero 0 prune 0 sorts 88190 raw 5681 peak 130624
+ 25 156.225
+ULP 2 DIFF density_guard 64 256 1 11 0 1 0 156.225 156.225
+ULP 2 DIFF DENSE_17K 2 16385 1 1 0 1 0 924.77 924.77
+ULP 1 DIFF DENSE_32K 2 32768 1 1 0 1 0 938.797 938.797
+ULP 1 DIFF batch 16 64 2 9 0 1 0 7e+30 7e+30
+ULP 1 DIFF row 2 1024 2 9 0 1 0 6.25e+28 6.25e+28
+ULP 2 DIFF b5 64 256 2 11 0 1 0 9998.38 9998.38
+ULP 2 DIFF density_guard 64 256 2 11 0 1 0 9998.38 9998.38
+ULP 2 DIFF DENSE_17K 2 16385 2 1 0 1 0 1849.54 1849.54
+ULP 1 DIFF DENSE_32K 2 32768 2 1 0 1 0 1877.59 1877.59
+

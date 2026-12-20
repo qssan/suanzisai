@@ -50,86 +50,6 @@ static __aicore__ __attribute__((noinline)) float ExactFoldRowBf16(
     return s;
 }
 
-__aicore__ static inline void FastFoldRowsBf16(
-    LocalTensor<float> dst, LocalTensor<float> src,
-    uint32_t rows, uint32_t width, uint32_t rowStride) {
-#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
-    auto sp = reinterpret_cast<const __ubuf__ float*>(src.GetPhyAddr());
-    auto dp = reinterpret_cast<__ubuf__ float*>(dst.GetPhyAddr());
-#endif
-    uint32_t r = 0U;
-    for (; r + 4U <= rows; r += 4U) {
-        const uint32_t b0 = r * rowStride;
-        const uint32_t b1 = b0 + rowStride;
-        const uint32_t b2 = b1 + rowStride;
-        const uint32_t b3 = b2 + rowStride;
-        float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s3 = 0.0f;
-        for (uint32_t c = 0; c < width; ++c) {
-#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
-            s0 = FastRneFinite(s0 + sp[b0 + c]);
-            s1 = FastRneFinite(s1 + sp[b1 + c]);
-            s2 = FastRneFinite(s2 + sp[b2 + c]);
-            s3 = FastRneFinite(s3 + sp[b3 + c]);
-#else
-            s0 = FastRneFinite(s0 + src.GetValue(b0 + c));
-            s1 = FastRneFinite(s1 + src.GetValue(b1 + c));
-            s2 = FastRneFinite(s2 + src.GetValue(b2 + c));
-            s3 = FastRneFinite(s3 + src.GetValue(b3 + c));
-#endif
-        }
-        if (IsNonFinite(s0)) s0 = ExactFoldRowBf16(src, b0, width, 0.0f);
-        if (IsNonFinite(s1)) s1 = ExactFoldRowBf16(src, b1, width, 0.0f);
-        if (IsNonFinite(s2)) s2 = ExactFoldRowBf16(src, b2, width, 0.0f);
-        if (IsNonFinite(s3)) s3 = ExactFoldRowBf16(src, b3, width, 0.0f);
-#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
-        dp[r + 0U] = s0;
-        dp[r + 1U] = s1;
-        dp[r + 2U] = s2;
-        dp[r + 3U] = s3;
-#else
-        dst.SetValue(r + 0U, s0);
-        dst.SetValue(r + 1U, s1);
-        dst.SetValue(r + 2U, s2);
-        dst.SetValue(r + 3U, s3);
-#endif
-    }
-    for (; r < rows; ++r) {
-        const uint32_t b = r * rowStride;
-        float s = 0.0f;
-        uint32_t c = 0U;
-        for (; c + 4U <= width; c += 4U) {
-#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
-            const float v0 = sp[b + c + 0U];
-            const float v1 = sp[b + c + 1U];
-            const float v2 = sp[b + c + 2U];
-            const float v3 = sp[b + c + 3U];
-#else
-            const float v0 = src.GetValue(b + c + 0U);
-            const float v1 = src.GetValue(b + c + 1U);
-            const float v2 = src.GetValue(b + c + 2U);
-            const float v3 = src.GetValue(b + c + 3U);
-#endif
-            s = FastRneFinite(s + v0);
-            s = FastRneFinite(s + v1);
-            s = FastRneFinite(s + v2);
-            s = FastRneFinite(s + v3);
-        }
-        for (; c < width; ++c) {
-#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
-            s = FastRneFinite(s + sp[b + c]);
-#else
-            s = FastRneFinite(s + src.GetValue(b + c));
-#endif
-        }
-        if (IsNonFinite(s)) s = ExactFoldRowBf16(src, b, width, 0.0f);
-#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
-        dp[r] = s;
-#else
-        dst.SetValue(r, s);
-#endif
-    }
-}
-
 __aicore__ static inline float FastFoldTileBf16(float init, LocalTensor<float> src, uint32_t n) {
     if (IsNonFinite(init)) return ExactFoldRowBf16(src, 0U, n, init);
 #if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
@@ -590,8 +510,7 @@ public:
         const uint32_t bParam = rowStride * sizeof(uint16_t);
         const uint32_t bParam32 = rowStride * sizeof(float);
         const uint32_t bStat16 = ((rowsPad * sizeof(uint16_t) + 31U) / 32U) * 32U;
-        const bool useRegFold = (rows <= 16U);
-        const uint32_t bTrans = useRegFold ? 0U : (rowsPad * width * sizeof(float));
+        const uint32_t bTrans = rowsPad * width * sizeof(float);
 
         uint32_t off = 0U;
         const uint32_t oSw = off; off += bStat32;
@@ -643,16 +562,14 @@ public:
         else LoadRows(input, x[rowElemOff], rows, width, rowStride);
 
         Duplicate(ones, 1.0f, rows);
-        if (!useRegFold) {
-            for (uint32_t r = 0; r < rowsPad; ++r) {
-                idxI32.SetValue(r, static_cast<int32_t>(((r < rows ? r : 0U) * rowStride) * 4U));
-            }
-            Sync<HardEvent::S_V>();
-            for (uint32_t c = 1U; c < width; c *= 2U) {
-                const uint32_t more = (width - c < c) ? (width - c) : c;
-                Adds(idxI32[c * rowsPad], idxI32, static_cast<int32_t>(c * 4U), static_cast<int32_t>(more * rowsPad));
-                if (c * 2U < width) PipeBarrier<PIPE_V>();
-            }
+        for (uint32_t r = 0; r < rowsPad; ++r) {
+            idxI32.SetValue(r, static_cast<int32_t>(((r < rows ? r : 0U) * rowStride) * 4U));
+        }
+        Sync<HardEvent::S_V>();
+        for (uint32_t c = 1U; c < width; c *= 2U) {
+            const uint32_t more = (width - c < c) ? (width - c) : c;
+            Adds(idxI32[c * rowsPad], idxI32, static_cast<int32_t>(c * 4U), static_cast<int32_t>(more * rowsPad));
+            if (c * 2U < width) PipeBarrier<PIPE_V>();
         }
         Sync<HardEvent::MTE2_V>();
         float g0 = 1.0f, b0 = 0.0f;
@@ -667,11 +584,6 @@ public:
         if (!bScalar) Cast(b32, biases.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, rowStride);
         PipeBarrier<PIPE_V>();
 
-        if (useRegFold) {
-            Sync<HardEvent::V_S>();
-            FastFoldRowsBf16(mean32, x32, rows, width, rowStride);
-            Sync<HardEvent::S_V>();
-        } else {
         Gather(transU32, x32.template ReinterpretCast<uint32_t>(), idxU32, 0U, width * rowsPad);
         PipeBarrier<PIPE_V>();
         uint32_t cStart = 0U;
@@ -695,7 +607,6 @@ public:
             PipeBarrier<PIPE_V>();
             Cast(mean32, means16.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, rowsPad);
             PipeBarrier<PIPE_V>();
-        }
         }
         Muls(mean32, mean32, p->invWidth, rows);
         PipeBarrier<PIPE_V>();
@@ -724,12 +635,6 @@ public:
         Cast(y32, output.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, elems);
         PipeBarrier<PIPE_V>();
 
-        if (useRegFold) {
-            Sync<HardEvent::V_S>();
-            FastFoldRowsBf16(rstd32, y32, rows, width, rowStride);
-            Sync<HardEvent::S_V>();
-        } else {
-            uint32_t cStart = 0U;
         Gather(transU32, y32.template ReinterpretCast<uint32_t>(), idxU32, 0U, width * rowsPad);
         PipeBarrier<PIPE_V>();
         if (width >= 2U) {
@@ -752,7 +657,6 @@ public:
             PipeBarrier<PIPE_V>();
             Cast(rstd32, invs16.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, rowsPad);
             PipeBarrier<PIPE_V>();
-        }
         }
         Muls(rstd32, rstd32, p->invWidth, rows);
         PipeBarrier<PIPE_V>();
@@ -1221,8 +1125,7 @@ public:
         const uint32_t bParam = rowStride * sizeof(uint16_t);
         const uint32_t bParam32 = rowStride * sizeof(float);
         const uint32_t bStat16 = ((rowsPad * sizeof(uint16_t) + 31U) / 32U) * 32U;
-        const bool useRegFold = (rows <= 16U);
-        const uint32_t bTrans = useRegFold ? 0U : (rowsPad * width * sizeof(float));
+        const uint32_t bTrans = rowsPad * width * sizeof(float);
 
         uint32_t off = 0U;
         const uint32_t oSw = off; off += bStat32;
@@ -1290,7 +1193,6 @@ public:
         Duplicate(ones, 1.0f, rows);
         const float g0 = gScalar ? (mixed ? fg.GetValue(0) : Number<uint16_t>::Read(gamma.GetValue(0))) : 1.0f;
         const float b0 = bScalar ? (mixed ? fb.GetValue(0) : Number<uint16_t>::Read(beta.GetValue(0))) : 0.0f;
-        if (!useRegFold) {
         for (uint32_t r = 0; r < rowsPad; ++r) {
             idxI32.SetValue(r, static_cast<int32_t>(((r < rows ? r : 0U) * rowStride) * 4U));
         }
@@ -1300,7 +1202,6 @@ public:
             Adds(idxI32[c * rowsPad], idxI32, static_cast<int32_t>(c * 4U), static_cast<int32_t>(more * rowsPad));
             if (c * 2U < width) PipeBarrier<PIPE_V>();
         }
-        }
         Sync<HardEvent::MTE2_V>();
 
         Cast(x32, input.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, elems);
@@ -1308,11 +1209,6 @@ public:
         if (!mixed && !bScalar) Cast(b32, biases.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, width);
         PipeBarrier<PIPE_V>();
 
-        if (useRegFold) {
-            Sync<HardEvent::V_S>();
-            FastFoldRowsBf16(mean32, x32, rows, width, rowStride);
-            Sync<HardEvent::S_V>();
-        } else {
         Gather(transU32, x32.template ReinterpretCast<uint32_t>(), idxU32, 0U, width * rowsPad);
         PipeBarrier<PIPE_V>();
         uint32_t cStart = 0U;
@@ -1331,7 +1227,6 @@ public:
         }
         for (uint32_t c = cStart; c < width; ++c) {
             OrderedStep(mean32, transF32[c * rowsPad], means16.template ReinterpretCast<bfloat16_t>(), rows);
-        }
         }
         Muls(mean32, mean32, p->invWidth, rows);
         PipeBarrier<PIPE_V>();
@@ -1360,12 +1255,6 @@ public:
         Cast(y32, output.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, elems);
         PipeBarrier<PIPE_V>();
 
-        if (useRegFold) {
-            Sync<HardEvent::V_S>();
-            FastFoldRowsBf16(rstd32, y32, rows, width, rowStride);
-            Sync<HardEvent::S_V>();
-        } else {
-            uint32_t cStart = 0U;
         Gather(transU32, y32.template ReinterpretCast<uint32_t>(), idxU32, 0U, width * rowsPad);
         PipeBarrier<PIPE_V>();
         if (width >= 2U) {
@@ -1383,7 +1272,6 @@ public:
         }
         for (uint32_t c = cStart; c < width; ++c) {
             OrderedStep(rstd32, transF32[c * rowsPad], invs16.template ReinterpretCast<bfloat16_t>(), rows);
-        }
         }
         Muls(rstd32, rstd32, p->invWidth, rows);
         PipeBarrier<PIPE_V>();
@@ -1980,9 +1868,8 @@ class LayerNormV3 {
         WorkerRange(id, rowStart, rowEnd);
         const uint64_t myRows = (rowEnd > rowStart) ? (rowEnd - rowStart) : 0ULL;
 
-        uint32_t rowsPerBatch = (myRows > 16ULL) ? 16U : (myRows > 0ULL ? static_cast<uint32_t>(myRows) : 1U);
-        if (rowsPerBatch > 16U) rowsPerBatch = 16U;
-        const uint32_t tileC = (rowsPerBatch > 8U) ? 256U : 512U;
+        uint32_t rowsPerBatch = (myRows > 64ULL) ? 64U : (myRows > 0ULL ? static_cast<uint32_t>(myRows) : 1U);
+        const uint32_t tileC = (rowsPerBatch > 32U) ? 128U : ((rowsPerBatch > 8U) ? 256U : 512U);
         const uint32_t rowsPad = (rowsPerBatch + 7U) / 8U * 8U;
         const uint32_t batchElems = rowsPerBatch * tileC;
 
@@ -2783,12 +2670,21 @@ class LayerNormV3 {
         for (uint64_t row = rowStart; row < rowEnd; row += rowsPerBatch) {
             const uint32_t rows = (rowEnd - row < rowsPerBatch) ? static_cast<uint32_t>(rowEnd - row) : rowsPerBatch;
             const uint32_t rowsPad = (rows + 7U) / 8U * 8U;
+            const bool hasNextBatch = (row + rows < rowEnd);
             if (row > rowStart) {
                 Sync<HardEvent::MTE2_V>();
             }
 
             if constexpr (sizeof(T) == 2) {
                 CastToFp32(x32, input, rows * rowStride);
+                if (hasNextBatch) {
+                    const uint64_t nextRow = row + rows;
+                    const uint32_t nextRows = (rowEnd - nextRow < rowsPerBatch)
+                                                  ? static_cast<uint32_t>(rowEnd - nextRow)
+                                                  : rowsPerBatch;
+                    Sync<HardEvent::V_MTE2>();
+                    LoadRowsAl(input, x, nextRow * width, nextRows, width, rowStride, xAl32);
+                }
                 PipeBarrier<PIPE_V>();
             }
 
@@ -2983,6 +2879,16 @@ class LayerNormV3 {
                     Muls(y32[r * rowStride], x32[r * rowStride], invArr[r], width);
                 }
             }
+            if constexpr (sizeof(T) == 4) {
+                if (hasNextBatch) {
+                    const uint64_t nextRow = row + rows;
+                    const uint32_t nextRows = (rowEnd - nextRow < rowsPerBatch)
+                                                  ? static_cast<uint32_t>(rowEnd - nextRow)
+                                                  : rowsPerBatch;
+                    Sync<HardEvent::V_MTE2>();
+                    LoadRowsAl(input, x, nextRow * width, nextRows, width, rowStride, xAl32);
+                }
+            }
 
             if constexpr (sizeof(T) == 2 && sizeof(P) == 4) {
                 if (!isBf16) {
@@ -3041,17 +2947,6 @@ class LayerNormV3 {
                     if (useWs) Write1D(wsRstd[uint64_t(id) * slotElems + (row - rowStart)], invs16, rows);
                     else Write1D(rstd[row], invs16, rows);
                 }
-            }
-
-            // Overlap next batch MTE2 prefetch with current batch MTE3 stores!
-            const bool hasNextBatch = (row + rows < rowEnd);
-            if (hasNextBatch) {
-                const uint64_t nextRow = row + rows;
-                const uint32_t nextRows = (rowEnd - nextRow < rowsPerBatch)
-                                              ? static_cast<uint32_t>(rowEnd - nextRow)
-                                              : rowsPerBatch;
-                Sync<HardEvent::V_MTE2>();
-                LoadRowsAl(input, x, nextRow * width, nextRows, width, rowStride, xAl32);
             }
 
             if (hasNextBatch) {
@@ -3767,6 +3662,22 @@ public:
         }
         gamma.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(gammaAddr));
         beta.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(betaAddr));
+        if constexpr (sizeof(T) == 2 && Bf16Mode) {
+            if (p->width >= 512ULL) {
+                const uint64_t unit = p->rowUnit ? static_cast<uint64_t>(p->rowUnit) : 1ULL;
+                const uint64_t groups = (p->rows + unit - 1ULL) / unit;
+                const uint64_t maxRowsPerCore = ((groups + workers - 1ULL) / workers) * unit;
+                const uint32_t rowStride = (static_cast<uint32_t>(p->width) + 15U) / 16U * 16U;
+                const uint32_t cap = (p->width <= 1024ULL) ? 12288U : batchCapBf16;
+                uint32_t batRows = cap / rowStride;
+                if (batRows == 0U) batRows = 1U;
+                if (batRows > 64U) batRows = 64U;
+                if (maxRowsPerCore > batRows && batRows < 64U) {
+                    WideTiledBf16<T>(id, gamma, beta);
+                    return;
+                }
+            }
+        }
         Batches<T, Bf16Mode, true>(id, gamma, beta);
     }
 
@@ -3856,6 +3767,23 @@ public:
             return;
         }
         if (vecParams && (p->width <= 2048 || p->wideRow)) {
+            if constexpr (sizeof(T) == 2) {
+                if (p->bf16 && simpleParams && p->width >= 512ULL) {
+                    const uint64_t unit = p->rowUnit ? static_cast<uint64_t>(p->rowUnit) : 1ULL;
+                    const uint64_t groups = (p->rows + unit - 1ULL) / unit;
+                    const uint64_t maxRowsPerCore = ((groups + workers - 1ULL) / workers) * unit;
+                    const uint32_t rowStride = (static_cast<uint32_t>(p->width) + 15U) / 16U * 16U;
+                    const uint32_t cap = (p->width <= 1024ULL) ? 12288U : batchCapBf16;
+                    uint32_t batRows = cap / rowStride;
+                    if (batRows == 0U) batRows = 1U;
+                    if (batRows > 64U) batRows = 64U;
+                    if (maxRowsPerCore > batRows && batRows < 64U) {
+                        if (p->floatParams) WideTiledBf16<float>(id, gamma32, beta32);
+                        else WideTiledBf16<T>(id, gamma, beta);
+                        return;
+                    }
+                }
+            }
             if (p->floatParams) Batches<float>(id, gamma32, beta32);
             else Batches<T>(id, gamma, beta);
             return;

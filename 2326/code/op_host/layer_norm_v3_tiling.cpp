@@ -264,6 +264,8 @@ static ge::graphStatus Plan(gert::TilingContext* c)
     }
     if (type == ge::DT_FLOAT16 && !p.floatParams && p.useWorkspace == 2U)
         tKey = GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_10);
+    if (type == ge::DT_FLOAT && p.useWorkspace == 2U)
+        tKey = GET_TPL_TILING_KEY(LAYERNORMV3_TPL_SCH_MODE_11);
     c->SetTilingKey(tKey);
     return ge::GRAPH_SUCCESS;
 }

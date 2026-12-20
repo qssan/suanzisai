@@ -64,6 +64,11 @@ __global__ __aicore__ void layer_norm_v3(GM_ADDR x, GM_ADDR gamma, GM_ADDR beta,
         LoadFastTilingHeader(p, tiling);
         NsLayerNormV3::LayerNormV3<half> op;
         op.RunHalfSplit(x, gamma, beta, y, mean, rstd, workspace, &p);
+    } else if constexpr (schMode == LAYERNORMV3_TPL_SCH_MODE_11) {
+        LayerNormV3TilingData p;
+        LoadFastTilingHeader(p, tiling);
+        NsLayerNormV3::LayerNormV3<float> op;
+        op.RunHalfSplit(x, gamma, beta, y, mean, rstd, workspace, &p);
     } else if constexpr (schMode == LAYERNORMV3_TPL_SCH_MODE_1) {
         LayerNormV3FastTilingData p;
         LoadFastTilingHeader(p, tiling);

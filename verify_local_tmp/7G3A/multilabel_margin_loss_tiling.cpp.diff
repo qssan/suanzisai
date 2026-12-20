@@ -1,0 +1,14 @@
+--- 
++++ 
+@@ -150,8 +150,9 @@
+     raw->SetDataSize(sizeof(*p));
+     ws[0] = wsSize ? (wsSize + platform.GetLibApiWorkSpaceSize()) : 0;
+     ctx->SetBlockDim(workers);
+-    const bool useTinySmallKey = workers == 1ULL && un && un <= 16ULL && uc && uc <= 128ULL &&
+-                                 uk && uk <= 512ULL && un * uc <= 512ULL && un * uk <= 512ULL;
++    const bool useTinySmallKey = workers == 1ULL && un && uc && uk && uk <= 512ULL &&
++                                 ((un <= 32ULL && uc <= 16ULL && un * uc <= 512ULL && un * uk <= 512ULL) ||
++                                  (un <= 16ULL && uc <= 128ULL && un * uc <= 512ULL && un * uk <= 512ULL));
+     bool useFastBatchKey = false;
+     if (!useTinySmallKey && un >= 1ULL && uc >= 16ULL && uc <= 512ULL && uk > 0ULL && uk <= 2048ULL && workers <= un) {
+         if (workers == 1ULL && un <= 255ULL && un * uc <= 2048ULL && un * uk <= 2048ULL) {

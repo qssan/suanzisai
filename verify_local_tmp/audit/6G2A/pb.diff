@@ -1,0 +1,146 @@
+--- code/op_kernel/layer_norm_v3.h
+
++++ code/op_kernel/layer_norm_v3.h
+
+@@ -27,4 +27,62 @@
+
+     }
+ };
++
++
++__aicore__ static inline float FastRneFinite(float x) {
++    FloatBits f;
++    f.value = x;
++    f.bits = (f.bits + 0x7FFFU + ((f.bits >> 16) & 1U)) & 0xFFFF0000U;
++    return f.value;
++}
++
++__aicore__ static inline bool IsNonFinite(float x) {
++    FloatBits f;
++    f.value = x;
++    return (f.bits & 0x7F800000U) == 0x7F800000U;
++}
++
++static __aicore__ __attribute__((noinline)) float ExactFoldRowBf16(
++    LocalTensor<float> src, uint32_t base, uint32_t width, float init) {
++    float s = init;
++    for (uint32_t c = 0; c < width; ++c) {
++        s = Number<uint16_t>::Read(Number<uint16_t>::Write(s + src.GetValue(base + c)));
++    }
++    return s;
++}
++
++__aicore__ static inline float FastFoldTileBf16(float init, LocalTensor<float> src, uint32_t n) {
++    if (IsNonFinite(init)) return ExactFoldRowBf16(src, 0U, n, init);
++#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
++    auto sp = reinterpret_cast<const __ubuf__ float*>(src.GetPhyAddr());
++#endif
++    float s = init;
++    uint32_t i = 0U;
++    for (; i + 4U <= n; i += 4U) {
++#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
++        const float v0 = sp[i + 0U];
++        const float v1 = sp[i + 1U];
++        const float v2 = sp[i + 2U];
++        const float v3 = sp[i + 3U];
++#else
++        const float v0 = src.GetValue(i + 0U);
++        const float v1 = src.GetValue(i + 1U);
++        const float v2 = src.GetValue(i + 2U);
++        const float v3 = src.GetValue(i + 3U);
++#endif
++        s = FastRneFinite(s + v0);
++        s = FastRneFinite(s + v1);
++        s = FastRneFinite(s + v2);
++        s = FastRneFinite(s + v3);
++    }
++    for (; i < n; ++i) {
++#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
++        s = FastRneFinite(s + sp[i]);
++#else
++        s = FastRneFinite(s + src.GetValue(i));
++#endif
++    }
++    if (IsNonFinite(s)) return ExactFoldRowBf16(src, 0U, n, init);
++    return s;
++}
+ 
+ // One dependent left fold across columns. Each lane belongs to a different row.
+@@ -464,6 +522,6 @@
+
+         const uint32_t oX32 = off; off += bF32;
+         const uint32_t oY32 = off; off += bF32;
+-        const uint32_t oG = off; if (!gScalar) off += bParam;
+-        const uint32_t oB = off; if (!bScalar) off += bParam;
++        const uint32_t oG = off; off += gScalar ? 32U : bParam;
++        const uint32_t oB = off; off += bScalar ? 32U : bParam;
+         const uint32_t oG32 = off; if (!gScalar) off += bParam32;
+         const uint32_t oB32 = off; if (!bScalar) off += bParam32;
+@@ -491,29 +549,18 @@
+
+         auto idxI32 = slab[oIdx].template ReinterpretCast<int32_t>();
+         auto idxU32 = slab[oIdx].template ReinterpretCast<uint32_t>();
+-        LocalTensor<uint16_t> scales, biases;
++        auto scales = slab[oG].template ReinterpretCast<uint16_t>();
++        auto biases = slab[oB].template ReinterpretCast<uint16_t>();
+         LocalTensor<float> g32, b32;
+-        if (!gScalar) {
+-            scales = slab[oG].template ReinterpretCast<uint16_t>();
+-            g32 = slab[oG32].template ReinterpretCast<float>();
+-        }
+-        if (!bScalar) {
+-            biases = slab[oB].template ReinterpretCast<uint16_t>();
+-            b32 = slab[oB32].template ReinterpretCast<float>();
+-        }
+-
+-        if (!gScalar) {
+-            if (gAl) DataCopy(scales, gamma, width);
+-            else Load1D(scales, gamma, width);
+-        }
+-        if (!bScalar) {
+-            if (bAl) DataCopy(biases, beta, width);
+-            else Load1D(biases, beta, width);
+-        }
++        if (!gScalar) g32 = slab[oG32].template ReinterpretCast<float>();
++        if (!bScalar) b32 = slab[oB32].template ReinterpretCast<float>();
++
++        if (gAl) DataCopy(scales, gamma, width);
++        else Load1D(scales, gamma, gScalar ? 1U : width);
++        if (bAl) DataCopy(biases, beta, width);
++        else Load1D(biases, beta, bScalar ? 1U : width);
+         if (xAl) DataCopy(input, x[rowElemOff], elems);
+         else LoadRows(input, x[rowElemOff], rows, width, rowStride);
+ 
+         Duplicate(ones, 1.0f, rows);
+-        const float g0 = gScalar ? Number<uint16_t>::Read(gamma.GetValue(0)) : 1.0f;
+-        const float b0 = bScalar ? Number<uint16_t>::Read(beta.GetValue(0)) : 0.0f;
+         for (uint32_t r = 0; r < rowsPad; ++r) {
+             idxI32.SetValue(r, static_cast<int32_t>(((r < rows ? r : 0U) * rowStride) * 4U));
+@@ -526,4 +573,10 @@
+
+         }
+         Sync<HardEvent::MTE2_V>();
++        float g0 = 1.0f, b0 = 0.0f;
++        if (gScalar || bScalar) {
++            Sync<HardEvent::MTE2_S>();
++            if (gScalar) g0 = Number<uint16_t>::Read(scales.GetValue(0));
++            if (bScalar) b0 = Number<uint16_t>::Read(biases.GetValue(0));
++        }
+ 
+         Cast(x32, input.template ReinterpretCast<bfloat16_t>(), RoundMode::CAST_NONE, elems);
+@@ -2230,5 +2283,5 @@
+
+                     CastToFp32(x32, inSlice, nPad);
+                     Sync<HardEvent::V_S>();
+-                    for (uint32_t i = 0; i < n; ++i) totalSum = Round(totalSum + x32.GetValue(i));
++                    totalSum = FastFoldTileBf16(totalSum, x32, n);
+                     if (!cacheX) Sync<HardEvent::S_MTE2>();
+                 }
+@@ -2259,5 +2312,5 @@
+
+                     CastToFp32(y32, rawOut, nPad);
+                     Sync<HardEvent::V_S>();
+-                    for (uint32_t i = 0; i < n; ++i) varSum = Round(varSum + y32.GetValue(i));
++                    varSum = FastFoldTileBf16(varSum, y32, n);
+                     if (!cacheX) Sync<HardEvent::S_MTE2>();
+                 }

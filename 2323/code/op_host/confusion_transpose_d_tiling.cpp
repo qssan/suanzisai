@@ -101,12 +101,7 @@ bool MakePlan(gert::TilingContext* context, uint64_t ub, uint32_t cores, Confusi
     plan.tileBytes = static_cast<uint32_t>(std::min({desired, kMaxTile, std::max(kAlign, cap)}));
     uint64_t grain = kGrain;
     if (plan.axisCount >= 2 && plan.runBytes <= 64 && used > kGrain) {
-        grain = kGrain / 2;
-        const uint32_t last = plan.axisCount - 1;
-        if (plan.srcStride[last - 1] == plan.runBytes && extentLast >= 32 &&
-            (plan.runBytes == 1 || plan.runBytes == 2 || plan.runBytes == 4 || plan.runBytes == 8)) {
-            grain = std::max(grain, std::min<uint64_t>(extentLast, kGrain / 32) * 32);
-        }
+        grain = plan.runBytes < 32 ? (kGrain / 4) : (kGrain / 2);
     }
     if (plan.runBytes >= 32 && used > kGrain) grain = plan.runBytes <= 2048 ? 2048 : std::min<uint64_t>(kGrain, (plan.runBytes + 511ULL) / 512ULL * 512ULL);
     plan.blockCount = static_cast<uint32_t>(std::min<uint64_t>(cores, 1 + (used - 1) / grain));

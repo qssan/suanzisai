@@ -1,0 +1,236 @@
+--- code/op_host/confusion_transpose_d_tiling.cpp
+
++++ code/op_host/confusion_transpose_d_tiling.cpp
+
+@@ -426,5 +426,6 @@
+
+         if (!groups) continue;
+         const uint32_t need = (p.blockCount - 1) / groups + 1;
+-        uint32_t width = std::min<uint32_t>(rows, 128);
++        const uint32_t maxW = (run == 2U && p.axisCount <= 3U && span >= 16U && span <= 256U && n1 == 1U) ? 256U : 128U;
++        uint32_t width = std::min<uint32_t>(rows, maxW);
+         const uint32_t maxTableRows = 8192 / (span * lanes);
+         const uint32_t tableBytes = run == 1 ? 0U : span * lanes * 4U;
+--- code/op_kernel/confusion_transpose_d.cpp
+
++++ code/op_kernel/confusion_transpose_d.cpp
+
+@@ -172,6 +172,38 @@
+
+ 
+ 
++// 32B-UB-aligned physical 512B cache-line clipped writer (guaranteed (lo-head)%32==0 & block%32==0).
++static __aicore__ __attribute__((noinline)) void ClipBand(GlobalTensor<uint8_t> dst,
++    LocalTensor<uint8_t> b, uint32_t at, uint32_t block, uint32_t step, uint32_t n,
++    uint32_t lo, uint32_t hi)
++{
++    if (at >= hi || !n) return;
++    const uint32_t last = at + (n - 1U) * step;
++    if (last + block <= lo) return;
++    uint32_t first = 0U;
++    if (at < lo) first = (lo - at) / step;
++    if (last >= hi) n = (hi - 1U - at) / step + 1U;
++    if (first >= n) return;
++    const uint32_t head = at + first * step;
++    if (head < lo) {
++        const uint32_t stop = (head + block < hi) ? (head + block) : hi;
++        if (stop > lo) DataCopyPad(dst[lo], b[first * block + (lo - head)], DataCopyExtParams{1, stop - lo, 0, 0, 0});
++        ++first;
++    }
++    if (first >= n) return;
++    const uint32_t tail = at + (n - 1U) * step;
++    if (tail + block > hi) {
++        --n;
++        if (hi > tail) DataCopyPad(dst[tail], b[n * block], DataCopyExtParams{1, hi - tail, 0, 0, 0});
++    }
++    if (first < n) {
++        const bool dense = (step == block);
++        const DataCopyExtParams out{static_cast<uint16_t>(dense ? 1U : (n - first)),
++            dense ? ((n - first) * block) : block, 0, dense ? 0U : (step - block), 0};
++        DataCopyPad(dst[at + first * step], b[first * block], out);
++    }
++}
++
+ template<class Plan>
+-__aicore__ inline void GridTranspose(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g)
++static __aicore__ __attribute__((noinline)) void GridTranspose(GM_ADDR x, GM_ADDR y, const Plan& p, const Grid& g, bool shifted = false)
+ {
+     const uint32_t run = static_cast<uint32_t>(p.runBytes), word = WordBytes(run);
+@@ -180,5 +212,5 @@
+
+     const bool useHalf5HD = kPayloadBytes == 2U && run == 2U && (p.axisCount == 2U || p.axisCount == 3U) &&
+         g.span >= 16U && g.span <= 512U && !(g.span % 16U) && g.inner == g.span &&
+-        g.width >= 16U && g.width <= 128U && !(g.width % 16U) && !(g.rows % g.width) &&
++        g.width >= 16U && g.width <= 256U && !(g.width % 16U) && !(g.rows % g.width) &&
+         g.depth >= 1U && g.depth <= 2U && 2ULL * g.depth * size <= 172ULL * 1024ULL &&
+         p.srcStride[p.axisCount - 2U] == 2U && p.srcStride[p.axisCount - 1U] == 2ULL * g.rows &&
+@@ -189,5 +221,17 @@
+
+         !(reinterpret_cast<uint64_t>(x) & 31ULL);
+     const uint32_t id = GetBlockIdx();
+-    if (id >= g.jobs) return;
++    if (id >= p.blockCount || (!shifted && id >= g.jobs)) return;
++    const uint32_t total = static_cast<uint32_t>(p.totalBytes);
++    const uint32_t bias = static_cast<uint32_t>(reinterpret_cast<uint64_t>(y) & 511ULL);
++    const uint64_t lines = (uint64_t(total) + bias + 511ULL) >> 9;
++    const uint64_t rawLo = ((lines * uint64_t(id)) / p.blockCount) << 9;
++    const uint64_t rawHi = ((lines * uint64_t(id + 1U)) / p.blockCount) << 9;
++    const uint32_t lo = (shifted && id && rawLo > bias)
++                      ? static_cast<uint32_t>((rawLo - bias < uint64_t(total)) ? (rawLo - bias) : uint64_t(total))
++                      : 0U;
++    const uint32_t hi = (shifted && id + 1U < p.blockCount)
++                      ? ((rawHi > bias) ? static_cast<uint32_t>((rawHi - bias < uint64_t(total)) ? (rawHi - bias) : uint64_t(total)) : 0U)
++                      : total;
++    if (lo >= hi) return;
+     const uint32_t groupsBelow = g.step / (block * g.pack);
+     const uint32_t last = p.axisCount - 1;
+@@ -213,5 +257,9 @@
+
+     dst.SetGlobalBuffer(y, p.totalBytes);
+     const DataCopyPadExtParams<uint8_t> pad{false, 0, 0, 0};
+-    for (uint64_t j = id; j < g.jobs; j += p.blockCount) {
++    const uint32_t firstRow = lo / g.step, lastRow = (hi - 1U) / g.step;
++    const uint32_t firstPlane = (firstRow / g.rows) * g.planes + (firstRow % g.rows) / g.width;
++    const uint32_t lastPlane = (lastRow / g.rows) * g.planes + (lastRow % g.rows) / g.width;
++    const uint64_t stop = shifted ? (uint64_t(lastPlane + 1U) * groupsBelow) : g.jobs;
++    for (uint64_t j = shifted ? (uint64_t(firstPlane) * groupsBelow) : id; j < stop; j += shifted ? 1U : p.blockCount) {
+         const uint32_t job = static_cast<uint32_t>(j), above = job / groupsBelow;
+         const uint32_t r = (above % g.planes) * g.width;
+@@ -220,4 +268,5 @@
+
+         for (uint32_t part = 0; part < g.pack; ++part) {
+             const uint32_t dstAt = base + part * block;
++            if (shifted && (dstAt >= hi || dstAt + (active - 1U) * g.step + block <= lo)) continue;
+             uint32_t linear = dstAt / run, srcAt = 0;
+             for (uint32_t i = p.axisCount; i && linear; --i) {
+@@ -250,5 +299,6 @@
+
+             const DataCopyExtParams write{static_cast<uint16_t>(dense ? 1U : active),
+                                           dense ? active * block : block, 0, g.step - block, 0};
+-            DataCopyPad(dst[dstAt], b, write);
++            if (shifted) ClipBand(dst, b, dstAt, block, g.step, active, lo, hi);
++            else DataCopyPad(dst[dstAt], b, write);
+             out.FreeTensor(b);
+         }
+@@ -347,5 +397,5 @@
+
+ }
+ 
+-__aicore__ inline void DispatchStrided(GM_ADDR x, GM_ADDR y, const ConfusionTransposeDTilingData& p)
++static __aicore__ __attribute__((noinline)) void DispatchStrided(GM_ADDR x, GM_ADDR y, const ConfusionTransposeDTilingData& p)
+ {
+     Grid grid{};
+@@ -482,5 +532,5 @@
+
+ // uint8 payload -> exact half integers -> 16-bit Gather -> original bytes.
+ // This specialization never performs floating-point arithmetic on payloads.
+-__aicore__ inline void ByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
++static __aicore__ __attribute__((noinline)) void ByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
+ {
+     if (GetBlockIdx()) return;
+@@ -650,5 +700,5 @@
+
+     set_flag(PIPE_S, PIPE_V, EVENT_ID0); wait_flag(PIPE_S, PIPE_V, EVENT_ID0);
+ }
+-__aicore__ inline void RawSeedGeneral(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
++static __aicore__ __attribute__((noinline)) void RawSeedGeneral(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
+ {
+     if (GetBlockIdx()) return;
+@@ -720,5 +770,5 @@
+
+     RawWrite(y, out, 1, total);
+ }
+-__aicore__ inline void RawRows(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
++static __aicore__ __attribute__((noinline)) void RawRows(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
+ {
+     if(GetBlockIdx())return;
+@@ -838,5 +888,5 @@
+
+     }
+ }
+-__aicore__ inline void RawFlat(GM_ADDR x,GM_ADDR y,const CTDFlat& p)
++static __aicore__ __attribute__((noinline)) void RawFlat(GM_ADDR x,GM_ADDR y,const CTDFlat& p)
+ {
+     if(GetBlockIdx())return;
+@@ -889,5 +939,5 @@
+
+     }
+ }
+-__aicore__ inline void RawByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
++static __aicore__ __attribute__((noinline)) void RawByteGather(GM_ADDR x, GM_ADDR y, const CTDFlat& p)
+ {
+     if (GetBlockIdx()) return;
+@@ -942,5 +992,5 @@
+
+ #endif
+ 
+-__aicore__ inline void BatchGather(GM_ADDR x, GM_ADDR y, const CTDSmall& p)
++static __aicore__ __attribute__((noinline)) void BatchGather(GM_ADDR x, GM_ADDR y, const CTDSmall& p)
+ {
+     const uint32_t batches = p.ubStride, id = GetBlockIdx();
+@@ -1117,5 +1167,15 @@
+
+     } else if constexpr (schMode == CTD_GRID) {
+         GET_TILING_DATA_WITH_STRUCT(CTDGrid, data, tiling);
+-        if (data.plan.blockCount > 1 && (reinterpret_cast<uint64_t>(y) & 511U) != 0U) {
++        const uint32_t bias = static_cast<uint32_t>(reinterpret_cast<uint64_t>(y) & 511ULL);
++        const uint64_t blkBytes = uint64_t(data.grid.pack) * uint64_t(data.grid.span) * uint64_t(data.plan.runBytes);
++        const bool band = data.plan.blockCount > 1U && data.plan.totalBytes <= 0x7FFFFFFFU &&
++            data.plan.totalBytes / 512U >= data.plan.blockCount && data.grid.step >= 512U &&
++            data.grid.step <= 65535U && !(data.grid.step & 511U) && blkBytes >= 32ULL && !(blkBytes & 31ULL) &&
++            !(data.grid.step % blkBytes) && data.grid.inner == data.grid.span && data.plan.runBytes <= 4U &&
++            data.grid.width && data.grid.rows && data.grid.span &&
++            (data.plan.totalBytes % (uint64_t(data.grid.rows) * data.grid.step) == 0ULL);
++        if (band && bias && !(bias & 31U)) {
++            GridTranspose(x, y, data.plan, data.grid, true);
++        } else if (data.plan.blockCount > 1 && bias) {
+             RunCompactFallback(x, y, data.plan);
+         } else {
+--- code/op_kernel/confusion_transpose_d.h
+
++++ code/op_kernel/confusion_transpose_d.h
+
+@@ -330,4 +330,26 @@
+
+     }
+ 
++    __aicore__ inline void HalfTile(LocalTensor<uint8_t> dst, LocalTensor<uint8_t> src, uint32_t h, uint32_t cols)
++    {
++        const uint32_t reps = h / 16U;
++        const uint64_t srcBase = (uint64_t)src.GetPhyAddr();
++        const uint64_t dstBase = (uint64_t)dst.GetPhyAddr();
++        uint64_t srcList[16], dstList[16];
++        TransDataTo5HDParams p;
++        p.dstHighHalf = false;
++        p.srcHighHalf = false;
++        p.repeatTimes = static_cast<uint8_t>(reps);
++        p.srcRepStride = reps > 1U ? (rectWidth_ / 2U) : 0U;
++        p.dstRepStride = reps > 1U ? 1U : 0U;
++        for (uint32_t c = 0U; c < cols; c += 16U) {
++            for (uint32_t i = 0U; i < 16U; ++i) {
++                srcList[i] = srcBase + i * rectWidth_ + c * 2U;
++                dstList[i] = dstBase + (c + i) * rectRows_ * 2U;
++            }
++            TransDataTo5HD<uint16_t>(dstList, srcList, p);
++            PipeBarrier<PIPE_V>();
++        }
++    }
++
+     template<class T>
+     __aicore__ inline void Band(uint64_t src, uint64_t dst, uint64_t rows, uint64_t stride, uint32_t cols)
+@@ -354,4 +376,6 @@
+
+             if constexpr (sizeof(T) == 1) {
+                 ByteTile(output, input, computeRows, cols);
++            } else if constexpr (sizeof(T) == 2 && kPayloadBytes == 2U) {
++                HalfTile(output, input, computeRows, cols);
+             } else {
+                 auto a = input.template ReinterpretCast<T>();
+@@ -430,5 +454,5 @@
+
+             if (!inside && whole >= 1) {
+                 const uint32_t cols = static_cast<uint32_t>(Minimum(whole, cols_));
+-                if (!IsByteRun(run) && !indexed) { BuildIndex(); indexed = true; }
++                if (!IsByteRun(run) && !(kPayloadBytes == 2U && run == 2U) && !indexed) { BuildIndex(); indexed = true; }
+                 Locate(pos / run);
+                 if constexpr (kPayloadBytes >= 4) Band<uint32_t>(src_, pos, rows, p_->srcStride[d], cols);
