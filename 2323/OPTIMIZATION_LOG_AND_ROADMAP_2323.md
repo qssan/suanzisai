@@ -17,6 +17,8 @@
 | `2323_S2C` | `stage2_v770/` | `T1–T4` 路由标量 `CTD_SMALL` + `V753` bank-pad | `63/63` | `0.992x` (`T3 +88.9%`) | 未交 | 枪毙：小标量与 bank-pad 均严重回退 |
 | `2323_S2D` | `stage2_v770/2323_S2D_BATCH5HD_CLEAN38.zip` | 放宽 `useHalf5HD` 4 行覆盖 3D/4D batch | `65/65`, **PASS 14/14** | `1.103x` (`grid5HD -63.2%`) | **隐藏 RE** (`2070312`) | 枪毙：过宽 5HD 在未知隐藏 shape 触发 RE |
 | `2323_S3A` | `stage3_v771/2323_S3A_BATCH_ONLY_CLEAN38.zip` | 基于 `S2A`，仅在 Host +16 行严格放行连续 3D 稠密 2D `fp16/bf16` batch | `65/65`, **PASS 14/14** | `1.093x` | **`54.15` PASS** | **成功根除 `S2D` 隐藏 RE**，但改动过于保守未能拉升总分 |
+| `2323_S5A` | `stage5_v773/` | `CTD_TINY` (`TinyMap`) + `StreamRuns` + `CTD_EXTGRID` + 4D 5HD + `noinline` | CPU PASS | — | **隐藏 RE** (`2079958`, `4.95/3.94/4.17/4.38/4.34`) | 含无 `TPipe` `PIPE_V` 及 4D 5HD 隐患 |
+| `2323_G1A / G1B` | `gemini_g1/` | 基于 `S3A` 去 `TinyMap`/4D 5HD；`G1A`: 12 `static noinline` + 防下溢 `StreamRuns` + `CTD_EXTGRID`；`G1B`: +32B UB 对齐 `ClipBand` | CPU 24,848 例全偏移 PASS | — | **隐藏 RE** (`2082433`, `4.81/3.89/4.18/4.52/4.51`) | T1 降至 `4.81 µs`，但 RE 锁死在 `StreamRuns` (UB 256U/61440B 裸 DMA) / `CTD_EXTGRID` key 14 / `ClipBand` |
 
 ---
 

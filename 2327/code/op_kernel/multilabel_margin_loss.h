@@ -4654,15 +4654,18 @@ __aicore__ inline void StageTiny(GM_ADDR xp, GM_ADDR tp, GM_ADDR yp, GM_ADDR cp,
     const float invC = 1.0f / static_cast<float>(static_cast<int32_t>(c));
     wait_flag(PIPE_MTE2, PIPE_S, EVENT_ID0);
     if (!wide) {
-        if (bf) {
-            set_flag(PIPE_MTE2, PIPE_V, EVENT_ID0);
-            wait_flag(PIPE_MTE2, PIPE_V, EVENT_ID0);
-            CastImpl<float, bfloat16_t>(expanded, (__ubuf__ bfloat16_t*)x, RoundMode::CAST_NONE, totalElems);
-            set_flag(PIPE_V, PIPE_S, EVENT_ID0);
-            wait_flag(PIPE_V, PIPE_S, EVENT_ID0);
-        } else {
-            auto fp16 = (__ubuf__ half*)x;
-            for (uint32_t i=0; i<totalElems; ++i) vals[i]=static_cast<float>(fp16[i]);
+        auto pairs = (__ubuf__ uint32_t*)x;
+        uint32_t j = 0U;
+        for (; j + 1U < totalElems; j += 2U) {
+            const uint32_t pair = pairs[j >> 1];
+            const uint16_t lo = static_cast<uint16_t>(pair);
+            const uint16_t hi = static_cast<uint16_t>(pair >> 16);
+            vals[j] = bf ? TinyBf16ToFloat(lo) : TinyHalfToFloat(lo);
+            vals[j + 1U] = bf ? TinyBf16ToFloat(hi) : TinyHalfToFloat(hi);
+        }
+        if (j < totalElems) {
+            const uint16_t lo = ((__ubuf__ uint16_t*)x)[j];
+            vals[j] = bf ? TinyBf16ToFloat(lo) : TinyHalfToFloat(lo);
         }
     }
     float totalSum = 0.0f;

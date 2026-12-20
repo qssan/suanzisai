@@ -1,6 +1,7 @@
 # Ascend 910B3 算子赛（2323 / 2326 / 2327）优化总日志、实机数据与交接手册
 
-- **整理时间**：2026-12-20 05:55 CST
+- **整理时间**：2026-12-20 15:25 CST
+- **Gemini 网页版交接入口**：`GEMINI_WEB_HANDOVER_20261220.md`（含最新战绩、榜单反推、RE 定位与三题开局提示词）
 - **目标平台**：Ascend 910B3（CANN 9.1.0，BiSheng CCE，48 AIV，192 KiB UB，实测发射下限 ≤ `2.14 µs`）
 - **实机原始归档目录**：
   - Stage-2 全量（12 变体）：`xray_910b3/stage2_910b3_results/`（`STAGE2_GATE_REPORT.md`、`XRAY_REPORT_910B3.md`、`XRAY_SUMMARY_910B3.json`）

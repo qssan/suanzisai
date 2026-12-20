@@ -35,7 +35,6 @@ static_assert(sizeof(CTDCompact) == 64 && sizeof(CTDSmall) == 32, "Host/kernel s
 struct CTDGridMeta {
     uint32_t span, width, rows, inner, planes, jobs, step, depth, tableRows, pack;
 };
-struct CTDTinyMap { uint32_t bytes, word, reserved[6], offsets[128]; };
 struct CTDExtGrid { ConfusionTransposeDTilingData plan; CTDGridMeta grid; };
 struct CTDGrid {
     CTDCompact plan;

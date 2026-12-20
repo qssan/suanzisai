@@ -22,6 +22,8 @@
 | `2327_S3B` | `stage3_v60/2327_S3B_BITMAP_STRIPE_CLEAN38.zip` | `S3A` + `denseFirst` 64B 位图 + 16 行等长融合 + 3 函数 `noinline` | `33/33`, **PASS 16/16** | **`1.284x`** (`M16384 -40.8%`) | `28.55` (`5.58/5.33/6.88/6.54/7.73`) | **关键反推**：`M16384 -40.8%` 反而掉分，说明线上主战场是小 shape 与 `C=128..512`！ |
 | `2327_S4A_V2` | `stage4_v61/2327_S4A_ZERO_TPIPE_ALLDTYPE_V2_CLEAN38.zip` | **全 dtype 零 `TPipe` key 3** + 修 `dup_oob` + `T4` 标量 `-81.4%` + `RowFast` 512b 位图 + 5 函数 `noinline` + `static` CE 修复 | 本地 10,424 例 PASS（**待 910B3 实测**） | 待测 | `S4_V2` 之一：**`29.33` PASS（T1/T3/T4/T5 全新 PB：`5.21/5.03/6.22/5.61/6.96`）** | 方向 100% 命中线上主战场！ |
 | `2327_S4B_V2` | `stage4_v61/2327_S4B_NO_SYNCALL_AND_DENSE_VEC_V2_CLEAN38.zip` | `S4A_V2` + **不等长行合并** + `M16384` 活跃块掩码 (`-47%` 标量) + `B256/B512` 减核腰斩屏障 + `none` 零 `SyncAll` | 本地 10,424 例 PASS（**待 910B3 实测**） | 待测 | 同上（下轮区分 A/B 各自实机与线上表现） | 重点验证隐藏点提速 |
+| `2327_S6` | `stage6_v62/2327_S6A/S6B` | `StripeTiny` 裸 DMA + 15 处 `noinline` + `StageTiny` `CastImpl<float, bf16>` + `C<=128` 放宽（`S6B` + `3072` chunk） | CPU 10,640 例 PASS | — | **隐藏 RE** (`2080352`, **`5.32/5.01/6.40/5.29/6.75`**) | T2/T4/T5 均大破 PB，但隐藏点 RE |
+| `2327_G1A / G1B` | `gemini_g1/2327_G1A/G1B` | 从 `S6A/S6B` 移除 `StageTiny` `CastImpl`，恢复配对 32-bit 解包 | CPU 全量 PASS | — | **隐藏 RE** (`2082366`, `5.39/5.09/6.18/5.75/7.10`) | **排除 `CastImpl`！** RE 100% 锁定在 `StripeTiny` 裸 DMA / `StageTiny` `C<=128` UB 布局 / `S6B` `3072` chunk |
 
 ---
 
