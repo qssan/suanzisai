@@ -1,0 +1,87 @@
+[I] Init log at [2026-12-20 12:16:33]
+[I] Set mode param: memcheck
+[I] Set log-level param: warn
+[I] Set log-file: /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G4A/T1/memcheck.txt
+[I] Non-option argument: /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/cache/2327_G4A/bench
+[I] Non-option argument: --case
+[I] Non-option argument: T1
+[I] Non-option argument: --warmup
+[I] Non-option argument: 0
+[I] Non-option argument: --iters
+[I] Non-option argument: 1
+[I] Non-option argument: --verify
+[I] Resolved executable path: /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/cache/2327_G4A/bench
+[I] Set log level=2, logfile=/root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G4A/T1/memcheck.txt
+[I] Use preload lib [/usr/local/Ascend/cann-9.1.0/tools/mssanitizer/lib64/libmssanitizer_injection.so]
+[I] Receive device summary. device:4, blockSize:0, blockNum:0, deviceId:0
+[I] Add heap block. serialNo:1, memInfoSrc:ACL, addr:0x12c0c0015000, size:1152
+RecordVersion:MEMORY_RECORD, serialNo:1, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0015000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:1152, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:2, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0016000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:1152, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:3, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0017000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:1088, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Add heap block. serialNo:2, memInfoSrc:ACL, addr:0x12c0c0016000, size:1152
+[I] Add heap block. serialNo:3, memInfoSrc:ACL, addr:0x12c0c0017000, size:1088
+RecordVersion:MEMORY_RECORD, serialNo:4, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0018000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:1152, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Add heap block. serialNo:4, memInfoSrc:ACL, addr:0x12c0c0018000, size:1152
+RecordVersion:MEMORY_RECORD, serialNo:5, type:STORE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0016000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:96, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:6, type:STORE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0015000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:96, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Receive kernel summary. kernelName: MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_3_mix_aiv, pcStartAddr:0x12c041200000, blockDim:1, kernelType:1, isKernelWithDBI:1
+[I] No section .init_array_sanitizer_file_mapping found.
+[I] Section .init_array_sanitizer_file_mapping is empty
+RecordVersion:MEMORY_RECORD, serialNo:7, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c1000000c8, memInfoDesc:tiling, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:96, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Bounds check before switches to scope BYPASS, serialNo:7, memInfoSrc:BYPASS
+[I] Add bypass heap block. serialNo:7, memInfoSrc:BYPASS, addr:0x12c1000000c8, size:96
+[I] Add bypass heap block. serialNo:7, memInfoSrc:BYPASS, addr:0x12c1000000c8, size:96
+RecordVersion:MEMORY_RECORD, serialNo:8, type:STORE, coreId:-1, srcAddr:0x0, dstAddr:0x12c1000000c8, memInfoDesc:tiling, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:96, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Bounds check after switches to scope RT, serialNo:7, memInfoSrc:BYPASS
+RecordVersion:MEMORY_RECORD, serialNo:9, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c0412b2000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:8, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Bounds check before switches to scope BYPASS, serialNo:8, memInfoSrc:BYPASS
+RecordVersion:MEMORY_RECORD, serialNo:10, type:STORE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0412b2000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:8, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:11, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c041200000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:726652, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:12, type:STORE, coreId:-1, srcAddr:0x0, dstAddr:0x12c041200000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:726652, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Bounds check after switches to scope RT, serialNo:8, memInfoSrc:BYPASS
+[I] Bounds check before switches to scope BYPASS, serialNo:9, memInfoSrc:BYPASS
+[I] Add bypass heap block. serialNo:9, memInfoSrc:BYPASS, addr:0x12c0412b2000, size:8
+[I] Add bypass heap block. serialNo:9, memInfoSrc:BYPASS, addr:0x12c0412b2000, size:8
+[I] Bounds check after switches to scope RT, serialNo:9, memInfoSrc:BYPASS
+[I] Bounds check before switches to scope BYPASS, serialNo:10, memInfoSrc:BYPASS
+[I] Bounds check after switches to scope RT, serialNo:10, memInfoSrc:BYPASS
+[I] Bounds check before switches to scope BYPASS, serialNo:11, memInfoSrc:BYPASS
+[I] Add bypass heap block. serialNo:11, memInfoSrc:BYPASS, addr:0x12c041200000, size:726652
+[I] Add bypass heap block. serialNo:11, memInfoSrc:BYPASS, addr:0x12c041200000, size:726652
+[I] Bounds check after switches to scope RT, serialNo:11, memInfoSrc:BYPASS
+[I] Bounds check before switches to scope BYPASS, serialNo:12, memInfoSrc:BYPASS
+[I] Bounds check after switches to scope RT, serialNo:12, memInfoSrc:BYPASS
+BLOCK_FINISH, 13, deviceId:0
+BLOCK_FINISH, 14, deviceId:0
+[I] Finish processing the last kernel block.
+[I] PcOffsets list is empty, skip cache build
+BLOCK_FINISH, 15, deviceId:0
+KERNEL_FINISH, 16, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:17, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0412b2000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Bounds check before switches to scope BYPASS, serialNo:17, memInfoSrc:BYPASS
+RecordVersion:MEMORY_RECORD, serialNo:18, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c041200000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Free heap block. serialNo:17, memInfoSrc:BYPASS, addr:0x12c0412b2000, rtSize:8, dfxSize:8
+RecordVersion:MEMORY_RECORD, serialNo:19, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c1000000c8, memInfoDesc:default, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Bounds check after switches to scope RT, serialNo:17, memInfoSrc:BYPASS
+[I] Bounds check before switches to scope BYPASS, serialNo:18, memInfoSrc:BYPASS
+[I] Free heap block. serialNo:18, memInfoSrc:BYPASS, addr:0x12c041200000, rtSize:726652, dfxSize:726652
+[I] Bounds check after switches to scope RT, serialNo:18, memInfoSrc:BYPASS
+[I] Bounds check before switches to scope BYPASS, serialNo:19, memInfoSrc:BYPASS
+[I] Free heap block. serialNo:19, memInfoSrc:BYPASS, addr:0x12c1000000c8, rtSize:96, dfxSize:96
+[I] Bounds check after switches to scope RT, serialNo:19, memInfoSrc:BYPASS
+RecordVersion:MEMORY_RECORD, serialNo:20, type:LOAD, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0018000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:96, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:21, type:LOAD, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0017000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:4, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:22, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0018000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Free heap block. serialNo:22, memInfoSrc:ACL, addr:0x12c0c0018000, size:1152
+RecordVersion:MEMORY_RECORD, serialNo:23, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0017000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Free heap block. serialNo:23, memInfoSrc:ACL, addr:0x12c0c0017000, size:1088
+RecordVersion:MEMORY_RECORD, serialNo:24, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0016000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Free heap block. serialNo:24, memInfoSrc:ACL, addr:0x12c0c0016000, size:1152
+RecordVersion:MEMORY_RECORD, serialNo:25, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0015000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Free heap block. serialNo:25, memInfoSrc:ACL, addr:0x12c0c0015000, size:1152
+[I] Receive device summary. device:4, blockSize:0, blockNum:0, deviceId:0
+[I] User program exited normally.
+[I] Server is closed.
+[I] Leak check is not enabled
+[I] Log ended at [0.000000]
+[I] No sink op need to be detected.

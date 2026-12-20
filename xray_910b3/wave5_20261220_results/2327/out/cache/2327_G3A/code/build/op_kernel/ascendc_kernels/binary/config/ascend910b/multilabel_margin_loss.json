@@ -1,0 +1,226 @@
+{
+  "binList": [
+    {
+      "implMode": "high_performance",
+      "int64Mode": false,
+      "simplifiedKeyMode": 0,
+      "simplifiedKey": [
+        "MultilabelMarginLoss/d=0,p=1/0,2/3,2/0,2/3,2",
+        "MultilabelMarginLoss/d=0,p=0/0,2/3,2/0,2/3,2",
+        "MultilabelMarginLoss/d=1,p=1/0,2/3,2/0,2/3,2",
+        "MultilabelMarginLoss/d=1,p=0/0,2/3,2/0,2/3,2"
+      ],
+      "staticKey": "220e9201b07221ec25f2d83e3ac7318886366cdc5fcb7da00b6e41be3d5234cf,c9cd2e0453e353aad206c99f55e2199fddcf96ea0b4f006d770f292c6a93439e",
+      "inputs": [
+        {
+          "name": "x",
+          "index": 0,
+          "dtype": "float32",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        },
+        {
+          "name": "target",
+          "index": 1,
+          "dtype": "int32",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "index": 0,
+          "dtype": "float32",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        },
+        {
+          "name": "is_target",
+          "index": 1,
+          "dtype": "int32",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        }
+      ],
+      "attrs": [
+        {
+          "name": "reduction",
+          "dtype": "str",
+          "value": ""
+        }
+      ],
+      "opMode": "dynamic",
+      "optionalInputMode": "gen_placeholder",
+      "deterministic": "ignore",
+      "optionalOutputMode": "gen_placeholder",
+      "binInfo": {
+        "jsonFilePath": "ascend910b/multilabel_margin_loss/MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f.json"
+      }
+    },
+    {
+      "implMode": "high_performance",
+      "int64Mode": false,
+      "simplifiedKeyMode": 0,
+      "simplifiedKey": [
+        "MultilabelMarginLoss/d=0,p=1/27,2/3,2/27,2/3,2",
+        "MultilabelMarginLoss/d=0,p=0/27,2/3,2/27,2/3,2",
+        "MultilabelMarginLoss/d=1,p=1/27,2/3,2/27,2/3,2",
+        "MultilabelMarginLoss/d=1,p=0/27,2/3,2/27,2/3,2"
+      ],
+      "staticKey": "2b5f4206744c5a7fab17e36d5d6422826c518fa10668e8f187e78adc9656cf4d,b366af4dd96518ebac620969e8e3627e743203fd9512b3dd04bcab5ba92b2205",
+      "inputs": [
+        {
+          "name": "x",
+          "index": 0,
+          "dtype": "bfloat16",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        },
+        {
+          "name": "target",
+          "index": 1,
+          "dtype": "int32",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "index": 0,
+          "dtype": "bfloat16",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        },
+        {
+          "name": "is_target",
+          "index": 1,
+          "dtype": "int32",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        }
+      ],
+      "attrs": [
+        {
+          "name": "reduction",
+          "dtype": "str",
+          "value": ""
+        }
+      ],
+      "opMode": "dynamic",
+      "optionalInputMode": "gen_placeholder",
+      "deterministic": "ignore",
+      "optionalOutputMode": "gen_placeholder",
+      "binInfo": {
+        "jsonFilePath": "ascend910b/multilabel_margin_loss/MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118.json"
+      }
+    },
+    {
+      "implMode": "high_performance",
+      "int64Mode": false,
+      "simplifiedKeyMode": 0,
+      "simplifiedKey": [
+        "MultilabelMarginLoss/d=0,p=1/1,2/3,2/1,2/3,2",
+        "MultilabelMarginLoss/d=0,p=0/1,2/3,2/1,2/3,2",
+        "MultilabelMarginLoss/d=1,p=1/1,2/3,2/1,2/3,2",
+        "MultilabelMarginLoss/d=1,p=0/1,2/3,2/1,2/3,2"
+      ],
+      "staticKey": "058d5c5511eef40d955e0b961d9b81eaec515e802a0c7db402e5405d132f4c4d,be39df26eff1dec6a5cfc80227127272e217212a3ae72580df77150774a09746",
+      "inputs": [
+        {
+          "name": "x",
+          "index": 0,
+          "dtype": "float16",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        },
+        {
+          "name": "target",
+          "index": 1,
+          "dtype": "int32",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "index": 0,
+          "dtype": "float16",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        },
+        {
+          "name": "is_target",
+          "index": 1,
+          "dtype": "int32",
+          "format": "ND",
+          "paramType": "required",
+          "shape": [
+            -2
+          ],
+          "format_match_mode": "FormatAgnostic"
+        }
+      ],
+      "attrs": [
+        {
+          "name": "reduction",
+          "dtype": "str",
+          "value": ""
+        }
+      ],
+      "opMode": "dynamic",
+      "optionalInputMode": "gen_placeholder",
+      "deterministic": "ignore",
+      "optionalOutputMode": "gen_placeholder",
+      "binInfo": {
+        "jsonFilePath": "ascend910b/multilabel_margin_loss/MultilabelMarginLoss_b54e60505b13da63fa79d11715fb28fe.json"
+      }
+    }
+  ]
+}

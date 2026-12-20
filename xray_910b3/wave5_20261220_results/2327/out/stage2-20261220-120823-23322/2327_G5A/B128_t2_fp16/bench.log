@@ -1,0 +1,1 @@
+XRAY tag=B128_t2_fp16 bucket=SPARSE reduction=mean positives=2 host_us=39.55 bytes=40962 ws=16809984 sync_us=0.67 launch_proxy_us=14.35 d2d_us=17.88 d2d_GBs=2.29094 calib_GBs=835.727 peak_GBs=0 roof_us=0.0490136 host_gap=806.919 verify=PASS

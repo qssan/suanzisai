@@ -1,0 +1,1 @@
+XRAY tag=B300_t8_fp32 bucket=SPARSE reduction=mean positives=8 host_us=39.43 bytes=115204 ws=16826368 sync_us=0.67 launch_proxy_us=14.35 d2d_us=13.12 d2d_GBs=8.78079 calib_GBs=835.727 peak_GBs=0 roof_us=0.137849 host_gap=286.038 verify=PASS

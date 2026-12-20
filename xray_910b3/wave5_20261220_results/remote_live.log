@@ -1,0 +1,807 @@
+/usr/local/Ascend/cann-9.1.0/set_env.sh: line 48: LD_LIBRARY_PATH: unbound variable
+/usr/local/Ascend/cann-9.1.0/set_env.sh: line 48: PYTHONPATH: unbound variable
+/usr/local/Ascend/cann-9.1.0/set_env.sh: line 31: CMAKE_PREFIX_PATH: unbound variable
+=== ENV READY: ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.1.0 2026-12-20 11:31:54 ===
+================ [PART 1] 2326 G3B vs G5B 11:31:54 ================
+--- Running 2326 G3B paired ---
+[1/3] Unzipping /root/wave5_run/2326_G3B_WIDE64_MEDBF16_SPLITFP32_CLEAN38.zip -> /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b ...
+[2/3] Building custom operator in /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code ...
+----------------------------------------------------------------
+[INFO] Configuring project...
+[INFO] CMAKE_ARGS: -DASCEND_COMPUTE_UNIT=ascend910b -DCANNJUDGE_COMPILE_JOBS=8
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+----------------------------------------------------------------
+[INFO] Building project with 8 threads...
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17581 s in the future
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17581 s in the future
+[  6%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_layer_norm_v3.cpp.o
+[ 26%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_def.cpp.o
+[ 26%] Generating scripts/install.sh, scripts/upgrade.sh, scripts/uninstall.sh
+[ 26%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_infershape.cpp.o
+[ 33%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_def.cpp.o
+[ 40%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+[ 40%] Built target gen_version_info
+[ 46%] Generating ../autogen/copy_kernel_src.timestamp
+/root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/autogen /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core
+[ 53%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_infershape.cpp.o
+[ 53%] Built target modify_vendor
+[ 53%] Built target ascendc_kernels_copy_kernel_srcs
+[INFO] Succeeded generated /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+[ 60%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_tiling.cpp.o
+[ 60%] Built target layer_norm_v3_custom_npu_supported_ops
+[ 66%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/__/autogen/op_proto.cc.o
+[ 66%] Built target layer_norm_v3_custom_update_so_names
+[ 73%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/ascend910b/aic-ascend910b-ops-info.json
+
+
+==============check valid for ops info start==============
+==============check valid for ops info end================
+
+
+Compile op info cfg successfully.
+[ 73%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 80%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_tiling.cpp.o
+[ 80%] Built target cust_opapi
+[ 86%] Linking CXX shared library libcust_opapi.so
+[ 86%] Built target layer_norm_v3_custom_ascendc_cust_opapi
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 86%] Built target cust_op_proto
+[ 93%] Linking CXX shared library libcust_opsproto_rt2.0.so
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 93%] Built target cust_optiling
+[100%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Built target layer_norm_v3_custom_ascendc_cust_op_proto
+[100%] Built target layer_norm_v3_custom_ascendc_cust_optiling
+[100%] Built target optiling_compat
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+Consolidate compiler generated dependencies of target cust_optiling
+gmake[3]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17574 s in the future
+[ 16%] Built target ascendc_kernels_copy_kernel_srcs
+[ 33%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_def.cpp.o
+[ 50%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_infershape.cpp.o
+[ 66%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_tiling.cpp.o
+[ 83%] Built target ascendc_kernels_ops_info_gen_ascend910b
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 83%] Built target cust_optiling
+[100%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Built target layer_norm_v3_custom_ascendc_cust_optiling
+[ascend910b] Generating LayerNormV3_03b4e5811b63ded733a25ed95ef0a737 ...
+[ascend910b] Generating LayerNormV3_c79e133cb231c327344f336755d5fe87 ...
+[ascend910b] Generating LayerNormV3_a6454ce3f751d4454f6300df25bd6054 ...
+[ascend910b] Generating LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b ...
+[ascend910b] Generating LayerNormV3_3e95970beac68f2b74f2e2cfb839c406 ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating LayerNormV3_03b4e5811b63ded733a25ed95ef0a737 Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating LayerNormV3_c79e133cb231c327344f336755d5fe87 Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating LayerNormV3_3e95970beac68f2b74f2e2cfb839c406 Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating LayerNormV3_a6454ce3f751d4454f6300df25bd6054 Done
+[100%] Built target LayerNormV3_ascend910b
+[100%] Built target ascendc_kernels_ascendc_bin_ascend910b_gen_ops_config
+[100%] Built target binary
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+Consolidate compiler generated dependencies of target cust_opapi
+Consolidate compiler generated dependencies of target cust_optiling
+Consolidate compiler generated dependencies of target cust_op_proto
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17496 s in the future
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17496 s in the future
+[  6%] Built target ascendc_kernels_copy_kernel_srcs
+[ 13%] Built target layer_norm_v3_custom_npu_supported_ops
+[ 20%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_def.cpp.o
+[ 20%] Built target gen_version_info
+[ 26%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_layer_norm_v3.cpp.o
+[ 33%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_def.cpp.o
+[ 40%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_infershape.cpp.o
+[ 46%] Built target modify_vendor
+[ 60%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_infershape.cpp.o
+[ 60%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_tiling.cpp.o
+[ 66%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_tiling.cpp.o
+[ 73%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 80%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/__/autogen/op_proto.cc.o
+[ 80%] Built target cust_opapi
+[ 80%] Built target layer_norm_v3_custom_update_so_names
+[ 86%] Linking CXX shared library libcust_opapi.so
+[ 86%] Built target layer_norm_v3_custom_ascendc_cust_opapi
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 86%] Built target cust_optiling
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 86%] Built target cust_op_proto
+[ 93%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Linking CXX shared library libcust_opsproto_rt2.0.so
+[100%] Built target layer_norm_v3_custom_ascendc_cust_optiling
+[100%] Built target layer_norm_v3_custom_ascendc_cust_op_proto
+[100%] Built target optiling_compat
+Run CPack packaging tool...
+CPack: Create package using External
+CPack: Install projects
+CPack: - Run preinstall target for: layer_norm_v3_op_prj
+CPack: - Install project: layer_norm_v3_op_prj []
+CPack: Create package
+
+About to compress 5280 KB of data...
+Adding files to archive named "custom_opp_ubuntu_aarch64.run"...
+./help.info
+./install.sh
+./packages/vendors/layer_norm_v3_custom/framework/tensorflow/npu_supported_ops.json
+./packages/vendors/layer_norm_v3_custom/op_api/include/aclnn_layer_norm_v3.h
+./packages/vendors/layer_norm_v3_custom/op_api/lib/libcust_opapi.so
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/config/ascend910b/aic-ascend910b-ops-info.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_03b4e5811b63ded733a25ed95ef0a737.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_03b4e5811b63ded733a25ed95ef0a737.o
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_3e95970beac68f2b74f2e2cfb839c406.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_3e95970beac68f2b74f2e2cfb839c406.o
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_a6454ce3f751d4454f6300df25bd6054.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_a6454ce3f751d4454f6300df25bd6054.o
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b.o
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_c79e133cb231c327344f336755d5fe87.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_c79e133cb231c327344f336755d5fe87.o
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/config/ascend910b/binary_info_config.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/config/ascend910b/layer_norm_v3.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/layer_norm_v3.cpp
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/layer_norm_v3.h
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/layer_norm_v3.py
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/layer_norm_v3_tiling_data.h
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/layer_norm_v3_tiling_key.h
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/op_tiling/liboptiling.so
+./packages/vendors/layer_norm_v3_custom/op_proto/inc/op_proto.h
+./packages/vendors/layer_norm_v3_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so
+./packages/vendors/layer_norm_v3_custom/version.info
+./uninstall.sh
+./upgrade.sh
+CRC: 1306497651
+SHA256: 7b10007b9e16d16a45fd706791cbfa1c7434801504f874c37229c9a9e671a31c
+Skipping md5sum at user request
+
+Self-extractable archive "custom_opp_ubuntu_aarch64.run" successfully created.
+Copy /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/_CPack_Packages/Linux/External/custom_opp_ubuntu_aarch64.run/custom_opp_ubuntu_aarch64.run to /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/
+CPack: - package: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/custom_opp_ubuntu_aarch64.run.json generated.
+CPack: - package: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/custom_opp_ubuntu_aarch64.run generated.
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build
+Consolidate compiler generated dependencies of target cust_opapi
+Consolidate compiler generated dependencies of target cust_op_proto
+Consolidate compiler generated dependencies of target cust_optiling
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17477 s in the future
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17477 s in the future
+[  6%] Built target layer_norm_v3_custom_npu_supported_ops
+[ 13%] Built target ascendc_kernels_copy_kernel_srcs
+[ 20%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_layer_norm_v3.cpp.o
+[ 20%] Built target gen_version_info
+[ 26%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_infershape.cpp.o
+[ 40%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_def.cpp.o
+[ 40%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_def.cpp.o
+[ 46%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_infershape.cpp.o
+[ 60%] Built target modify_vendor
+[ 60%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_tiling.cpp.o
+[ 66%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_tiling.cpp.o
+[ 73%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 73%] Built target layer_norm_v3_custom_update_so_names
+[ 80%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/__/autogen/op_proto.cc.o
+[ 80%] Built target cust_opapi
+[ 86%] Linking CXX shared library libcust_opapi.so
+[ 86%] Built target layer_norm_v3_custom_ascendc_cust_opapi
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 86%] Built target cust_optiling
+[ 86%] Built target cust_op_proto
+[ 93%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Linking CXX shared library libcust_opsproto_rt2.0.so
+[100%] Built target layer_norm_v3_custom_ascendc_cust_optiling
+[100%] Built target layer_norm_v3_custom_ascendc_cust_op_proto
+[100%] Built target optiling_compat
+Install the project...
+-- Install configuration: ""
+-- Up-to-date: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/.
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/./help.info
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/./install.sh
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/./uninstall.sh
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/./upgrade.sh
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/version.info
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so
+-- Set runtime path of "/root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so" to ""
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/op_tiling/liboptiling.so
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so
+-- Set runtime path of "/root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so" to ""
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_proto/inc/op_proto.h
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_api/lib/libcust_opapi.so
+-- Set runtime path of "/root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_api/lib/libcust_opapi.so" to ""
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_api/include/aclnn_layer_norm_v3.h
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic//layer_norm_v3.cpp
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic//layer_norm_v3.h
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic//layer_norm_v3_tiling_data.h
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic//layer_norm_v3_tiling_key.h
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic//layer_norm_v3.py
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b/
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_03b4e5811b63ded733a25ed95ef0a737.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_03b4e5811b63ded733a25ed95ef0a737.o
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_c79e133cb231c327344f336755d5fe87.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_c79e133cb231c327344f336755d5fe87.o
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b.o
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_3e95970beac68f2b74f2e2cfb839c406.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_3e95970beac68f2b74f2e2cfb839c406.o
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_a6454ce3f751d4454f6300df25bd6054.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_a6454ce3f751d4454f6300df25bd6054.o
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/config/
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/config//ascend910b
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/config//ascend910b/binary_info_config.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/config//ascend910b/layer_norm_v3.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/config/ascend910b/aic-ascend910b-ops-info.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/packages/vendors/layer_norm_v3_custom/framework/tensorflow/npu_supported_ops.json
+----------------------------------------------------------------
+[INFO] Build completed successfully!
+[INFO] Kernel binary: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/op_kernel/ascendc_kernels/binary/ascend910b/layer_norm_v3/LayerNormV3_03b4e5811b63ded733a25ed95ef0a737.o
+[INFO] Package: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g3b/code/build/custom_opp_ubuntu_aarch64.run
+[3/3] Building & running bench_2326 (device=0, tag=g3b, mode=--paired) ...
+>>> Forward pass -> /root/wave5_run/bench2326/hidevlab_bench_2326/results_g3b_fwd.csv
+CASE                     X     P       ROWS  WIDTH     MED_US    MEAN_US    MAX_ERR  BF_DIFF STATUS
+T1_4x6x8_fp32            fp32  fp32       4     48      23.58      28.37   2.45e-07        0 PASS
+T2_4x6x8_fp16            fp16  fp16       4     48      20.04      21.17   9.01e-04        0 PASS
+T3_4x6x8_bf16            bf16  bf16       4     48      26.92      25.72   0.00e+00        0 PASS
+T4_4x6x8_fp32_scalar     fp32  fp32       4     48      22.28      21.48   8.50e-08        0 PASS
+T5_4x6x8_bf16_scalar     bf16  bf16       4     48      25.46      26.49   0.00e+00        0 PASS
+HT1_4x6x8_fp16_mix       fp16  fp32       4     48      20.90      24.14   9.14e-04        0 PASS
+HT2_4x6x8_bf16_mix       bf16  fp32       4     48      26.74      27.04   0.00e+00        0 PASS
+HT3_4x6x8_bf16_nostats   bf16  bf16       4     48      23.54      23.39   0.00e+00        0 PASS
+A1_16x2048_fp32          fp32  fp32      16   2048      20.28      22.74   3.58e-07        0 PASS
+A2_32x1024_fp32          fp32  fp32      32   1024      24.80      24.36   4.23e-07        0 PASS
+A3_32x2048_fp16          fp16  fp16      32   2048      29.32      27.67   9.73e-04        0 PASS
+A4_64x1024_fp16          fp16  fp16      64   1024      28.46      26.71   9.73e-04        0 PASS
+H3_128x300_fp32          fp32  fp32     128    300      24.74      25.44   5.54e-07        0 PASS
+H5_256x199_bf16          bf16  bf16     256    199      42.86      41.55   0.00e+00        0 PASS
+M5_512x768_fp16          fp16  fp16     512    768      29.36      28.23   9.72e-04        0 PASS
+M6_1024x128_bf16         bf16  bf16    1024    128      41.20      40.87   0.00e+00        0 PASS
+B1_512x1024_fp32         fp32  fp32     512   1024      28.64      30.95   4.20e-07        0 PASS
+B2_1024x1024_fp16        fp16  fp16    1024   1024      34.24      34.40   9.73e-04        0 PASS
+B3_1024x1024_fp16_mix    fp16  fp32    1024   1024      45.46      44.47   1.53e-03        0 PASS
+B4_512x2048_fp16         fp16  fp16     512   2048      32.98      33.47   9.74e-04        0 PASS
+B5_256x2048_fp32         fp32  fp32     256   2048      27.74      28.20   3.86e-07        0 PASS
+W1_4x4096_fp32           fp32  fp32       4   4096      25.14      25.52   8.18e-07        0 PASS
+W2_4x4096_fp16           fp16  fp16       4   4096      24.74      25.99   1.18e-03        0 PASS
+W3_4x4096_bf16           bf16  bf16       4   4096     136.40     134.66   0.00e+00        0 PASS
+TR1_512x768_bf16         bf16  bf16     512    768      98.32      97.47   0.00e+00        0 PASS
+TR2_512x768_bf16_mix     bf16  fp32     512    768     101.76      98.50   0.00e+00        0 PASS
+TR3_512x4096_bf16        bf16  bf16     512   4096     443.90     443.15   0.00e+00        0 PASS
+TR4_256x4096_bf16_mix    bf16  fp32     256   4096     471.38     470.07   0.00e+00        0 PASS
+SR1_16x65536_fp16        fp16  fp16      16  65536      36.04      36.77   1.33e-03        0 PASS
+SR2_4x32768_fp32         fp32  fp32       4  32768      27.90      28.28   3.31e-07        0 PASS
+WT1_48x40000_fp32        fp32  fp32      48  40000      69.16      68.81   1.06e-06        0 PASS
+WT2_48x40000_fp16        fp16  fp16      48  40000      65.64      65.10   1.33e-03        0 PASS
+WT3_48x16384_bf16        bf16  bf16      48  16384     960.60     958.64   0.00e+00        0 PASS
+U1_256x256_fp32_bias4    fp32  fp32     256    256      23.16      23.45   4.03e-07        0 PASS
+U2_256x256_fp16_bias2    fp16  fp16     256    256      21.26      22.53   9.61e-04        0 PASS
+>>> Reverse pass -> /root/wave5_run/bench2326/hidevlab_bench_2326/results_g3b_rev.csv
+CASE                     X     P       ROWS  WIDTH     MED_US    MEAN_US    MAX_ERR  BF_DIFF STATUS
+U2_256x256_fp16_bias2    fp16  fp16     256    256      22.38      22.21   9.61e-04        0 PASS
+U1_256x256_fp32_bias4    fp32  fp32     256    256      22.66      22.26   4.03e-07        0 PASS
+WT3_48x16384_bf16        bf16  bf16      48  16384     947.66     951.06   0.00e+00        0 PASS
+WT2_48x40000_fp16        fp16  fp16      48  40000      69.42      68.39   1.33e-03        0 PASS
+WT1_48x40000_fp32        fp32  fp32      48  40000      72.68      71.82   1.06e-06        0 PASS
+SR2_4x32768_fp32         fp32  fp32       4  32768      30.10      28.51   3.31e-07        0 PASS
+SR1_16x65536_fp16        fp16  fp16      16  65536      36.52      37.17   1.33e-03        0 PASS
+TR4_256x4096_bf16_mix    bf16  fp32     256   4096     455.84     459.55   0.00e+00        0 PASS
+TR3_512x4096_bf16        bf16  bf16     512   4096     447.76     447.21   0.00e+00        0 PASS
+TR2_512x768_bf16_mix     bf16  fp32     512    768      91.02      94.68   0.00e+00        0 PASS
+TR1_512x768_bf16         bf16  bf16     512    768      87.06      91.48   0.00e+00        0 PASS
+W3_4x4096_bf16           bf16  bf16       4   4096     140.70     139.71   0.00e+00        0 PASS
+W2_4x4096_fp16           fp16  fp16       4   4096      23.24      21.47   1.18e-03        0 PASS
+W1_4x4096_fp32           fp32  fp32       4   4096      19.88      19.77   8.18e-07        0 PASS
+B5_256x2048_fp32         fp32  fp32     256   2048      20.30      22.95   3.86e-07        0 PASS
+B4_512x2048_fp16         fp16  fp16     512   2048      31.46      32.18   9.74e-04        0 PASS
+B3_1024x1024_fp16_mix    fp16  fp32    1024   1024      39.98      40.21   1.53e-03        0 PASS
+B2_1024x1024_fp16        fp16  fp16    1024   1024      32.20      28.31   9.73e-04        0 PASS
+B1_512x1024_fp32         fp32  fp32     512   1024      28.16      29.28   4.20e-07        0 PASS
+M6_1024x128_bf16         bf16  bf16    1024    128      38.44      38.78   0.00e+00        0 PASS
+M5_512x768_fp16          fp16  fp16     512    768      30.14      28.51   9.72e-04        0 PASS
+H5_256x199_bf16          bf16  bf16     256    199      42.32      39.32   0.00e+00        0 PASS
+H3_128x300_fp32          fp32  fp32     128    300      25.42      24.93   5.54e-07        0 PASS
+A4_64x1024_fp16          fp16  fp16      64   1024      28.32      25.70   9.73e-04        0 PASS
+A3_32x2048_fp16          fp16  fp16      32   2048      30.18      27.91   9.73e-04        0 PASS
+A2_32x1024_fp32          fp32  fp32      32   1024      25.14      22.72   4.23e-07        0 PASS
+A1_16x2048_fp32          fp32  fp32      16   2048      27.04      26.03   3.58e-07        0 PASS
+HT3_4x6x8_bf16_nostats   bf16  bf16       4     48      27.62      24.72   0.00e+00        0 PASS
+HT2_4x6x8_bf16_mix       bf16  fp32       4     48      27.42      25.25   0.00e+00        0 PASS
+HT1_4x6x8_fp16_mix       fp16  fp32       4     48      26.66      24.59   9.14e-04        0 PASS
+T5_4x6x8_bf16_scalar     bf16  bf16       4     48      23.36      24.37   0.00e+00        0 PASS
+T4_4x6x8_fp32_scalar     fp32  fp32       4     48      25.20      24.33   8.50e-08        0 PASS
+T3_4x6x8_bf16            bf16  bf16       4     48      25.12      26.85   0.00e+00        0 PASS
+T2_4x6x8_fp16            fp16  fp16       4     48      21.82      23.10   9.01e-04        0 PASS
+T1_4x6x8_fp32            fp32  fp32       4     48      25.06      23.10   2.45e-07        0 PASS
+--- Running 2326 G5B paired ---
+[1/3] Unzipping /root/wave5_run/2326_G5B_BATCHES_EARLY_PREFETCH_MIXEDBF16_CLEAN38.zip -> /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b ...
+[2/3] Building custom operator in /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code ...
+----------------------------------------------------------------
+[INFO] Configuring project...
+[INFO] CMAKE_ARGS: -DASCEND_COMPUTE_UNIT=ascend910b -DCANNJUDGE_COMPILE_JOBS=8
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+----------------------------------------------------------------
+[INFO] Building project with 8 threads...
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17459 s in the future
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17459 s in the future
+[  6%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_layer_norm_v3.cpp.o
+[ 13%] Generating scripts/install.sh, scripts/upgrade.sh, scripts/uninstall.sh
+[ 20%] Generating ../autogen/copy_kernel_src.timestamp
+[ 26%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_def.cpp.o
+[ 33%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_def.cpp.o
+[ 40%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_infershape.cpp.o
+[ 46%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+[ 46%] Built target gen_version_info
+/root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/autogen /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core
+[ 53%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_infershape.cpp.o
+[ 53%] Built target modify_vendor
+[INFO] Succeeded generated /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+[ 53%] Built target ascendc_kernels_copy_kernel_srcs
+[ 60%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_tiling.cpp.o
+[ 60%] Built target layer_norm_v3_custom_npu_supported_ops
+[ 66%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/__/autogen/op_proto.cc.o
+[ 66%] Built target layer_norm_v3_custom_update_so_names
+[ 73%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/ascend910b/aic-ascend910b-ops-info.json
+
+
+==============check valid for ops info start==============
+==============check valid for ops info end================
+
+
+Compile op info cfg successfully.
+[ 73%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 80%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_tiling.cpp.o
+[ 80%] Built target cust_opapi
+[ 86%] Linking CXX shared library libcust_opapi.so
+[ 86%] Built target layer_norm_v3_custom_ascendc_cust_opapi
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 86%] Built target cust_op_proto
+[ 93%] Linking CXX shared library libcust_opsproto_rt2.0.so
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 93%] Built target cust_optiling
+[100%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Built target layer_norm_v3_custom_ascendc_cust_op_proto
+[100%] Built target layer_norm_v3_custom_ascendc_cust_optiling
+[100%] Built target optiling_compat
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+Consolidate compiler generated dependencies of target cust_optiling
+gmake[3]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17453 s in the future
+[ 16%] Built target ascendc_kernels_copy_kernel_srcs
+[ 33%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_def.cpp.o
+[ 50%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_infershape.cpp.o
+[ 66%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_tiling.cpp.o
+[ 83%] Built target ascendc_kernels_ops_info_gen_ascend910b
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 83%] Built target cust_optiling
+[100%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Built target layer_norm_v3_custom_ascendc_cust_optiling
+[ascend910b] Generating LayerNormV3_03b4e5811b63ded733a25ed95ef0a737 ...
+[ascend910b] Generating LayerNormV3_a6454ce3f751d4454f6300df25bd6054 ...
+[ascend910b] Generating LayerNormV3_c79e133cb231c327344f336755d5fe87 ...
+[ascend910b] Generating LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b ...
+[ascend910b] Generating LayerNormV3_3e95970beac68f2b74f2e2cfb839c406 ...
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating LayerNormV3_03b4e5811b63ded733a25ed95ef0a737 Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating LayerNormV3_3e95970beac68f2b74f2e2cfb839c406 Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating LayerNormV3_a6454ce3f751d4454f6300df25bd6054 Done
+Opc tool start working now, please wait for a moment.
+[ascend910b] Generating LayerNormV3_c79e133cb231c327344f336755d5fe87 Done
+[100%] Built target LayerNormV3_ascend910b
+[100%] Built target ascendc_kernels_ascendc_bin_ascend910b_gen_ops_config
+[100%] Built target binary
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+Consolidate compiler generated dependencies of target cust_opapi
+Consolidate compiler generated dependencies of target cust_op_proto
+Consolidate compiler generated dependencies of target cust_optiling
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17375 s in the future
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17375 s in the future
+[  6%] Built target layer_norm_v3_custom_npu_supported_ops
+[ 13%] Built target ascendc_kernels_copy_kernel_srcs
+[ 20%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_layer_norm_v3.cpp.o
+[ 26%] Built target modify_vendor
+[ 26%] Built target gen_version_info
+[ 33%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_def.cpp.o
+[ 40%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_def.cpp.o
+[ 46%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_infershape.cpp.o
+[ 53%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_tiling.cpp.o
+[ 60%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/__/autogen/op_proto.cc.o
+[ 66%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_infershape.cpp.o
+[ 73%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 73%] Built target layer_norm_v3_custom_update_so_names
+[ 80%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_tiling.cpp.o
+[ 80%] Built target cust_opapi
+[ 86%] Linking CXX shared library libcust_opapi.so
+[ 86%] Built target layer_norm_v3_custom_ascendc_cust_opapi
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 86%] Built target cust_op_proto
+[ 93%] Linking CXX shared library libcust_opsproto_rt2.0.so
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 93%] Built target cust_optiling
+[100%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Built target layer_norm_v3_custom_ascendc_cust_op_proto
+[100%] Built target layer_norm_v3_custom_ascendc_cust_optiling
+[100%] Built target optiling_compat
+Run CPack packaging tool...
+CPack: Create package using External
+CPack: Install projects
+CPack: - Run preinstall target for: layer_norm_v3_op_prj
+CPack: - Install project: layer_norm_v3_op_prj []
+CPack: Create package
+
+About to compress 5280 KB of data...
+Adding files to archive named "custom_opp_ubuntu_aarch64.run"...
+./help.info
+./install.sh
+./packages/vendors/layer_norm_v3_custom/framework/tensorflow/npu_supported_ops.json
+./packages/vendors/layer_norm_v3_custom/op_api/include/aclnn_layer_norm_v3.h
+./packages/vendors/layer_norm_v3_custom/op_api/lib/libcust_opapi.so
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/config/ascend910b/aic-ascend910b-ops-info.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_03b4e5811b63ded733a25ed95ef0a737.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_03b4e5811b63ded733a25ed95ef0a737.o
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_3e95970beac68f2b74f2e2cfb839c406.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_3e95970beac68f2b74f2e2cfb839c406.o
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_a6454ce3f751d4454f6300df25bd6054.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_a6454ce3f751d4454f6300df25bd6054.o
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b.o
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_c79e133cb231c327344f336755d5fe87.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/ascend910b/layer_norm_v3/LayerNormV3_c79e133cb231c327344f336755d5fe87.o
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/config/ascend910b/binary_info_config.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/kernel/config/ascend910b/layer_norm_v3.json
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/layer_norm_v3.cpp
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/layer_norm_v3.h
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/layer_norm_v3.py
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/layer_norm_v3_tiling_data.h
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/layer_norm_v3_tiling_key.h
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so
+./packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/op_tiling/liboptiling.so
+./packages/vendors/layer_norm_v3_custom/op_proto/inc/op_proto.h
+./packages/vendors/layer_norm_v3_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so
+./packages/vendors/layer_norm_v3_custom/version.info
+./uninstall.sh
+./upgrade.sh
+CRC: 1965698854
+SHA256: fcc2a9daa759d4abe35880361f723ed1126b17ad0693fd7910ce6a4eba4cade1
+Skipping md5sum at user request
+
+Self-extractable archive "custom_opp_ubuntu_aarch64.run" successfully created.
+Copy /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/_CPack_Packages/Linux/External/custom_opp_ubuntu_aarch64.run/custom_opp_ubuntu_aarch64.run to /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/
+CPack: - package: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/custom_opp_ubuntu_aarch64.run.json generated.
+CPack: - package: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/custom_opp_ubuntu_aarch64.run generated.
+-- set package config: INSTALL_PATH;/root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_op_proto
+INFO target name: cust_opapi
+INFO target name: ascendc_kernels
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build
+Consolidate compiler generated dependencies of target cust_opapi
+Consolidate compiler generated dependencies of target cust_optiling
+Consolidate compiler generated dependencies of target cust_op_proto
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17357 s in the future
+gmake[2]: Warning: File '../op_host/layer_norm_v3_def.cpp' has modification time 17357 s in the future
+[  6%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_layer_norm_v3.cpp.o
+[ 20%] Built target ascendc_kernels_copy_kernel_srcs
+[ 20%] Built target layer_norm_v3_custom_npu_supported_ops
+[ 26%] Built target modify_vendor
+[ 33%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_def.cpp.o
+[ 33%] Built target gen_version_info
+[ 40%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_infershape.cpp.o
+[ 46%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_def.cpp.o
+[ 53%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_infershape.cpp.o
+[ 60%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/layer_norm_v3_tiling.cpp.o
+[ 66%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/layer_norm_v3_tiling.cpp.o
+[ 73%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 73%] Built target layer_norm_v3_custom_update_so_names
+[ 80%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/__/autogen/op_proto.cc.o
+[ 80%] Built target cust_opapi
+[ 86%] Linking CXX shared library libcust_opapi.so
+[ 86%] Built target layer_norm_v3_custom_ascendc_cust_opapi
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 86%] Built target cust_op_proto
+[ 93%] Linking CXX shared library libcust_opsproto_rt2.0.so
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 93%] Built target cust_optiling
+[100%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Built target layer_norm_v3_custom_ascendc_cust_op_proto
+[100%] Built target layer_norm_v3_custom_ascendc_cust_optiling
+[100%] Built target optiling_compat
+Install the project...
+-- Install configuration: ""
+-- Up-to-date: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/.
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/./help.info
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/./install.sh
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/./uninstall.sh
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/./upgrade.sh
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/version.info
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so
+-- Set runtime path of "/root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so" to ""
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/op_tiling/liboptiling.so
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so
+-- Set runtime path of "/root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_proto/lib/linux/aarch64/libcust_opsproto_rt2.0.so" to ""
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_proto/inc/op_proto.h
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_api/lib/libcust_opapi.so
+-- Set runtime path of "/root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_api/lib/libcust_opapi.so" to ""
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_api/include/aclnn_layer_norm_v3.h
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic/
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic//layer_norm_v3.cpp
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic//layer_norm_v3.h
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic//layer_norm_v3_tiling_data.h
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic//layer_norm_v3_tiling_key.h
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/layer_norm_v3_custom_impl/dynamic//layer_norm_v3.py
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b/
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_03b4e5811b63ded733a25ed95ef0a737.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_03b4e5811b63ded733a25ed95ef0a737.o
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_3e95970beac68f2b74f2e2cfb839c406.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_3e95970beac68f2b74f2e2cfb839c406.o
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_c1fb188e0ede1eb8a8bfdc89c966205b.o
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_a6454ce3f751d4454f6300df25bd6054.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_a6454ce3f751d4454f6300df25bd6054.o
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_c79e133cb231c327344f336755d5fe87.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/ascend910b//layer_norm_v3/LayerNormV3_c79e133cb231c327344f336755d5fe87.o
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/config/
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/config//ascend910b
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/config//ascend910b/binary_info_config.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe//kernel/config//ascend910b/layer_norm_v3.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/op_impl/ai_core/tbe/config/ascend910b/aic-ascend910b-ops-info.json
+-- Installing: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/packages/vendors/layer_norm_v3_custom/framework/tensorflow/npu_supported_ops.json
+----------------------------------------------------------------
+[INFO] Build completed successfully!
+[INFO] Kernel binary: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/op_kernel/ascendc_kernels/binary/ascend910b/layer_norm_v3/LayerNormV3_03b4e5811b63ded733a25ed95ef0a737.o
+[INFO] Package: /root/wave5_run/bench2326/hidevlab_bench_2326/work_g5b/code/build/custom_opp_ubuntu_aarch64.run
+[3/3] Building & running bench_2326 (device=0, tag=g5b, mode=--paired) ...
+>>> Forward pass -> /root/wave5_run/bench2326/hidevlab_bench_2326/results_g5b_fwd.csv
+CASE                     X     P       ROWS  WIDTH     MED_US    MEAN_US    MAX_ERR  BF_DIFF STATUS
+T1_4x6x8_fp32            fp32  fp32       4     48      26.90      25.94   2.45e-07        0 PASS
+T2_4x6x8_fp16            fp16  fp16       4     48      21.10      21.22   9.01e-04        0 PASS
+T3_4x6x8_bf16            bf16  bf16       4     48      22.82      22.51   0.00e+00        0 PASS
+T4_4x6x8_fp32_scalar     fp32  fp32       4     48      17.96      18.42   8.50e-08        0 PASS
+T5_4x6x8_bf16_scalar     bf16  bf16       4     48      22.94      22.97   0.00e+00        0 PASS
+HT1_4x6x8_fp16_mix       fp16  fp32       4     48      20.98      20.57   9.14e-04        0 PASS
+HT2_4x6x8_bf16_mix       bf16  fp32       4     48      24.82      24.57   0.00e+00        0 PASS
+HT3_4x6x8_bf16_nostats   bf16  bf16       4     48      23.46      23.35   0.00e+00        0 PASS
+A1_16x2048_fp32          fp32  fp32      16   2048      24.14      23.88   3.58e-07        0 PASS
+A2_32x1024_fp32          fp32  fp32      32   1024      22.18      21.98   4.23e-07        0 PASS
+A3_32x2048_fp16          fp16  fp16      32   2048      26.54      26.05   9.73e-04        0 PASS
+A4_64x1024_fp16          fp16  fp16      64   1024      25.60      25.03   9.73e-04        0 PASS
+H3_128x300_fp32          fp32  fp32     128    300      22.84      22.40   5.54e-07        0 PASS
+H5_256x199_bf16          bf16  bf16     256    199      38.46      40.50   0.00e+00        0 PASS
+M5_512x768_fp16          fp16  fp16     512    768      28.56      27.83   9.72e-04        0 PASS
+M6_1024x128_bf16         bf16  bf16    1024    128      40.62      39.97   0.00e+00        0 PASS
+B1_512x1024_fp32         fp32  fp32     512   1024      27.02      26.48   4.20e-07        0 PASS
+B2_1024x1024_fp16        fp16  fp16    1024   1024      33.58      34.12   9.73e-04        0 PASS
+B3_1024x1024_fp16_mix    fp16  fp32    1024   1024      44.18      43.16   1.53e-03        0 PASS
+B4_512x2048_fp16         fp16  fp16     512   2048      31.74      32.25   9.74e-04        0 PASS
+B5_256x2048_fp32         fp32  fp32     256   2048      28.76      28.27   3.86e-07        0 PASS
+W1_4x4096_fp32           fp32  fp32       4   4096      26.64      26.22   8.18e-07        0 PASS
+W2_4x4096_fp16           fp16  fp16       4   4096      24.68      25.59   1.18e-03        0 PASS
+W3_4x4096_bf16           bf16  bf16       4   4096     129.20     128.50   0.00e+00        0 PASS
+TR1_512x768_bf16         bf16  bf16     512    768      97.60      96.91   0.00e+00        0 PASS
+TR2_512x768_bf16_mix     bf16  fp32     512    768     101.44     100.46   0.00e+00        0 PASS
+TR3_512x4096_bf16        bf16  bf16     512   4096     450.24     448.70   0.00e+00        0 PASS
+TR4_256x4096_bf16_mix    bf16  fp32     256   4096     468.40     467.59   0.00e+00        0 PASS
+SR1_16x65536_fp16        fp16  fp16      16  65536      36.54      36.44   1.33e-03        0 PASS
+SR2_4x32768_fp32         fp32  fp32       4  32768      26.20      26.97   3.31e-07        0 PASS
+WT1_48x40000_fp32        fp32  fp32      48  40000      64.88      64.08   1.06e-06        0 PASS
+WT2_48x40000_fp16        fp16  fp16      48  40000      66.92      66.22   1.33e-03        0 PASS
+WT3_48x16384_bf16        bf16  bf16      48  16384     905.40     904.68   0.00e+00        0 PASS
+U1_256x256_fp32_bias4    fp32  fp32     256    256      23.54      24.20   4.03e-07        0 PASS
+U2_256x256_fp16_bias2    fp16  fp16     256    256      20.72      21.13   9.61e-04        0 PASS
+>>> Reverse pass -> /root/wave5_run/bench2326/hidevlab_bench_2326/results_g5b_rev.csv
+CASE                     X     P       ROWS  WIDTH     MED_US    MEAN_US    MAX_ERR  BF_DIFF STATUS
+U2_256x256_fp16_bias2    fp16  fp16     256    256      28.82      28.23   9.61e-04        0 PASS
+U1_256x256_fp32_bias4    fp32  fp32     256    256      31.00      30.35   4.03e-07        0 PASS
+WT3_48x16384_bf16        bf16  bf16      48  16384     906.42     908.99   0.00e+00        0 PASS
+WT2_48x40000_fp16        fp16  fp16      48  40000      66.26      66.74   1.33e-03        0 PASS
+WT1_48x40000_fp32        fp32  fp32      48  40000      59.96      61.19   1.06e-06        0 PASS
+SR2_4x32768_fp32         fp32  fp32       4  32768      25.14      27.25   3.31e-07        0 PASS
+SR1_16x65536_fp16        fp16  fp16      16  65536      41.92      40.81   1.33e-03        0 PASS
+TR4_256x4096_bf16_mix    bf16  fp32     256   4096     475.88     474.76   0.00e+00        0 PASS
+TR3_512x4096_bf16        bf16  bf16     512   4096     454.36     454.46   0.00e+00        0 PASS
+TR2_512x768_bf16_mix     bf16  fp32     512    768     107.28     107.03   0.00e+00        0 PASS
+TR1_512x768_bf16         bf16  bf16     512    768     103.28     102.99   0.00e+00        0 PASS
+W3_4x4096_bf16           bf16  bf16       4   4096     134.86     134.79   0.00e+00        0 PASS
+W2_4x4096_fp16           fp16  fp16       4   4096      28.12      28.76   1.18e-03        0 PASS
+W1_4x4096_fp32           fp32  fp32       4   4096      29.30      29.67   8.18e-07        0 PASS
+B5_256x2048_fp32         fp32  fp32     256   2048      32.72      32.31   3.86e-07        0 PASS
+B4_512x2048_fp16         fp16  fp16     512   2048      32.16      33.44   9.74e-04        0 PASS
+B3_1024x1024_fp16_mix    fp16  fp32    1024   1024      44.28      43.80   1.53e-03        0 PASS
+B2_1024x1024_fp16        fp16  fp16    1024   1024      33.00      34.58   9.73e-04        0 PASS
+B1_512x1024_fp32         fp32  fp32     512   1024      26.90      30.47   4.20e-07        0 PASS
+M6_1024x128_bf16         bf16  bf16    1024    128      37.76      39.84   0.00e+00        0 PASS
+M5_512x768_fp16          fp16  fp16     512    768      32.56      30.41   9.72e-04        0 PASS
+H5_256x199_bf16          bf16  bf16     256    199      38.52      40.58   0.00e+00        0 PASS
+H3_128x300_fp32          fp32  fp32     128    300      28.60      28.87   5.54e-07        0 PASS
+A4_64x1024_fp16          fp16  fp16      64   1024      30.60      30.88   9.73e-04        0 PASS
+A3_32x2048_fp16          fp16  fp16      32   2048      32.18      31.82   9.73e-04        0 PASS
+A2_32x1024_fp32          fp32  fp32      32   1024      28.62      28.29   4.23e-07        0 PASS
+A1_16x2048_fp32          fp32  fp32      16   2048      28.42      28.76   3.58e-07        0 PASS
+HT3_4x6x8_bf16_nostats   bf16  bf16       4     48      28.00      28.96   0.00e+00        0 PASS
+HT2_4x6x8_bf16_mix       bf16  fp32       4     48      27.72      27.78   0.00e+00        0 PASS
+HT1_4x6x8_fp16_mix       fp16  fp32       4     48      27.76      27.15   9.14e-04        0 PASS
+T5_4x6x8_bf16_scalar     bf16  bf16       4     48      29.50      29.59   0.00e+00        0 PASS
+T4_4x6x8_fp32_scalar     fp32  fp32       4     48      26.80      28.01   8.50e-08        0 PASS
+T3_4x6x8_bf16            bf16  bf16       4     48      29.28      29.48   0.00e+00        0 PASS
+T2_4x6x8_fp16            fp16  fp16       4     48      26.22      26.40   9.01e-04        0 PASS
+T1_4x6x8_fp32            fp32  fp32       4     48      25.98      29.60   2.45e-07        0 PASS
+--- Comparing G3B vs G5B ---
+CASE                       BASE_US   CAND_US   SPEEDUP   DELTA_%     STATUS
+T1_4x6x8_fp32                24.32     26.44    0.920x    -8.72%  PASS/PASS
+T2_4x6x8_fp16                20.93     23.66    0.885x   -13.04%  PASS/PASS
+T3_4x6x8_bf16                26.02     26.05    0.999x    -0.12%  PASS/PASS
+T4_4x6x8_fp32_scalar         23.74     22.38    1.061x    +5.73%  PASS/PASS
+T5_4x6x8_bf16_scalar         24.41     26.22    0.931x    -7.41%  PASS/PASS
+HT1_4x6x8_fp16_mix           23.78     24.37    0.976x    -2.48%  PASS/PASS
+HT2_4x6x8_bf16_mix           27.08     26.27    1.031x    +2.99%  PASS/PASS
+HT3_4x6x8_bf16_nostats       25.58     25.73    0.994x    -0.59%  PASS/PASS
+A1_16x2048_fp32              23.66     26.28    0.900x   -11.07%  PASS/PASS
+A2_32x1024_fp32              24.97     25.40    0.983x    -1.72%  PASS/PASS
+A3_32x2048_fp16              29.75     29.36    1.013x    +1.31%  PASS/PASS
+A4_64x1024_fp16              28.39     28.10    1.010x    +1.02%  PASS/PASS
+H3_128x300_fp32              25.08     25.72    0.975x    -2.55%  PASS/PASS
+H5_256x199_bf16              42.59     38.49    1.107x    +9.63%  PASS/PASS
+M5_512x768_fp16              29.75     30.56    0.973x    -2.72%  PASS/PASS
+M6_1024x128_bf16             39.82     39.19    1.016x    +1.58%  PASS/PASS
+B1_512x1024_fp32             28.40     26.96    1.053x    +5.07%  PASS/PASS
+B2_1024x1024_fp16            33.22     33.29    0.998x    -0.21%  PASS/PASS
+B3_1024x1024_fp16_mix        42.72     44.23    0.966x    -3.53%  PASS/PASS
+B4_512x2048_fp16             32.22     31.95    1.008x    +0.84%  PASS/PASS
+B5_256x2048_fp32             24.02     30.74    0.781x   -27.98%  PASS/PASS
+W1_4x4096_fp32               22.51     27.97    0.805x   -24.26%  PASS/PASS
+W2_4x4096_fp16               23.99     26.40    0.909x   -10.05%  PASS/PASS
+W3_4x4096_bf16              138.55    132.03    1.049x    +4.71%  PASS/PASS
+TR1_512x768_bf16             92.69    100.44    0.923x    -8.36%  PASS/PASS
+TR2_512x768_bf16_mix         96.39    104.36    0.924x    -8.27%  PASS/PASS
+TR3_512x4096_bf16           445.83    452.30    0.986x    -1.45%  PASS/PASS
+TR4_256x4096_bf16_mix       463.61    472.14    0.982x    -1.84%  PASS/PASS
+SR1_16x65536_fp16            36.28     39.23    0.925x    -8.13%  PASS/PASS
+SR2_4x32768_fp32             29.00     25.67    1.130x   +11.48%  PASS/PASS
+WT1_48x40000_fp32            70.92     62.42    1.136x   +11.99%  PASS/PASS
+WT2_48x40000_fp16            67.53     66.59    1.014x    +1.39%  PASS/PASS
+WT3_48x16384_bf16           954.13    905.91    1.053x    +5.05%  PASS/PASS
+U1_256x256_fp32_bias4        22.91     27.27    0.840x   -19.03%  PASS/PASS
+U2_256x256_fp16_bias2        21.82     24.77    0.881x   -13.52%  PASS/PASS
+--------------------------------------------------------------------------
+Cases=35 | GeoMean=0.9719x | MeanRatio=0.9753x | >5% Slow=12
+T1-T5 Sum: 119.42us -> 124.75us (-4.46%)
+Slow(>5%): T1_4x6x8_fp32(-8.7%), T2_4x6x8_fp16(-13.0%), T5_4x6x8_bf16_scalar(-7.4%), A1_16x2048_fp32(-11.1%), B5_256x2048_fp32(-28.0%), W1_4x4096_fp32(-24.3%), W2_4x4096_fp16(-10.0%), TR1_512x768_bf16(-8.4%), TR2_512x768_bf16_mix(-8.3%), SR1_16x65536_fp16(-8.1%), U1_256x256_fp32_bias4(-19.0%), U2_256x256_fp16_bias2(-13.5%)
+Est. score factor (base=52.21): 50.92 (delta -1.29 pts)
+--- Running mssanitizer (memcheck + racecheck) on 2326 G5B ---
+[san 2326 g5b memcheck T3]

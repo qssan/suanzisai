@@ -1,0 +1,1 @@
+XRAY tag=B64_t1_fp32 bucket=SPARSE reduction=mean positives=1 host_us=33.45 bytes=24580 ws=16809984 sync_us=0.67 launch_proxy_us=13.91 d2d_us=12.71 d2d_GBs=1.93391 calib_GBs=797.586 peak_GBs=0 roof_us=0.030818 host_gap=1085.4 verify=PASS

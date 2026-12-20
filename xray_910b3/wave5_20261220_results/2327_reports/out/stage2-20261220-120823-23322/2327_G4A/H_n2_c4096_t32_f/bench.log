@@ -1,0 +1,1 @@
+XRAY tag=H_n2_c4096_t32_f bucket=HIDDEN_PROBE reduction=mean positives=32 host_us=46.76 bytes=98308 ws=16781312 sync_us=0.67 launch_proxy_us=13.91 d2d_us=16.17 d2d_GBs=6.07965 calib_GBs=797.586 peak_GBs=0 roof_us=0.123257 host_gap=379.37 verify=PASS

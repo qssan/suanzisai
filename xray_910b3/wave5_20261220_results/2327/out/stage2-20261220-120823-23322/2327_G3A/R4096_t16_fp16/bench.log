@@ -1,0 +1,1 @@
+XRAY tag=R4096_t16_fp16 bucket=MID reduction=mean positives=16 host_us=47.84 bytes=327682 ws=16793600 sync_us=0.67 launch_proxy_us=13.3 d2d_us=16.79 d2d_GBs=19.5165 calib_GBs=783.25 peak_GBs=0 roof_us=0.418362 host_gap=114.351 verify=PASS

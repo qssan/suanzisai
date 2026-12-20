@@ -1,0 +1,19 @@
+Device_id,Level,API Name,Time(us),Count,Avg(us),Min(us),Max(us),Variance
+host,acl,aclnnMultilabelMarginLoss,1225.47,18,68.082,14.87,911.7,41891.54
+host,acl,aclnnMultilabelMarginLossGetWorkspaceSize,688101.58,18,38227.866,3.88,688013.87,24836579514.03
+host,acl,aclnnMultilabelMarginLossTiling,106.63,1,106.63,106.63,106.63,0
+host,acl,aclrtBinaryLoadFromData,675.66,1,675.66,675.66,675.66,0
+host,acl,aclrtCreateStream,1231.69,1,1231.69,1231.69,1231.69,0
+host,acl,aclrtCtxGetFloatOverflowAddr,1.54,1,1.54,1.54,1.54,0
+host,acl,aclrtCtxGetSysParamOpt,131.16,20,6.558,0.4,118.49,659.748
+host,acl,aclrtDestroyStream,645.94,1,645.94,645.94,645.94,0
+host,acl,aclrtFree,104.98,5,20.996,2.04,80.37,912.742
+host,acl,aclrtGetHardwareSyncAddr,18.19,18,1.011,0.52,8.39,3.206
+host,acl,aclrtGetResInCurrentThread,45.92,38,1.208,0.16,35.22,31.323
+host,acl,aclrtGetStreamAttribute,15.29,18,0.849,0.26,9.74,4.659
+host,acl,aclrtLaunchKernelWithHostArgs,747.48,18,41.527,7.67,576.97,16884.504
+host,acl,aclrtMalloc,320.57,5,64.114,2.24,254.05,9478.427
+host,acl,aclrtMemcpy,95.16,2,47.58,31.3,63.86,265.038
+host,acl,aclrtResetDevice,1460527.37,1,1460527.37,1460527.37,1460527.37,0
+host,acl,aclrtSynchronizeStream,647.21,18,35.956,20.11,46.85,31.62
+host,node,launch,1053.69,18,58.538,9.19,852.27,37080.989

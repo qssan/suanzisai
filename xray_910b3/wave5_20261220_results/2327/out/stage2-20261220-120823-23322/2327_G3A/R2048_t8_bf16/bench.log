@@ -1,0 +1,1 @@
+XRAY tag=R2048_t8_bf16 bucket=SPARSE reduction=mean positives=8 host_us=36.6 bytes=163842 ws=16793600 sync_us=0.67 launch_proxy_us=13.3 d2d_us=16.5 d2d_GBs=9.92982 calib_GBs=783.25 peak_GBs=0 roof_us=0.209182 host_gap=174.967 verify=PASS

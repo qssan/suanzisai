@@ -1,0 +1,1 @@
+XRAY tag=B128_t64_fp32 bucket=DENSE reduction=mean positives=64 host_us=43.05 bytes=49156 ws=16809984 sync_us=0.67 launch_proxy_us=13.91 d2d_us=16.26 d2d_GBs=3.02312 calib_GBs=797.586 peak_GBs=0 roof_us=0.061631 host_gap=698.512 verify=PASS

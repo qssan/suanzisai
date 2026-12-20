@@ -1,0 +1,2 @@
+Device_id,OP Type,Core Type,Count,Total Time(us),Min Time(us),Avg Time(us),Max Time(us),Ratio(%)
+0,MultilabelMarginLoss,MIX_AIV,18,81.862,3.14,4.548,6.18,100

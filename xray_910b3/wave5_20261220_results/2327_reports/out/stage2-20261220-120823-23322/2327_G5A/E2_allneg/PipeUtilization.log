@@ -1,0 +1,32 @@
+[INFO] Start profiling....
+XRAY tag=E2_allneg bucket=T_public reduction=mean positives=0 host_us=33.31 bytes=6148 ws=0 verify=OFF
+[INFO] Start export data in PROF_000001_20261220122219981_00046671ONHIOHQH.
+Sun 20 Dec 2026 12:22:24 [WARNING] [MSVP] [46710] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Sun 20 Dec 2026 12:22:24 [INFO] [MSVP] [46712] msprof_common.py: Start analyzing data in "/root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/host" ...
+Sun 20 Dec 2026 12:22:24 [INFO] [MSVP] [46712] msprof_common.py: It may take few minutes, please be patient ...
+Sun 20 Dec 2026 12:22:24 [INFO] [MSVP] [46712] msprof_common.py: Analysis data in "/root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/host" finished.
+Sun 20 Dec 2026 12:22:24 [INFO] [MSVP] [46712] msprof_common.py: Start analyzing data in "/root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/device_0" ...
+Sun 20 Dec 2026 12:22:24 [INFO] [MSVP] [46712] msprof_common.py: It may take few minutes, please be patient ...
+Sun 20 Dec 2026 12:22:24 [INFO] [MSVP] [46712] msprof_common.py: Analysis data in "/root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/device_0" finished.
+Sun 20 Dec 2026 12:22:24 [INFO] [MSVP] [46712] msprof_export.py: All collected data will be exported, path is: /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/device_0.
+Sun 20 Dec 2026 12:22:25 [WARNING] [MSVP] [46879] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Sun 20 Dec 2026 12:22:25 [INFO] [MSVP] [46881] msprof_export.py: The data in "/root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/host" has been analyzed. Parsing phase will be skipped.
+Sun 20 Dec 2026 12:22:25 [INFO] [MSVP] [46881] msprof_export.py: The data in "/root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/device_0" has been analyzed. Parsing phase will be skipped.
+Sun 20 Dec 2026 12:22:25 [INFO] [MSVP] [46881] msprof_export.py: All collected data will be exported, path is: /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/device_0.
+Sun 20 Dec 2026 12:22:25 [INFO] [MSVP] [46881] msprof_export.py: There is no summary data to export for "/root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/host"
+Sun 20 Dec 2026 12:22:25 [INFO] [MSVP] [46881] msprof_export.py: All collected data will be exported, path is: /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/device_0.
+Sun 20 Dec 2026 12:22:25 [INFO] [MSVP] [46881] msprof_export.py: There is no summary data to export for "/root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/device_0"
+Sun 20 Dec 2026 12:22:25 [INFO] [MSVP] [46881] msprof_common.py: Start exporting summary output_file.
+Sun 20 Dec 2026 12:22:25 [INFO] [MSVP] [46881] msprof_common.py: End exporting summary output_file.The file is stored in the /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH/mindstudio_profiler_output path.
+[INFO] Export all data in PROF_000001_20261220122219981_00046671ONHIOHQH done.
+[INFO] Start query data in PROF_000001_20261220122219981_00046671ONHIOHQH.
+Sun 20 Dec 2026 12:22:26 [WARNING] [MSVP] [46920] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Job Info	Device ID	Dir Name	Collection Time           	Model ID	Iteration Number	Top Time Iteration	Rank ID	
+
+NA      	         	host    	2026-12-20 12:22:20.455446	N/A     	N/A             	N/A               	-1     	
+
+NA      	0        	device_0	2026-12-20 12:22:20.459501	N/A     	N/A             	N/A               	-1     	
+
+[INFO] Query all data in PROF_000001_20261220122219981_00046671ONHIOHQH done.
+[INFO] Profiling finished.
+[INFO] Process profiling data complete. Data is saved in /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G5A/E2_allneg/PipeUtilization/PROF_000001_20261220122219981_00046671ONHIOHQH

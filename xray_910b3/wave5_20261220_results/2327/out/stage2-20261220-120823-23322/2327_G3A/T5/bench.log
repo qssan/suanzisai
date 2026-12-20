@@ -1,0 +1,1 @@
+XRAY tag=T5 bucket=T_public reduction=mean positives=2 host_us=27 bytes=5122 ws=0 sync_us=0.67 launch_proxy_us=13.3 d2d_us=14.01 d2d_GBs=0.365596 calib_GBs=783.25 peak_GBs=0 roof_us=0.00653942 host_gap=4128.81 verify=PASS

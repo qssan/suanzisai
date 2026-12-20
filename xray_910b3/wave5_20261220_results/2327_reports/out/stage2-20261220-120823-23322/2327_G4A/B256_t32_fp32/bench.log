@@ -1,0 +1,1 @@
+XRAY tag=B256_t32_fp32 bucket=MID reduction=mean positives=32 host_us=42.57 bytes=98308 ws=16818176 sync_us=0.67 launch_proxy_us=13.91 d2d_us=16.21 d2d_GBs=6.06465 calib_GBs=797.586 peak_GBs=0 roof_us=0.123257 host_gap=345.376 verify=PASS

@@ -1,0 +1,1 @@
+XRAY tag=H_n64_c256_t16_sum_h bucket=HIDDEN_PROBE reduction=sum positives=16 host_us=49.62 bytes=163842 ws=16859136 sync_us=0.67 launch_proxy_us=13.3 d2d_us=13.85 d2d_GBs=11.8297 calib_GBs=783.25 peak_GBs=0 roof_us=0.209182 host_gap=237.209 verify=PASS

@@ -1,0 +1,1 @@
+XRAY tag=R4096_t200_fp32 bucket=DENSE reduction=mean positives=200 host_us=51.65 bytes=393220 ws=16793600 sync_us=0.67 launch_proxy_us=13.3 d2d_us=14.7 d2d_GBs=26.7497 calib_GBs=783.25 peak_GBs=0 roof_us=0.502036 host_gap=102.881 verify=PASS

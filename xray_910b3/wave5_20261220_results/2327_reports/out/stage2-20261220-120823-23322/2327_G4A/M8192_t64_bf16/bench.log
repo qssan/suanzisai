@@ -1,0 +1,1 @@
+XRAY tag=M8192_t64_bf16 bucket=DENSE reduction=mean positives=64 host_us=60.37 bytes=163842 ws=18321408 sync_us=0.67 launch_proxy_us=13.91 d2d_us=13 d2d_GBs=12.6032 calib_GBs=797.586 peak_GBs=0 roof_us=0.205422 host_gap=293.882 verify=PASS

@@ -1,0 +1,40 @@
+{
+  "run": "stage2-20261220-120823-23322",
+  "ops": {
+    "2327": {
+      "2327_G3A": {
+        "ok": 40,
+        "tot": 40,
+        "san_bad": [],
+        "ratios": 24,
+        "median_speedup": 1.0,
+        "geomean_speedup": 1.0,
+        "worst_reg_pct": 0.0,
+        "worst_tag": "",
+        "verdict": "BASELINE"
+      },
+      "2327_G4A": {
+        "ok": 40,
+        "tot": 40,
+        "san_bad": [],
+        "ratios": 24,
+        "median_speedup": 0.9984025559105432,
+        "geomean_speedup": 0.9847491940650885,
+        "worst_reg_pct": 73.2117812061711,
+        "worst_tag": "H_n64_c32_t6_f",
+        "verdict": "CHECK-REG"
+      },
+      "2327_G5A": {
+        "ok": 40,
+        "tot": 40,
+        "san_bad": [],
+        "ratios": 24,
+        "median_speedup": 0.9998470138275963,
+        "geomean_speedup": 0.9929293666025605,
+        "worst_reg_pct": 45.72931276297334,
+        "worst_tag": "H_n64_c32_t6_f",
+        "verdict": "CHECK-REG"
+      }
+    }
+  }
+}

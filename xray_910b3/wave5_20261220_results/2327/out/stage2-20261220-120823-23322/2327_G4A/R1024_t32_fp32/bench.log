@@ -1,0 +1,1 @@
+XRAY tag=R1024_t32_fp32 bucket=MID reduction=mean positives=32 host_us=35.09 bytes=98308 ws=16793600 sync_us=0.67 launch_proxy_us=13.91 d2d_us=15.76 d2d_GBs=6.23782 calib_GBs=797.586 peak_GBs=0 roof_us=0.123257 host_gap=284.69 verify=PASS

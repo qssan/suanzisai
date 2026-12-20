@@ -1,0 +1,1 @@
+XRAY tag=R4096_t4_fp32 bucket=SPARSE reduction=mean positives=4 host_us=31.64 bytes=393220 ws=16793600 sync_us=0.67 launch_proxy_us=13.3 d2d_us=16.72 d2d_GBs=23.5179 calib_GBs=783.25 peak_GBs=0 roof_us=0.502036 host_gap=63.0233 verify=PASS

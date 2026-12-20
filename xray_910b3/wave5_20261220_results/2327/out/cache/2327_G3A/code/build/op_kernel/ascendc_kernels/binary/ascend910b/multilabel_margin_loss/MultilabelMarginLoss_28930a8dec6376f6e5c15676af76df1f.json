@@ -1,0 +1,143 @@
+{
+ "binFileName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f",
+ "binFileSuffix": ".o",
+ "blockDim": -1,
+ "coreType": "MIX",
+ "intercoreSync": 1,
+ "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f",
+ "magic": "RT_DEV_BINARY_MAGIC_ELF",
+ "memoryStamping": [],
+ "opParaSize": 64,
+ "parameters": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "sha256": "40ff48ffe255b1cfbf5e002093be09a8bf771d2a2ac976e3a706b0a1d54c55a9",
+ "workspace": {
+  "num": 1,
+  "size": [
+   -1
+  ],
+  "type": [
+   0
+  ]
+ },
+ "taskRation": "0:1",
+ "kernelList": [
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_0"
+  },
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_1"
+  },
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_2"
+  },
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_3"
+  },
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_4"
+  },
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_5"
+  },
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_6"
+  },
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_7"
+  },
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_8"
+  },
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_9"
+  },
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_10"
+  },
+  {
+   "kernelName": "MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f_11"
+  }
+ ],
+ "optionalInputMode": "gen_placeholder",
+ "optionalOutputMode": "gen_placeholder",
+ "supportSuperKernel": 1,
+ "compileInfo": {},
+ "supportInfo": {
+  "implMode": "high_performance",
+  "int64Mode": false,
+  "simplifiedKeyMode": 0,
+  "simplifiedKey": [
+   "MultilabelMarginLoss/d=0,p=1/0,2/3,2/0,2/3,2",
+   "MultilabelMarginLoss/d=0,p=0/0,2/3,2/0,2/3,2",
+   "MultilabelMarginLoss/d=1,p=1/0,2/3,2/0,2/3,2",
+   "MultilabelMarginLoss/d=1,p=0/0,2/3,2/0,2/3,2"
+  ],
+  "optionalInputMode": "gen_placeholder",
+  "optionalOutputMode": "gen_placeholder",
+  "staticKey": "220e9201b07221ec25f2d83e3ac7318886366cdc5fcb7da00b6e41be3d5234cf,c9cd2e0453e353aad206c99f55e2199fddcf96ea0b4f006d770f292c6a93439e",
+  "inputs": [
+   {
+    "name": "x",
+    "index": 0,
+    "dtype": "float32",
+    "format": "ND",
+    "paramType": "required",
+    "shape": [
+     -2
+    ],
+    "format_match_mode": "FormatAgnostic"
+   },
+   {
+    "name": "target",
+    "index": 1,
+    "dtype": "int32",
+    "format": "ND",
+    "paramType": "required",
+    "shape": [
+     -2
+    ],
+    "format_match_mode": "FormatAgnostic"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "y",
+    "index": 0,
+    "dtype": "float32",
+    "format": "ND",
+    "paramType": "required",
+    "shape": [
+     -2
+    ],
+    "format_match_mode": "FormatAgnostic"
+   },
+   {
+    "name": "is_target",
+    "index": 1,
+    "dtype": "int32",
+    "format": "ND",
+    "paramType": "required",
+    "shape": [
+     -2
+    ],
+    "format_match_mode": "FormatAgnostic"
+   }
+  ],
+  "attrs": [
+   {
+    "name": "reduction",
+    "dtype": "str",
+    "value": ""
+   }
+  ],
+  "opMode": "dynamic",
+  "deterministic": "ignore"
+ },
+ "filePath": "ascend910b/multilabel_margin_loss/MultilabelMarginLoss_28930a8dec6376f6e5c15676af76df1f.json"
+}

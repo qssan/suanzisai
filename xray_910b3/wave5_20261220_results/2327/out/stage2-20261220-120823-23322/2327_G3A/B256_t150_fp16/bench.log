@@ -1,0 +1,1 @@
+XRAY tag=B256_t150_fp16 bucket=DENSE reduction=mean positives=150 host_us=51.45 bytes=81922 ws=16818176 sync_us=0.67 launch_proxy_us=13.3 d2d_us=14.01 d2d_GBs=5.84739 calib_GBs=783.25 peak_GBs=0 roof_us=0.104592 host_gap=491.91 verify=PASS

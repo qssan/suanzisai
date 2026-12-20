@@ -1,0 +1,1 @@
+XRAY tag=B300_t200_fp32 bucket=DENSE reduction=mean positives=200 host_us=60.5 bytes=115204 ws=16826368 sync_us=0.67 launch_proxy_us=13.3 d2d_us=13.94 d2d_GBs=8.26428 calib_GBs=783.25 peak_GBs=0 roof_us=0.147085 host_gap=411.328 verify=PASS

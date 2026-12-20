@@ -1,0 +1,1 @@
+XRAY tag=R1024_t1_fp16 bucket=SPARSE reduction=mean positives=1 host_us=35.62 bytes=81922 ws=16793600 sync_us=0.67 launch_proxy_us=14.35 d2d_us=16.22 d2d_GBs=5.05068 calib_GBs=835.727 peak_GBs=0 roof_us=0.0980249 host_gap=363.377 verify=PASS

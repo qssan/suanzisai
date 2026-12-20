@@ -1,0 +1,9 @@
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+[mssanitizer] logging to file: ./mindstudio_sanitizer_log/mssanitizer_20261220121806_40214.log
+[mssanitizer] WARNING: Current file or dir permission is 0755, which poses a security risk. It's recommended to chmod /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G4A/T5 permission to the 0750.
+XRAY tag=T5 bucket=T_public reduction=mean positives=2[WARN] <Convert> Generate kernel from tune failed.
+ host_us=6.34916e+06 bytes=5122 ws=0 verify=PASS

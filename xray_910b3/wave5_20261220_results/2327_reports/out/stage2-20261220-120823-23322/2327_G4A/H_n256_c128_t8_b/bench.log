@@ -1,0 +1,1 @@
+XRAY tag=H_n256_c128_t8_b bucket=HIDDEN_PROBE reduction=mean positives=8 host_us=51.4 bytes=327682 ws=16859136 sync_us=0.67 launch_proxy_us=13.91 d2d_us=12.87 d2d_GBs=25.4609 calib_GBs=797.586 peak_GBs=0 roof_us=0.410842 host_gap=125.109 verify=PASS

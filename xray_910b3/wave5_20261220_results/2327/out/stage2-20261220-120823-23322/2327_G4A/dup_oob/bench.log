@@ -1,0 +1,1 @@
+XRAY tag=dup_oob bucket=T_public reduction=none positives=3 host_us=28.68 bytes=784 ws=0 sync_us=0.67 launch_proxy_us=13.91 d2d_us=12.52 d2d_GBs=0.0626198 calib_GBs=797.586 peak_GBs=0 roof_us=0.000982966 host_gap=29177 verify=PASS

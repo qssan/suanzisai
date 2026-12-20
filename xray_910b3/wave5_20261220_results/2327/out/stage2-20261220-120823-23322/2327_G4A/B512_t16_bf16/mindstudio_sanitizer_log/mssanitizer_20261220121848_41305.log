@@ -1,0 +1,73 @@
+[I] Init log at [2026-12-20 12:18:48]
+[I] Set mode param: racecheck
+[I] Set log-level param: warn
+[I] Set log-file: /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G4A/B512_t16_bf16/racecheck.txt
+[I] Non-option argument: /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/cache/2327_G4A/bench
+[I] Non-option argument: --case
+[I] Non-option argument: B512_t16_bf16
+[I] Non-option argument: --warmup
+[I] Non-option argument: 0
+[I] Non-option argument: --iters
+[I] Non-option argument: 1
+[I] Non-option argument: --verify
+[I] Resolved executable path: /root/wave5_run/xray2327/xray_910b3_2327_stage4/out/cache/2327_G4A/bench
+[I] Set log level=2, logfile=/root/wave5_run/xray2327/xray_910b3_2327_stage4/out/stage2-20261220-120823-23322/2327_G4A/B512_t16_bf16/racecheck.txt
+[I] Use preload lib [/usr/local/Ascend/cann-9.1.0/tools/mssanitizer/lib64/libmssanitizer_injection.so]
+[I] Receive device summary. device:4, blockSize:0, blockNum:0, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:1, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0015000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:33824, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:2, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c001e000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:66592, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:3, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c002f000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:1088, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:4, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0030000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:66592, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:5, type:STORE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c001e000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:65536, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:6, type:STORE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0015000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:32768, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:7, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c041200000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:16794656, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Receive kernel summary. kernelName: MultilabelMarginLoss_2dd3370e8e71ffaf2fe631d5c274e118_8_mix_aiv, pcStartAddr:0x12c042400000, blockDim:8, kernelType:1, isKernelWithDBI:1
+[I] No section .init_array_sanitizer_file_mapping found.
+[I] Section .init_array_sanitizer_file_mapping is empty
+RecordVersion:MEMORY_RECORD, serialNo:8, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c1000000c8, memInfoDesc:tiling, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:96, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:9, type:STORE, coreId:-1, srcAddr:0x0, dstAddr:0x12c1000000c8, memInfoDesc:tiling, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:96, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:10, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c0424b2000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:8, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:11, type:STORE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0424b2000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:8, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:12, type:MALLOC, coreId:-1, srcAddr:0x0, dstAddr:0x12c042400000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:726652, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:13, type:STORE, coreId:-1, srcAddr:0x0, dstAddr:0x12c042400000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:726652, moduleId:-1, lineNo:0, fileName:, deviceId:0
+BLOCK_FINISH, 14, deviceId:0
+BLOCK_FINISH, 15, deviceId:0
+BLOCK_FINISH, 16, deviceId:0
+BLOCK_FINISH, 17, deviceId:0
+BLOCK_FINISH, 18, deviceId:0
+BLOCK_FINISH, 19, deviceId:0
+BLOCK_FINISH, 20, deviceId:0
+BLOCK_FINISH, 21, deviceId:0
+BLOCK_FINISH, 22, deviceId:0
+BLOCK_FINISH, 23, deviceId:0
+BLOCK_FINISH, 24, deviceId:0
+BLOCK_FINISH, 25, deviceId:0
+BLOCK_FINISH, 26, deviceId:0
+BLOCK_FINISH, 27, deviceId:0
+BLOCK_FINISH, 28, deviceId:0
+BLOCK_FINISH, 29, deviceId:0
+BLOCK_FINISH, 30, deviceId:0
+BLOCK_FINISH, 31, deviceId:0
+BLOCK_FINISH, 32, deviceId:0
+BLOCK_FINISH, 33, deviceId:0
+BLOCK_FINISH, 34, deviceId:0
+BLOCK_FINISH, 35, deviceId:0
+BLOCK_FINISH, 36, deviceId:0
+[I] Finish processing the last kernel block.
+BLOCK_FINISH, 37, deviceId:0
+KERNEL_FINISH, 38, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:39, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0424b2000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:40, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c042400000, memInfoDesc:section, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:41, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c1000000c8, memInfoDesc:default, memInfoSrc:BYPASS, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:42, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c041200000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:43, type:LOAD, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0030000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:65536, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:44, type:LOAD, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c002f000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:2, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:45, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0030000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:46, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c002f000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:47, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c001e000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+RecordVersion:MEMORY_RECORD, serialNo:48, type:FREE, coreId:-1, srcAddr:0x0, dstAddr:0x12c0c0015000, memInfoSrc:ACL, srcSpace:GM, dstSpace:GM, memSize:0, moduleId:-1, lineNo:0, fileName:, deviceId:0
+[I] Receive device summary. device:4, blockSize:0, blockNum:0, deviceId:0
+[I] User program exited normally.
+[I] Server is closed.
+[I] Log ended at [0.000000]
+[I] No sink op need to be detected.

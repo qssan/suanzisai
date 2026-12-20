@@ -1,0 +1,1 @@
+XRAY tag=M8192_t2_fp16 bucket=SPARSE reduction=mean positives=2 host_us=53.55 bytes=163842 ws=18321408 sync_us=0.67 launch_proxy_us=14.35 d2d_us=16.23 d2d_GBs=10.095 calib_GBs=835.727 peak_GBs=0 roof_us=0.196047 host_gap=273.148 verify=PASS
