@@ -390,8 +390,7 @@ bool BytePlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
 
 // Exact host-side port of v7.8 SelectGrid for CTDCompact (axisCount <= 4, <= 4GB).
 // Runtime y % 512 ownership check remains on device in CTD_GRID.
-template<class Plan>
-bool SelectGridHost(const Plan& p, CTDGridMeta& g, uint32_t budget)
+bool SelectGridHost(const CTDCompact& p, CTDGridMeta& g)
 {
     const uint64_t totalBytes = p.totalBytes;
     if (p.axisCount < 2 || totalBytes < 16384 || totalBytes > UINT32_MAX) return false;
@@ -405,7 +404,7 @@ bool SelectGridHost(const Plan& p, CTDGridMeta& g, uint32_t budget)
     const uint32_t total = p.totalBytes;
     const uint32_t word = run == 1 ? 1U : (run % 4 == 0 ? 4U : 2U);
     const uint32_t lanes = run / word;
-
+    const uint32_t budget = p.tileBytes * p.slots;
     uint32_t step = run;
     for (uint32_t i = fast + 1; i <= last; ++i) step *= p.extent[i];
     const uint32_t align = p.blockCount == 1 ? 32U : 512U;
@@ -489,16 +488,6 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
     ws[0] = 0;
     context->SetBlockDim(plan.blockCount);
     const uint32_t wordHint = ctd::ElementBytes(context->GetInputDesc(0)->GetDataType()) >= 4 ? 4U : 2U;
-    if (plan.axisCount > 4U && plan.batchRuns > 1U && plan.totalBytes <= 0x7fffffffULL &&
-        raw->GetCapacity() >= sizeof(CTDExtGrid) && plan.runBytes <= 4U) {
-        CTDExtGrid ext{};
-        ext.plan = plan;
-        if (SelectGridHost(plan, ext.grid, plan.tileBytes)) {
-            if (!Store(context, ext)) return ge::GRAPH_FAILED;
-            context->SetTilingKey(GET_TPL_TILING_KEY(CTD_EXTGRID));
-            return ge::GRAPH_SUCCESS;
-        }
-    }
     CTDSmall small{};
     const bool useSmall = SmallPlan(plan, ub, small);
     CTDFlat flat{};
@@ -574,7 +563,7 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
         if (t.runBytes >= 32 && ((t.runBytes % 32 == 0 && t.totalBytes >= 32768) || (t.totalBytes >= 16384 && t.blockCount > 1))) {
             if (!Store(context, t)) return ge::GRAPH_FAILED;
             context->SetTilingKey(GET_TPL_TILING_KEY(CTD_NLAST));
-        } else if (SelectGridHost(t, grid, t.tileBytes * t.slots)) {
+        } else if (SelectGridHost(t, grid)) {
             // Retile only standalone dense matrix batches. Never increase UB demand.
             if (t.axisCount == 3U && t.runBytes == 2U && t.srcStride[1] == 2U &&
                 t.srcStride[2] == 2ULL * grid.rows && t.srcStride[2] <= 65535U &&
