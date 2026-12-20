@@ -255,14 +255,20 @@ private:
         if (end_ / row <= firstFull) return;
         const uint64_t whole = Minimum(p_->extent[d - 1], end_ / row - firstFull);
         const uint32_t word = kPayloadBytes >= 4 ? 4 : (run == 2 ? 2 : 4), budget = slots_ * copyBytes_;
+        const uint32_t hStep = IsByteRun(run) ? 32U : 16U;
+        const uint32_t fitH = (rows <= 512ULL) ? static_cast<uint32_t>((rows + hStep - 1U) / hStep * hStep) : 0U;
+        const uint32_t hCands[4] = {fitH >= 32U ? fitH : 0U, 128U, 64U, 32U};
         for (uint32_t w = 128; w >= 32; w /= 2) {
             const uint32_t minCols = w == 32 ? 1U : static_cast<uint32_t>(3 * w / (4 * run));
             if (whole < minCols) continue;
-            for (uint32_t h = 128; h >= 32; h /= 2) {
+            for (uint32_t ci = 0; ci < 4U; ++ci) {
+                const uint32_t h = hCands[ci];
+                if (!h) continue;
+                if (ci > 0U && h > (rows < 32 ? 32 : rows)) continue;
                 const uint32_t size = h * w;
                 const uint32_t indexBytes = IsByteRun(run) ? 0 : size / word * sizeof(uint32_t);
                 const uint32_t reserved = 4 * size + indexBytes;
-                if (h > (rows < 32 ? 32 : rows) || budget < reserved + slots_ * 1024) continue;
+                if (budget < reserved + slots_ * 1024) continue;
                 cols_ = static_cast<uint32_t>(w / run);
                 rectRows_ = h;
                 rectWidth_ = w;
@@ -288,7 +294,8 @@ private:
         SetFlag<HardEvent::S_V>(event);
         WaitFlag<HardEvent::S_V>(event);
         for (uint32_t n = 8; n < perCol; n *= 2) {
-            Adds(index[n], index, static_cast<int32_t>(n / lanes * rectWidth_), static_cast<int32_t>(n));
+            const uint32_t more = static_cast<uint32_t>(Minimum(n, perCol - n));
+            Adds(index[n], index, static_cast<int32_t>(n / lanes * rectWidth_), static_cast<int32_t>(more));
             PipeBarrier<PIPE_V>();
         }
         for (uint32_t c = 1; c < cols_; c *= 2) {
@@ -350,7 +357,12 @@ private:
                 auto a = input.template ReinterpretCast<T>();
                 auto b = output.template ReinterpretCast<T>();
                 auto index = index_.Get<uint32_t>();
-                Gather(b, a, index, 0, cols * perCol);
+                const uint32_t total = cols * perCol;
+                for (uint32_t at = 0; at < total; at += 8192U) {
+                    const uint32_t n = static_cast<uint32_t>(Minimum(8192U, total - at));
+                    Gather(b[at], a, index[at], 0, n);
+                    if (at + n < total) PipeBarrier<PIPE_V>();
+                }
             }
             out_.EnQue(output);
             in_.FreeTensor(input);

@@ -108,7 +108,7 @@ bool MakePlan(gert::TilingContext* context, uint64_t ub, uint32_t cores, Confusi
             grain = std::max(grain, std::min<uint64_t>(extentLast, kGrain / 32) * 32);
         }
     }
-    if (plan.runBytes >= 32 && plan.runBytes <= 512 && 512 % plan.runBytes == 0 && used >= 32768) grain = 2048;
+    if (plan.runBytes >= 32 && used > kGrain) grain = plan.runBytes <= 2048 ? 2048 : std::min<uint64_t>(kGrain, (plan.runBytes + 511ULL) / 512ULL * 512ULL);
     plan.blockCount = static_cast<uint32_t>(std::min<uint64_t>(cores, 1 + (used - 1) / grain));
     if (paddedRun && plan.srcStride[plan.axisCount - 1] - plan.runBytes <= UINT32_MAX) {
         plan.batchRuns = static_cast<uint32_t>(std::max<uint64_t>(1,
@@ -176,13 +176,13 @@ bool BatchGatherPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
                      uint32_t cores, CTDSmall& t, uint32_t wordHint = 0)
 {
     // Larger unaligned tensors must retain the existing parallel 512B owners.
-    if (p.axisCount != 3 || p.totalBytes < 16384 || p.totalBytes > 131072 || p.extent[0] < 2 ||
-        p.extent[0] > cores || p.extent[0] >= 32768 ||
+    if (p.axisCount != 3 || p.totalBytes < 16384 || p.totalBytes > uint64_t(cores) * 32768ULL ||
+        p.extent[0] < 2 || p.extent[0] > cores || p.extent[0] >= 32768 ||
         (p.runBytes != 2 && p.runBytes != 4 && p.runBytes != 8)) return false;
     const uint64_t rows = p.extent[2], cols = p.extent[1];
     const uint64_t batch = rows * cols * p.runBytes;
-    if (rows < 16 || rows >= 32 || cols < 32 || cols > 256 ||
-        batch < 2048 || batch > 16384 || batch % 512 ||
+    if (rows < 4 || rows >= 32 || cols < 8 || cols > 1024 ||
+        batch < 2048 || batch > 32768 || batch % 512 ||
         p.srcStride[0] != batch || p.srcStride[1] != p.runBytes ||
         p.srcStride[2] != cols * p.runBytes) return false;
     if (ub <= 8192) return false;
@@ -192,7 +192,7 @@ bool BatchGatherPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
     if (perBatch > available) return false;
     uint32_t seedCols = 1;
     while ((rows * (p.runBytes / word) * seedCols) % 8) seedCols *= 2;
-    if (cols % seedCols) return false;
+    if (cols % seedCols || rows * (p.runBytes / word) * seedCols > 256) return false;
     t.total = static_cast<uint32_t>(batch); t.run = static_cast<uint32_t>(p.runBytes);
     t.tile = static_cast<uint32_t>(available);
     t.srcGap = static_cast<uint32_t>(rows * (p.runBytes / word) * seedCols);
@@ -209,7 +209,7 @@ bool BatchGatherPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
 bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
               const CTDSmall* small, CTDFlat& f, uint32_t wordHint = 0)
 {
-    if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 128 || p.totalBytes > 131072 ||
+    if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 16 || p.totalBytes > 131072 ||
         p.runBytes < 2 || p.runBytes % 2 || p.runBytes % 32 == 0) return false;
     const bool smallGather = small && SmallGatherHeight(*small,
         static_cast<uint32_t>(p.extent[p.axisCount - 1]),
@@ -221,9 +221,10 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
     // Preserve the established matrix/feature paths where A/B found them faster.
     const uint32_t last = p.axisCount - 1;
     if (p.runBytes >= 128) return false;
-    if (p.totalBytes > 16384 && p.axisCount <= 3 && p.extent[last] >= 32 && p.extent[last - 1] >= 24 &&
+    if ((p.totalBytes > 16384 || (p.totalBytes == 16384 && p.runBytes <= 4)) && p.axisCount <= 3 && p.extent[last] >= 32 && p.extent[last - 1] >= 24 &&
         p.srcStride[last - 1] == p.runBytes &&
-        p.srcStride[last] == p.extent[last - 1] * p.runBytes) return false;
+        p.srcStride[last] == p.extent[last - 1] * p.runBytes &&
+        (p.totalBytes > 32768 || (p.extent[last] * p.runBytes) % 32 == 0)) return false;
     const uint64_t word = wordHint ? wordHint : (p.runBytes % 4 == 0 ? 4 : 2);
     const uint64_t words = p.totalBytes / word;
     uint64_t maxStride = 0;
@@ -260,9 +261,11 @@ bool FlatPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
     const uint64_t validRow = row / word, rowGroups = validRow / rowSeed;
     const uint64_t scalarEntries = (rowGroups > 1 ? rowSeed + validRow % rowSeed : validRow) +
                                   ((row + 31) / 32 * 32 - row) / word;
-    const bool cheapRow = smallGather || row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16);
+    const bool cheapRow = smallGather || row >= 32 || (words <= 256 && row >= 16 && p.totalBytes / row <= 16) ||
+                          (words <= 128 && row >= 8 && p.totalBytes / row <= 32);
     const uint64_t rowBudget = p.runBytes < 64 && words > 1024 && row >= 32 ? available : newBudget;
-    if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= 192) &&
+    const uint64_t maxScalar = (small && p.totalBytes / p.runBytes >= 64 && p.totalBytes / row * 4 <= p.totalBytes / p.runBytes) ? 384ULL : 192ULL;
+    if (words > 32 && cheapRow && (p.runBytes < 64 || scalarEntries <= maxScalar) &&
         input + out + out / word * 4 <= rowBudget && p.totalBytes / row <= 4095) {
         f.kind = 1; f.tileWords = static_cast<uint32_t>(out / word); return true;
     }
@@ -336,11 +339,11 @@ bool TinyGatherPlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
 bool BytePlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
               const CTDSmall* small, CTDFlat& f)
 {
-    if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 128 || p.totalBytes > 16384 ||
+    if (p.axisCount < 2 || p.axisCount > 16 || p.totalBytes < 16 || p.totalBytes > 16384 ||
         p.runBytes >= 32 || !(p.runBytes & 1U)) return false;
     if (small && uint64_t(small->groups) * small->lines <= 4) return false;
     const uint32_t last = p.axisCount - 1;
-    if (p.runBytes == 1 && p.axisCount <= 3 && p.extent[last] >= 16 &&
+    if (p.runBytes == 1 && p.axisCount <= 3 && p.extent[last] >= 64 && p.extent[last] % 32 == 0 &&
         p.extent[last - 1] >= 32 && p.srcStride[last - 1] == 1 &&
         p.srcStride[last] == p.extent[last - 1]) return false;
     const uint64_t total = p.totalBytes;
@@ -387,7 +390,8 @@ bool BytePlan(const ConfusionTransposeDTilingData& p, uint64_t ub,
 
 // Exact host-side port of v7.8 SelectGrid for CTDCompact (axisCount <= 4, <= 4GB).
 // Runtime y % 512 ownership check remains on device in CTD_GRID.
-bool SelectGridHost(const CTDCompact& p, CTDGridMeta& g)
+template<class Plan>
+bool SelectGridHost(const Plan& p, CTDGridMeta& g, uint32_t budget)
 {
     const uint64_t totalBytes = p.totalBytes;
     if (p.axisCount < 2 || totalBytes < 16384 || totalBytes > UINT32_MAX) return false;
@@ -401,7 +405,7 @@ bool SelectGridHost(const CTDCompact& p, CTDGridMeta& g)
     const uint32_t total = p.totalBytes;
     const uint32_t word = run == 1 ? 1U : (run % 4 == 0 ? 4U : 2U);
     const uint32_t lanes = run / word;
-    const uint32_t budget = p.tileBytes * p.slots;
+
     uint32_t step = run;
     for (uint32_t i = fast + 1; i <= last; ++i) step *= p.extent[i];
     const uint32_t align = p.blockCount == 1 ? 32U : 512U;
@@ -485,6 +489,37 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
     ws[0] = 0;
     context->SetBlockDim(plan.blockCount);
     const uint32_t wordHint = ctd::ElementBytes(context->GetInputDesc(0)->GetDataType()) >= 4 ? 4U : 2U;
+const uint32_t unit = ctd::ElementBytes(context->GetInputDesc(0)->GetDataType());
+    if (plan.axisCount && plan.totalBytes && (unit == 1U || unit == 2U || unit == 4U) &&
+        plan.totalBytes <= 128ULL * unit && raw->GetCapacity() >= sizeof(CTDTinyMap) && ub >= 4096U) {
+        CTDTinyMap m{};
+        m.bytes = static_cast<uint32_t>(plan.totalBytes);
+        m.word = unit;
+        for (uint32_t i=0; i<m.bytes; i+=unit) {
+            uint64_t index = i / plan.runBytes, offset = i % plan.runBytes;
+            for (uint32_t d=plan.axisCount; d && index; --d) {
+                offset += (index % plan.extent[d-1]) * plan.srcStride[d-1];
+                index /= plan.extent[d-1];
+            }
+            if (offset + unit > m.bytes) return ge::GRAPH_FAILED;
+            m.offsets[i/unit] = static_cast<uint32_t>(unit == 1U ? 2U*offset : offset);
+        }
+        context->SetBlockDim(1);
+        if (!Store(context,m)) return ge::GRAPH_FAILED;
+        context->SetTilingKey(GET_TPL_TILING_KEY(CTD_TINY));
+        return ge::GRAPH_SUCCESS;
+    }
+    if (plan.axisCount > 4U && plan.batchRuns > 1U && plan.totalBytes <= 0x7fffffffULL &&
+        raw->GetCapacity() >= sizeof(CTDExtGrid) && plan.runBytes <= 4U) {
+        CTDExtGrid ext{};
+        ext.plan = plan;
+        if (SelectGridHost(plan, ext.grid, plan.tileBytes)) {
+            if (!Store(context,ext)) return ge::GRAPH_FAILED;
+            context->SetTilingKey(GET_TPL_TILING_KEY(CTD_EXTGRID));
+            return ge::GRAPH_SUCCESS;
+        }
+    }
+
     CTDSmall small{};
     const bool useSmall = SmallPlan(plan, ub, small);
     CTDFlat flat{};
@@ -497,12 +532,19 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
         context->SetBlockDim(1);
         // A full group forms a 32-byte multiple. Limit setup to long runs
         // of equally spaced output rows with enough work to amortize it.
-        if (flat.kind == 1 && flat.rank == 2 && flat.extent[0] >= 128) {
+        if ((flat.kind == 1 || flat.kind == 0) && flat.rank == 2 && flat.extent[0] >= 120) {
             const uint32_t row = flat.extent[1] * flat.runBytes;
             if (row % 32) {
                 const uint32_t group = 32U / (row & (0U - row));
                 const uint32_t seed = group * row / flat.wordBytes;
-                if (seed <= 288 && seed <= 2U * flat.extent[0]) {
+                const uint64_t denseIn = (uint64_t(flat.totalBytes) + 31ULL) / 32ULL * 32ULL;
+                const uint64_t denseIdx = (uint64_t(flat.totalBytes) / flat.wordBytes * 4ULL + 31ULL) / 32ULL * 32ULL;
+                const uint64_t budget = ub > 8192 ? std::min<uint64_t>(ub - 8192, 184U * 1024U) - 256U : 0ULL;
+                const uint64_t padOut = uint64_t(flat.extent[0]) * ((uint64_t(row) + 31ULL) / 32ULL * 32ULL);
+                if (flat.extent[0] >= group && flat.extent[0] <= 4095 &&
+                    2ULL * denseIn + denseIdx <= budget &&
+                    denseIn + padOut + padOut / flat.wordBytes * 4ULL <= budget &&
+                    seed <= 576 && (seed <= 288 || flat.extent[0] >= 120)) {
                     flat.kind = 3;
                     flat.seedGroup = group;
                     flat.seedWords = seed;
@@ -550,13 +592,32 @@ static ge::graphStatus ConfusionTransposeDTilingFunc(gert::TilingContext* contex
             if (count <= 4095 && count * pitch <= t.slots * t.tileBytes) t.packedRuns = count;
         }
         CTDGridMeta grid{};
-        if (t.runBytes >= 32 && t.runBytes % 32 == 0 && t.totalBytes >= 32768) {
+        if (t.runBytes >= 32 && ((t.runBytes % 32 == 0 && t.totalBytes >= 32768) || (t.totalBytes >= 16384 && t.blockCount > 1))) {
             if (!Store(context, t)) return ge::GRAPH_FAILED;
             context->SetTilingKey(GET_TPL_TILING_KEY(CTD_NLAST));
-        } else if (SelectGridHost(t, grid)) {
+        } else if (SelectGridHost(t, grid, t.tileBytes*t.slots)) {
+            // Retile only standalone dense matrix batches. Never increase UB demand.
+            if (t.axisCount == 3U && t.runBytes == 2U && t.srcStride[1] == 2U &&
+                t.srcStride[2] == 2ULL * grid.rows && t.srcStride[2] <= 65535U &&
+                t.srcStride[0] == uint64_t(grid.rows) * grid.step && grid.step <= 65535U &&
+                grid.inner == grid.span && grid.width >= 16U && !(grid.width % 16U) &&
+                grid.rows % grid.width && !(grid.rows % 16U) && grid.pack == 1U &&
+                grid.step == grid.span * 2U && !(grid.step % 512U)) {
+                uint32_t w = grid.width;
+                while (w >= 16U && grid.rows % w) w -= 16U;
+                if (w >= 16U) {
+                    grid.width = w;
+                    grid.jobs = (grid.jobs / grid.planes) * (grid.rows / w);
+                    grid.planes = grid.rows / w;
+                    if (grid.tableRows > w) grid.tableRows = w;
+                }
+            }
             CTDGrid gt{t, grid};
             if (!Store(context, gt)) return ge::GRAPH_FAILED;
             context->SetTilingKey(GET_TPL_TILING_KEY(CTD_GRID));
+        } else if (t.blockCount > 1 && (t.runBytes > 8 || t.axisCount < 2 || t.extent[t.axisCount - 1] < 16 || t.srcStride[t.axisCount - 2] != t.runBytes)) {
+            if (!Store(context, t)) return ge::GRAPH_FAILED;
+            context->SetTilingKey(GET_TPL_TILING_KEY(CTD_NLAST));
         } else {
             if (!Store(context, t)) return ge::GRAPH_FAILED;
             context->SetTilingKey(GET_TPL_TILING_KEY(CTD_COMPACT));
