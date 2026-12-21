@@ -1260,9 +1260,11 @@ class MultilabelMarginLoss {
                 outStat0 = VecSum1D(wf, swork, size);
                 Adds(s1, keyVec, -pivot, size);
                 PipeBarrier<PIPE_V>();
+                Muls(s1, s1, -1.0f, size);
+                PipeBarrier<PIPE_V>();
                 Mul(s1, s1, wf, size);
                 PipeBarrier<PIPE_V>();
-                outStat1 = -VecSum1D(s1, swork, size);
+                outStat1 = VecSum1D(s1, swork, size);
             }
             if (!Finite(outStat0) || !Finite(outStat1)) return false;
         }
@@ -2515,29 +2517,21 @@ class MultilabelMarginLoss {
         const uint32_t tiBatch = 1024U / rowsPad;
         const bool vecMask = (classes == cStride);
 
-        // G5A: Issue labels + x MTE2 DMAs back-to-back overlapped with PIPE_V Duplicate (eliminates serialized HBM round-trip!)
+        // V13_C5: Read labels first (overlapped with cnt=0); skip x DMA + Cast + Adds on all-inactive chunks!
         const DataCopyPadExtParams<int32_t> padL{false, 0, 0, 0};
         const DataCopyExtParams rdL{1, static_cast<uint32_t>(chunkRows * labelCount * 4), 0, 0, 0};
-        const DataCopyPadExtParams<T> padX{false, 0, 0, 0};
-        const DataCopyExtParams rdX{(classes == cStride || chunkRows == 1) ? uint16_t(1) : static_cast<uint16_t>(chunkRows),
-                                    static_cast<uint32_t>(((classes == cStride || chunkRows == 1) ? totalElems : classes) * sizeof(T)),
-                                    0, 0, 0};
         if (!batchCntZeroed) Duplicate(cnt, int32_t(0), cntAligned);
-        if (!vecMask) Duplicate(maskAll, 1.0f, strideElems);
-        Duplicate(accAll, 0.0f, strideElems);
-        if (useBrcb) {
-            Duplicate(swork[4224U], 0.0f, 2048U);
-        }
         DataCopyPad(ids, labels[r0 * labelCount], rdL, padL);
-        DataCopyPad(vals, x[r0 * classes], rdX, padX);
         Wait<HardEvent::MTE2_S>();
         bool anyLabelActive = false;
         for (uint32_t row = 0; row < chunkRows; ++row) {
             if (ids.GetValue(row * labelCount) >= 0) { anyLabelActive = true; break; }
         }
         if (!anyLabelActive) {
-            Wait<HardEvent::V_S>();
-            batchCntZeroed = true;
+            if (!batchCntZeroed) {
+                Wait<HardEvent::V_S>();
+                batchCntZeroed = true;
+            }
             Wait<HardEvent::S_MTE3>();
             EmitCountsRange(r0, 0, cnt, totalElems);
             if (!p->reduction) {
@@ -2568,6 +2562,17 @@ class MultilabelMarginLoss {
             return;
         }
         batchCntZeroed = false;
+        const DataCopyPadExtParams<T> padX{false, 0, 0, 0};
+        const DataCopyExtParams rdX{(classes == cStride || chunkRows == 1) ? uint16_t(1) : static_cast<uint16_t>(chunkRows),
+                                    static_cast<uint32_t>(((classes == cStride || chunkRows == 1) ? totalElems : classes) * sizeof(T)),
+                                    0, 0, 0};
+        if (!vecMask) Duplicate(maskAll, 1.0f, strideElems);
+        Duplicate(accAll, 0.0f, strideElems);
+        if (useBrcb) {
+            Duplicate(swork[4224U], 0.0f, 2048U);
+        }
+        Wait<HardEvent::S_MTE2>();
+        DataCopyPad(vals, x[r0 * classes], rdX, padX);
         Wait<HardEvent::MTE2_V>();
 
         LocalTensor<float> x32All;
@@ -2961,18 +2966,6 @@ class MultilabelMarginLoss {
                             Sub(work1[full64 * 64U], shiftedAll[full64 * 64U], brc1, tail64, rCnt, rep);
                         }
                         PipeBarrier<PIPE_V>();
-                        if (dt == 0U && useDualAcc && allW1[0] && allW1[1]) {
-                            Maxs(accAll, work, 0.0f, strideElems);
-                            Maxs(accAll1, work1, 0.0f, strideElems);
-                            if (dt + 3U < maxNumT) {
-                                Brcb(brc, swork[4224U + 2U * rowsPad], brcRep, BrcbRepeatParams{1, 8});
-                                Brcb(brc1, swork[4224U + 3U * rowsPad], brcRep, BrcbRepeatParams{1, 8});
-                            } else if (dt + 2U < maxNumT) {
-                                Brcb(brc, swork[4224U + 2U * rowsPad], brcRep, BrcbRepeatParams{1, 8});
-                            }
-                            PipeBarrier<PIPE_V>();
-                            continue;
-                        }
                         Maxs(work, work, 0.0f, strideElems);
                         Maxs(work1, work1, 0.0f, strideElems);
                         if (!allW1[dt] || !allW1[dt + 1U]) {
@@ -3024,21 +3017,16 @@ class MultilabelMarginLoss {
                         for (uint32_t c = 0; c < full64; ++c) Sub(work[c * 64U], shiftedAll[c * 64U], brc, 64, rCnt, rep);
                         if (tail64) Sub(work[full64 * 64U], shiftedAll[full64 * 64U], brc, tail64, rCnt, rep);
                         PipeBarrier<PIPE_V>();
-                        if (dt == 0U && allW1[0]) {
-                            Maxs(accAll, work, 0.0f, strideElems);
+                        Maxs(work, work, 0.0f, strideElems);
+                        if (!allW1[dt]) {
+                            Brcb(brc, swork[5248U + dt * rowsPad], brcRep, BrcbRepeatParams{1, 8});
                             PipeBarrier<PIPE_V>();
-                        } else {
-                            Maxs(work, work, 0.0f, strideElems);
-                            if (!allW1[dt]) {
-                                Brcb(brc, swork[5248U + dt * rowsPad], brcRep, BrcbRepeatParams{1, 8});
-                                PipeBarrier<PIPE_V>();
-                                for (uint32_t c = 0; c < full64; ++c) Mul(work[c * 64U], work[c * 64U], brc, 64, rCnt, rep);
-                                if (tail64) Mul(work[full64 * 64U], work[full64 * 64U], brc, tail64, rCnt, rep);
-                            }
-                            PipeBarrier<PIPE_V>();
-                            Add(accAll, accAll, work, strideElems);
-                            PipeBarrier<PIPE_V>();
+                            for (uint32_t c = 0; c < full64; ++c) Mul(work[c * 64U], work[c * 64U], brc, 64, rCnt, rep);
+                            if (tail64) Mul(work[full64 * 64U], work[full64 * 64U], brc, tail64, rCnt, rep);
                         }
+                        PipeBarrier<PIPE_V>();
+                        Add(accAll, accAll, work, strideElems);
+                        PipeBarrier<PIPE_V>();
                     }
                 } else {
                     const uint8_t brcRepN = static_cast<uint8_t>(rowsPad / 8U);
@@ -4193,7 +4181,7 @@ public:
             } else {
                 const uint64_t rawCountRowUnit = 32ULL / Gcd64(32ULL, p->classes * 4ULL);
                 const uint64_t rawGroups = (p->rows + rawCountRowUnit - 1ULL) / rawCountRowUnit;
-                const uint64_t workDiv = (p->reduction == 0) ? ((p->classes >= 128ULL) ? 256ULL : 128ULL) : ((p->classes >= 256ULL && p->classes <= 512ULL && p->rows * p->classes <= 65536ULL) ? (p->classes == 512ULL ? 2048ULL : 512ULL) : 64ULL);
+                const uint64_t workDiv = (p->reduction == 0) ? ((p->classes >= 128ULL) ? 256ULL : 128ULL) : ((p->classes < 256ULL && p->rows * p->classes <= 16384ULL) ? 512ULL : ((p->classes >= 256ULL && p->classes <= 512ULL && p->rows * p->classes <= 65536ULL) ? (p->classes == 512ULL ? 1024ULL : 512ULL) : 64ULL));
                 const uint64_t maxByWork = ((p->rows * p->classes) / workDiv > 1ULL) ? ((p->rows * p->classes) / workDiv) : 1ULL;
                 uint64_t targetW = static_cast<uint64_t>(workers);
                 if (p->rows < targetW) targetW = p->rows;

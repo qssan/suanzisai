@@ -57,7 +57,7 @@ static ge::graphStatus Plan(gert::TilingContext* ctx)
         const uint64_t countRowBytes = uc * 4ULL;
         const uint64_t rawCountRowUnit = 32ULL / Gcd64(32ULL, countRowBytes);
         const uint64_t rawGroups = (un + rawCountRowUnit - 1ULL) / rawCountRowUnit;
-        const uint64_t workDiv = (mode == 0) ? ((uc >= 128ULL) ? 256ULL : 128ULL) : ((uc >= 256ULL && uc <= 512ULL && un * uc <= 65536ULL) ? (uc == 512ULL ? 2048ULL : 512ULL) : 64ULL);
+        const uint64_t workDiv = (mode == 0) ? ((uc >= 128ULL) ? 256ULL : 128ULL) : ((uc < 256ULL && un * uc <= 16384ULL) ? 512ULL : ((uc >= 256ULL && uc <= 512ULL && un * uc <= 65536ULL) ? (uc == 512ULL ? 1024ULL : 512ULL) : 64ULL));
         const uint64_t maxByWork = std::max<uint64_t>(1ULL, (un * uc) / workDiv);
         const uint64_t targetWorkers = std::min<uint64_t>({static_cast<uint64_t>(cores), un, maxByWork});
         const uint64_t groupsY = (un + yRowUnit - 1ULL) / yRowUnit;
@@ -75,8 +75,9 @@ static ge::graphStatus Plan(gert::TilingContext* ctx)
             const bool rawLimitsParallel = (rawCountRowUnit > 1ULL) &&
                 ((un < cores && uc >= 512ULL) || (rawGroups * 2ULL <= targetWorkers));
             effRowUnit = rawLimitsParallel ? 1ULL : rawCountRowUnit;
-            if (un < cores && (uc > 4096ULL || (un == 1ULL && uc >= 512ULL)) && effRowUnit == 1ULL) {
-                const uint64_t subWorkers = std::min<uint64_t>(cores / un, std::max<uint64_t>(1ULL, uc / 128ULL));
+            if (un < cores && (uc >= 2048ULL || (un == 1ULL && uc >= 512ULL)) && effRowUnit == 1ULL) {
+                const uint64_t subCap = (uc > 4096ULL || un == 1ULL) ? std::max<uint64_t>(1ULL, uc / 128ULL) : std::max<uint64_t>(1ULL, uc / 512ULL);
+                const uint64_t subWorkers = std::min<uint64_t>(cores / un, subCap);
                 workers = un * subWorkers;
             } else if (un > effRowUnit) {
                 const uint64_t groups = (un + effRowUnit - 1ULL) / effRowUnit;
